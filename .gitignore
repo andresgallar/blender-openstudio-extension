@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Built extension packages (publish them as GitHub release assets instead)
+*.zip
+
+# Blender backups
+*.blend1
+*.blend2

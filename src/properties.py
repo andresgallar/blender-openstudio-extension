@@ -1,0 +1,278 @@
+"""Blender PropertyGroups and scene/object properties for OpenStudio models."""
+
+import bpy
+from bpy.props import (
+    BoolProperty,
+    EnumProperty,
+    FloatProperty,
+    IntProperty,
+    PointerProperty,
+    StringProperty,
+)
+
+SURFACE_TYPE_ITEMS = [
+    ("Wall", "Wall", "Vertical building envelope or interior wall"),
+    ("Floor", "Floor", "Horizontal floor surface"),
+    ("RoofCeiling", "Roof / Ceiling", "Roof or ceiling surface"),
+]
+
+BOUNDARY_CONDITION_ITEMS = [
+    ("Outdoors", "Outdoors", "Exposed to exterior environment"),
+    ("Ground", "Ground", "In contact with ground"),
+    ("Surface", "Surface", "Adjacent to another interior surface"),
+    ("Adiabatic", "Adiabatic", "Zero heat transfer boundary"),
+    ("Foundation", "Foundation", "Connected to foundation"),
+    ("OtherSideCoefficients", "Other Side Coefficients", "Custom boundary coefficients"),
+    ("OtherSideConditionsModel", "Other Side Conditions Model", "Linked conditions model"),
+]
+
+SUB_SURFACE_TYPE_ITEMS = [
+    ("FixedWindow", "Fixed Window", "Fixed window glazing"),
+    ("OperableWindow", "Operable Window", "Operable window glazing"),
+    ("Door", "Door", "Opaque exterior or interior door"),
+    ("GlassDoor", "Glass Door", "Glazed door"),
+    ("OverheadDoor", "Overhead Door", "Garage or overhead door"),
+    ("Skylight", "Skylight", "Horizontal or sloped skylight"),
+    ("TubularDaylightDome", "Tubular Daylight Dome", "TDD dome"),
+    ("TubularDaylightDiffuser", "Tubular Daylight Diffuser", "TDD diffuser"),
+]
+
+RENDER_MODE_ITEMS = [
+    ("SURFACE_TYPE", "Surface Type", "Color surfaces by Wall, Floor, Roof/Ceiling, Sub-Surface, Shading"),
+    ("BOUNDARY_CONDITION", "Boundary Condition", "Color surfaces by Outdoors, Ground, Surface, Adiabatic"),
+    ("THERMAL_ZONE", "Thermal Zone", "Color spaces by assigned Thermal Zone"),
+    ("SPACE_TYPE", "Space Type", "Color spaces by assigned Space Type"),
+    ("NORMAL_ORIENTATION", "Face Orientation", "Highlight inward vs. outward facing surface normals"),
+]
+
+OBJECT_ROLE_ITEMS = [
+    ("NONE", "None", "Not linked to an OpenStudio object"),
+    ("SPACE", "Space", "OpenStudio Space container / geometry"),
+    ("SURFACE", "Surface", "OpenStudio Surface mesh"),
+    ("SUB_SURFACE", "Sub-Surface", "OpenStudio Window / Door / Skylight"),
+    ("SHADING_GROUP", "Shading Group", "OpenStudio ShadingSurfaceGroup"),
+    ("SHADING_SURFACE", "Shading Surface", "OpenStudio ShadingSurface"),
+    ("INTERIOR_PARTITION", "Interior Partition", "OpenStudio InteriorPartitionSurface"),
+]
+
+
+class OS_Preferences(bpy.types.AddonPreferences):
+    bl_idname = __package__
+
+    extra_site_packages: StringProperty(
+        name="Extra Python Site-Packages",
+        description=(
+            "Optional path to a virtualenv/site-packages folder containing "
+            "the `openstudio` package (e.g. from OpenStudio 3.11.0)"
+        ),
+        subtype="DIR_PATH",
+        default="",
+    )
+    openstudio_cli_path: StringProperty(
+        name="OpenStudio CLI Path",
+        description=(
+            "Optional path to the `openstudio` CLI executable for running "
+            "EnergyPlus simulations directly from Blender"
+        ),
+        subtype="FILE_PATH",
+        default="",
+    )
+    default_tolerance: FloatProperty(
+        name="Geometry Tolerance (m)",
+        description="Distance tolerance for planarity checks and surface matching",
+        default=0.01,
+        min=1e-6,
+        max=0.5,
+        precision=4,
+    )
+
+    def draw(self, context):
+        layout = self.layout
+        layout.label(text="OpenStudio SDK & CLI Configuration", icon="PREFERENCES")
+        layout.prop(self, "extra_site_packages")
+        layout.prop(self, "openstudio_cli_path")
+        layout.prop(self, "default_tolerance")
+
+        from .core import sdk
+        status_box = layout.box()
+        if sdk.is_available():
+            status_box.label(
+                text=f"OpenStudio SDK detected: v{sdk.get_version()}",
+                icon="CHECKMARK",
+            )
+        else:
+            status_box.label(
+                text="OpenStudio SDK not found in Python path",
+                icon="ERROR",
+            )
+            err = sdk.get_last_error()
+            if err:
+                status_box.label(text=f"Detail: {err}")
+            status_box.label(
+                text="Install `openstudio==3.11.0` in Blender's Python or set Extra Site-Packages above."
+            )
+
+
+class OS_SceneProperties(bpy.types.PropertyGroup):
+    osm_filepath: StringProperty(
+        name="OSM File",
+        description="Active OpenStudio Model (.osm) file path",
+        subtype="FILE_PATH",
+        default="",
+    )
+    building_name: StringProperty(
+        name="Building Name",
+        default="Building 1",
+    )
+    north_axis: FloatProperty(
+        name="North Axis (°)",
+        description="Clockwise rotation of the building north axis from +Y",
+        default=0.0,
+        min=-360.0,
+        max=360.0,
+    )
+    site_name: StringProperty(
+        name="Site Name",
+        default="Site 1",
+    )
+    epw_filepath: StringProperty(
+        name="Weather File (.epw)",
+        description="Optional EnergyPlus Weather (.epw) file for simulation",
+        subtype="FILE_PATH",
+        default="",
+    )
+    render_mode: EnumProperty(
+        name="Render By",
+        items=RENDER_MODE_ITEMS,
+        default="SURFACE_TYPE",
+    )
+    tolerance: FloatProperty(
+        name="Tolerance (m)",
+        description="Planarity and vertex snapping tolerance in meters",
+        default=0.01,
+        min=1e-6,
+        max=0.5,
+        precision=4,
+    )
+    last_status: StringProperty(
+        name="Last Status",
+        default="Ready",
+    )
+    last_validation_issues: IntProperty(
+        name="Validation Issues",
+        default=0,
+    )
+
+
+class OS_ObjectProperties(bpy.types.PropertyGroup):
+    role: EnumProperty(
+        name="OpenStudio Role",
+        items=OBJECT_ROLE_ITEMS,
+        default="NONE",
+    )
+    os_handle: StringProperty(
+        name="OpenStudio Handle",
+        description="UUID handle from the OpenStudio model",
+        default="",
+    )
+    os_name: StringProperty(
+        name="OpenStudio Name",
+        description="Object name in OpenStudio",
+        default="",
+    )
+    space_name: StringProperty(
+        name="Space",
+        default="",
+    )
+    thermal_zone: StringProperty(
+        name="Thermal Zone",
+        default="",
+    )
+    building_story: StringProperty(
+        name="Building Story",
+        default="",
+    )
+    space_type: StringProperty(
+        name="Space Type",
+        default="",
+    )
+    construction_name: StringProperty(
+        name="Construction",
+        default="",
+    )
+    construction_set: StringProperty(
+        name="Default Construction Set",
+        default="",
+    )
+    surface_type: EnumProperty(
+        name="Surface Type",
+        items=SURFACE_TYPE_ITEMS,
+        default="Wall",
+    )
+    boundary_condition: EnumProperty(
+        name="Boundary Condition",
+        items=BOUNDARY_CONDITION_ITEMS,
+        default="Outdoors",
+    )
+    adjacent_surface_handle: StringProperty(
+        name="Adjacent Surface Handle",
+        default="",
+    )
+    sun_exposure: BoolProperty(
+        name="Sun Exposed",
+        default=True,
+    )
+    wind_exposure: BoolProperty(
+        name="Wind Exposed",
+        default=True,
+    )
+    sub_surface_type: EnumProperty(
+        name="Sub-Surface Type",
+        items=SUB_SURFACE_TYPE_ITEMS,
+        default="FixedWindow",
+    )
+    parent_surface_handle: StringProperty(
+        name="Parent Surface Handle",
+        default="",
+    )
+    shading_type: EnumProperty(
+        name="Shading Type",
+        items=[
+            ("Site", "Site", "Site-level shading"),
+            ("Building", "Building", "Building-level shading"),
+            ("Space", "Space", "Space-level shading"),
+        ],
+        default="Building",
+    )
+    floor_multiplier: IntProperty(
+        name="Multiplier",
+        default=1,
+        min=1,
+    )
+    part_of_total_floor_area: BoolProperty(
+        name="Part of Total Floor Area",
+        default=True,
+    )
+
+
+_CLASSES = (
+    OS_Preferences,
+    OS_SceneProperties,
+    OS_ObjectProperties,
+)
+
+
+def register():
+    for cls in _CLASSES:
+        bpy.utils.register_class(cls)
+    bpy.types.Scene.openstudio = PointerProperty(type=OS_SceneProperties)
+    bpy.types.Object.openstudio = PointerProperty(type=OS_ObjectProperties)
+
+
+def unregister():
+    if hasattr(bpy.types.Object, "openstudio"):
+        del bpy.types.Object.openstudio
+    if hasattr(bpy.types.Scene, "openstudio"):
+        del bpy.types.Scene.openstudio
+    for cls in reversed(_CLASSES):
+        bpy.utils.unregister_class(cls)

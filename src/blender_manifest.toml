@@ -1,0 +1,27 @@
+schema_version = "1.0.0"
+
+id = "openstudio_blender"
+version = "0.1.0"
+name = "OpenStudio for Blender"
+tagline = "Build, inspect, validate, and export OpenStudio (.osm) building energy models"
+maintainer = "OpenStudio Blender Contributors"
+type = "add-on"
+
+website = "https://github.com/NatLabRockies/OpenStudio"
+tags = ["Import-Export", "Object", "Scene"]
+
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+# OpenStudio Python wheels (55-79 MB per OS) are intentionally not bundled in the
+# base zip. Install `openstudio==3.11.0` into Blender's Python or configure an
+# external Python site-packages directory in the extension preferences.
+#
+# To build a self-contained platform wheel bundle locally:
+#   blender --command extension build --split-platforms
+
+[permissions]
+files = "Import and export OpenStudio (.osm) files and write EnergyPlus/OpenStudio simulation outputs"
