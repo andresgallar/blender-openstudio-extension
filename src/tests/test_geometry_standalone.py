@@ -61,6 +61,53 @@ class TestGeometryHelpers(unittest.TestCase):
         issues = geom.validate_surface_vertices(dup)
         self.assertTrue(any("Duplicate" in msg for msg in issues))
 
+    def test_signed_volume_sign(self):
+        # Unit cube with outward normals
+        cube = [
+            [(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)],  # floor, -Z
+            [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)],  # roof, +Z
+            [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)],  # -Y
+            [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)],  # +X
+            [(1, 1, 0), (0, 1, 0), (0, 1, 1), (1, 1, 1)],  # +Y
+            [(0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)],  # -X
+        ]
+        self.assertAlmostEqual(geom.signed_volume(cube), 1.0, places=6)
+        inward = [list(reversed(f)) for f in cube]
+        self.assertAlmostEqual(geom.signed_volume(inward), -1.0, places=6)
+
+    def test_default_boundary_condition(self):
+        floor0 = [(0, 0, 0), (0, 4, 0), (5, 4, 0), (5, 0, 0)]
+        floor3 = [(x, y, 3.0) for x, y, _ in floor0]
+        self.assertEqual(geom.default_boundary_condition("Floor", floor0), "Ground")
+        self.assertEqual(geom.default_boundary_condition("Floor", floor3), "Outdoors")
+        self.assertEqual(geom.default_boundary_condition("Floor", floor3, ground_level=3.0), "Ground")
+        basement_wall = [(0, 0, -3), (5, 0, -3), (5, 0, 0), (0, 0, 0)]
+        self.assertEqual(geom.default_boundary_condition("Wall", basement_wall), "Ground")
+        wall = [(0, 0, 0), (5, 0, 0), (5, 0, 3), (0, 0, 3)]
+        self.assertEqual(geom.default_boundary_condition("Wall", wall), "Outdoors")
+        self.assertEqual(geom.default_boundary_condition("RoofCeiling", floor0), "Outdoors")
+
+    def test_extrude_footprint_outward(self):
+        for foot in ([(0, 0), (4, 0), (4, 3), (0, 3)], [(0, 0), (0, 3), (4, 3), (4, 0)]):
+            faces = geom.extrude_footprint(foot, 1.0, 2.5)
+            self.assertEqual(len(faces), 6)
+            self.assertAlmostEqual(geom.signed_volume(faces), 30.0, places=6)
+            self.assertEqual(geom.infer_surface_type(geom.polygon_normal_newell(faces[0])), "Floor")
+            self.assertEqual(geom.infer_surface_type(geom.polygon_normal_newell(faces[1])), "RoofCeiling")
+
+    def test_find_parent_face(self):
+        faces = geom.extrude_footprint([(0, 0), (4, 0), (4, 3), (0, 3)], 0.0, 3.0)
+        south = [f for f in faces if abs(geom.polygon_normal_newell(f)[1] + 1) < 1e-6][0]
+        win = [(1, 0, 1), (2, 0, 1), (2, 0, 2), (1, 0, 2)]  # outward (-Y) winding
+        idx, rev = geom.find_parent_face(win, faces)
+        self.assertIs(faces[idx], south)
+        self.assertFalse(rev)
+        idx, rev = geom.find_parent_face(list(reversed(win)), faces)
+        self.assertIs(faces[idx], south)
+        self.assertTrue(rev)
+        self.assertEqual(geom.find_parent_face([(1, 0.5, 1), (2, 0.5, 1), (2, 0.5, 2)], faces)[0], -1)
+        self.assertEqual(geom.find_parent_face([(9, 0, 1), (10, 0, 1), (10, 0, 2)], faces)[0], -1)
+
     def test_point_in_polygon_2d(self):
         square = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
         self.assertTrue(geom.is_point_inside_polygon_2d((5.0, 5.0), square))

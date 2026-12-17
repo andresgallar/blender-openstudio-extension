@@ -1,13 +1,8 @@
 """OpenStudio for Blender — Extension entry point."""
 
-import importlib
-
-from . import core
 from . import properties
 from . import operators
 from . import ui
-
-_MODULES = (core, properties, operators, ui)
 
 
 def register():

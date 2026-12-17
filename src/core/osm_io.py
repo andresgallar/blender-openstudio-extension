@@ -1,24 +1,182 @@
-"""Import and export OpenStudio (.osm) models into Blender collections and meshes."""
+"""Import and export OpenStudio (.osm) models into Blender collections and meshes.
+
+Coordinate conventions
+----------------------
+Blender world space == OpenStudio *building* coordinates.
+
+* A planar surface group (Space, ShadingSurfaceGroup, InteriorPartitionSurfaceGroup)
+  has a relative transform ``Translation(origin) @ RotZ(-directionofRelativeNorth)``.
+* Space-level shading / interior partition groups are relative to their Space.
+* Site shading groups are relative to the Site; building -> site is
+  ``RotZ(-northAxis)``.
+
+Export is a *round trip*: when the scene is linked to an existing .osm
+(``scene.openstudio.osm_filepath``) that model is loaded and only its geometry is
+updated in place (matched by handle). Constructions, loads, schedules, HVAC and
+everything else in the model is preserved.
+"""
 
 import math
+import os
 from typing import Dict, List, Optional, Tuple
 
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Matrix, Vector
 
 from . import geometry as geom
 from . import materials
 from . import sdk
+from . import space_mesh as sm
+
+ROOT_COLLECTION = "OpenStudio_Model"
+
+GEOMETRY_ROLES = {
+    "SPACE",
+    "SURFACE",
+    "SUB_SURFACE",
+    "SHADING_GROUP",
+    "SHADING_SURFACE",
+    "INTERIOR_PARTITION_GROUP",
+    "INTERIOR_PARTITION",
+}
+
+
+# ---------------------------------------------------------------------------
+# Transform helpers
+# ---------------------------------------------------------------------------
+
+
+def rel_matrix(x: float, y: float, z: float, rel_north_deg: float) -> Matrix:
+    """Matrix of an OpenStudio PlanarSurfaceGroup relative transform."""
+    return Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(-rel_north_deg), 4, "Z")
+
+
+def building_to_site(north_axis_deg: float) -> Matrix:
+    return Matrix.Rotation(math.radians(-north_axis_deg), 4, "Z")
+
+
+def group_rel_matrix(group) -> Matrix:
+    return rel_matrix(
+        float(group.xOrigin()),
+        float(group.yOrigin()),
+        float(group.zOrigin()),
+        float(group.directionofRelativeNorth()),
+    )
+
+
+def clean_matrix(m: Matrix) -> Matrix:
+    """Reduce an arbitrary Blender matrix to translation + rotation about Z.
+
+    OpenStudio groups only support an origin and a Z rotation, so tilt and scale on
+    a Blender empty are baked into the vertices instead.
+    """
+    loc = m.to_translation()
+    x_axis = m.to_3x3() @ Vector((1.0, 0.0, 0.0))
+    yaw = math.atan2(x_axis.y, x_axis.x) if (abs(x_axis.x) + abs(x_axis.y)) > 1e-9 else 0.0
+    return Matrix.Translation(loc) @ Matrix.Rotation(yaw, 4, "Z")
+
+
+def set_group_rel(group, rel: Matrix) -> None:
+    """Write a translation + Z-rotation matrix into a PlanarSurfaceGroup's fields."""
+    loc = rel.to_translation()
+    x_axis = rel.to_3x3() @ Vector((1.0, 0.0, 0.0))
+    yaw_deg = math.degrees(math.atan2(x_axis.y, x_axis.x))
+    north = (-yaw_deg) % 360.0
+    if abs(north - 360.0) < 1e-9:
+        north = 0.0
+    group.setXOrigin(float(loc.x))
+    group.setYOrigin(float(loc.y))
+    group.setZOrigin(float(loc.z))
+    group.setDirectionofRelativeNorth(float(north))
+
+
+def object_world_points(obj: bpy.types.Object) -> List[Vector]:
+    """World-space vertices of an object's first polygon (empty list if none)."""
+    mesh = obj.data
+    if not mesh.polygons:
+        return []
+    poly = mesh.polygons[0]
+    mw = obj.matrix_world
+    return [mw @ mesh.vertices[vi].co for vi in poly.vertices]
+
+
+def to_local_tuples(points: List[Vector], frame: Matrix) -> List[geom.Vec3]:
+    inv = frame.inverted()
+    out = []
+    for p in points:
+        v = inv @ p
+        out.append((float(v.x), float(v.y), float(v.z)))
+    return out
+
+
+def find_ancestor(obj: bpy.types.Object, role: str) -> Optional[bpy.types.Object]:
+    cur = obj.parent
+    while cur is not None:
+        if cur.openstudio.role == role:
+            return cur
+        cur = cur.parent
+    return None
+
+
+def _opt_name(opt) -> str:
+    return opt.get().nameString() if opt.is_initialized() else ""
+
+
+# ---------------------------------------------------------------------------
+# Scene helpers
+# ---------------------------------------------------------------------------
 
 
 def _get_or_create_collection(name: str, parent: bpy.types.Collection) -> bpy.types.Collection:
-    col = bpy.data.collections.get(name)
-    if col is None:
-        col = bpy.data.collections.new(name)
-        parent.children.link(col)
-    elif col.name not in parent.children:
-        parent.children.link(col)
+    for child in parent.children:
+        if child.name == name:
+            return child
+    col = bpy.data.collections.new(name)
+    parent.children.link(col)
     return col
+
+
+def _iter_collections(col: bpy.types.Collection):
+    yield col
+    for child in col.children:
+        yield from _iter_collections(child)
+
+
+def clear_openstudio_model(scene: bpy.types.Scene) -> int:
+    """Delete the OpenStudio_Model collection tree (objects, meshes, collections)."""
+    root = None
+    for child in scene.collection.children:
+        if child.name == ROOT_COLLECTION or child.name.startswith(ROOT_COLLECTION + "."):
+            root = child
+            break
+    if root is None:
+        return 0
+    cols = list(_iter_collections(root))
+    objs = {o for c in cols for o in c.objects}
+    meshes = {o.data for o in objs if o.type == "MESH"}
+    for o in objs:
+        bpy.data.objects.remove(o, do_unlink=True)
+    for m in meshes:
+        if m.users == 0:
+            bpy.data.meshes.remove(m)
+    for c in reversed(cols):
+        bpy.data.collections.remove(c)
+    return len(objs)
+
+
+def find_root_collection(scene: bpy.types.Scene) -> Optional[bpy.types.Collection]:
+    for child in scene.collection.children:
+        if child.name == ROOT_COLLECTION:
+            return child
+    return None
+
+
+def ensure_root_collection(scene: bpy.types.Scene) -> bpy.types.Collection:
+    root = find_root_collection(scene)
+    if root is None:
+        root = bpy.data.collections.new(ROOT_COLLECTION)
+        scene.collection.children.link(root)
+    return root
 
 
 def _create_face_object(
@@ -31,7 +189,6 @@ def _create_face_object(
     face_indices = [list(range(len(vertices)))] if len(vertices) >= 3 else []
     mesh.from_pydata(vertices, [], face_indices)
     mesh.update()
-
     obj = bpy.data.objects.new(name, mesh)
     collection.objects.link(obj)
     if parent is not None:
@@ -39,43 +196,84 @@ def _create_face_object(
     return obj
 
 
-def _space_transform_matrix(space) -> Matrix:
-    """Build a Blender 4x4 world matrix matching OpenStudio Space origin & rotation."""
-    dx = float(space.xOrigin())
-    dy = float(space.yOrigin())
-    dz = float(space.zOrigin())
-    # OpenStudio directionOfRelativeNorth is clockwise rotation around +Z (degrees)
-    rot_deg = float(space.directionofRelativeNorth())
-    rot = Euler((0.0, 0.0, math.radians(-rot_deg)), "XYZ").to_matrix().to_4x4()
-    trans = Matrix.Translation((dx, dy, dz))
-    return trans @ rot
+def _create_empty(name: str, collection: bpy.types.Collection, world: Matrix, size: float = 0.5):
+    empty = bpy.data.objects.new(name, None)
+    empty.empty_display_type = "PLAIN_AXES"
+    empty.empty_display_size = size
+    empty.matrix_world = world
+    collection.objects.link(empty)
+    return empty
 
 
-def import_osm(context, filepath: str) -> Dict[str, int]:
-    """Import an OpenStudio (.osm) file into the current Blender scene."""
+REGISTRY_KINDS = {
+    "thermal_zones": "getThermalZones",
+    "building_stories": "getBuildingStorys",
+    "space_types": "getSpaceTypes",
+    "construction_sets": "getDefaultConstructionSets",
+    "constructions": "getConstructionBases",
+}
+
+
+def registry_add(scene: bpy.types.Scene, kind: str, name: str) -> None:
+    """Add ``name`` to a scene registry list (thermal_zones, building_stories, ...)."""
+    if not name:
+        return
+    coll = getattr(scene.openstudio, kind)
+    if name not in coll:
+        coll.add().name = name
+
+
+def fill_registry(scene: bpy.types.Scene, model, replace: bool = True) -> None:
+    """Populate the scene's name lists from a model, for dropdowns in the UI."""
+    for kind, getter in REGISTRY_KINDS.items():
+        coll = getattr(scene.openstudio, kind)
+        if replace:
+            coll.clear()
+        for name in sorted(o.nameString() for o in getattr(model, getter)()):
+            registry_add(scene, kind, name)
+
+
+# ---------------------------------------------------------------------------
+# Import
+# ---------------------------------------------------------------------------
+
+
+def load_model(filepath: str):
+    """Load (and version-translate) an .osm file, raising RuntimeError on failure."""
     os_mod = sdk.get_openstudio()
-    os_path = os_mod.path(filepath)
     translator = os_mod.osversion.VersionTranslator()
-    loaded = translator.loadModel(os_path)
+    loaded = translator.loadModel(os_mod.path(filepath))
     if not loaded.is_initialized():
         raise RuntimeError(f"Failed to load OpenStudio model: {filepath}")
+    return loaded.get()
 
-    model = loaded.get()
+
+def import_osm(context, filepath: str, replace_existing: bool = True, link_file: bool = True) -> Dict[str, int]:
+    """Import an OpenStudio (.osm) file into the current Blender scene.
+
+    replace_existing: delete any previously imported OpenStudio_Model collection first.
+    link_file: remember ``filepath`` as the scene's model file for round-trip export.
+    """
+    model = load_model(filepath)
     scene = context.scene
-    scene.openstudio.osm_filepath = filepath
+    sp = scene.openstudio
 
-    # Ensure metric scene units with scale 1.0 matching OpenStudio meters
+    if replace_existing:
+        clear_openstudio_model(scene)
+    if link_file:
+        sp.osm_filepath = filepath
+
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
 
     building = model.getBuilding()
-    scene.openstudio.building_name = building.nameString()
-    scene.openstudio.north_axis = float(building.northAxis())
+    sp.building_name = building.nameString()
+    north_axis = float(building.northAxis())
+    sp.north_axis = north_axis
+    sp.site_name = model.getSite().nameString()
+    site_to_building = building_to_site(north_axis).inverted()
 
-    site = model.getSite()
-    scene.openstudio.site_name = site.nameString()
-
-    root_col = _get_or_create_collection("OpenStudio_Model", scene.collection)
+    root_col = ensure_root_collection(scene)
     spaces_col = _get_or_create_collection("OS_Spaces", root_col)
     site_shading_col = _get_or_create_collection("OS_Site_Shading", root_col)
     bldg_shading_col = _get_or_create_collection("OS_Building_Shading", root_col)
@@ -88,302 +286,641 @@ def import_osm(context, filepath: str) -> Dict[str, int]:
         "interior_partitions": 0,
     }
 
+    space_empties: Dict[str, Tuple[bpy.types.Object, Matrix, bpy.types.Collection]] = {}
+
+    ground_level = sp.ground_level
+    tol = sp.tolerance
     for space in model.getSpaces():
         space_name = space.nameString()
-        space_empty = bpy.data.objects.new(f"Space_{space_name}", None)
-        space_empty.empty_display_type = "PLAIN_AXES"
-        space_empty.empty_display_size = 0.5
-        space_empty.matrix_world = _space_transform_matrix(space)
-        spaces_col.objects.link(space_empty)
+        space_world = group_rel_matrix(space)
+        space_col = _get_or_create_collection(f"OS_Space_{space_name}", spaces_col)
 
-        s_props = space_empty.openstudio
-        s_props.role = "SPACE"
+        surfaces = list(space.surfaces())
+        faces_local = [geom.openstudio_pts_to_tuples(s.vertices()) for s in surfaces]
+        types, bcs = [], []
+        for surface, pts in zip(surfaces, faces_local):
+            pts_world = [tuple(space_world @ Vector(p)) for p in pts]
+            st = surface.surfaceType()
+            types.append(0 if geom.infer_surface_type(geom.polygon_normal_newell(pts_world)) == st else sm.type_index(st))
+            bc = surface.outsideBoundaryCondition()
+            auto_bc = geom.default_boundary_condition(st, pts_world, ground_level, tol)
+            bcs.append(0 if bc == auto_bc else sm.bc_index(bc))
+
+        space_obj, kept = sm.build_space_object(space_name, faces_local, space_col, space_world, types, bcs)
+        if len(kept) != len(surfaces):
+            print(f"[OpenStudio import] {space_name}: {len(surfaces) - len(kept)} degenerate surface(s) skipped")
+
+        s_props = space_obj.openstudio
         s_props.os_handle = str(space.handle())
-        s_props.os_name = space_name
-        s_props.space_name = space_name
         s_props.part_of_total_floor_area = bool(space.partofTotalFloorArea())
-
-        tz_name = space.thermalZone().get().nameString() if space.thermalZone().is_initialized() else ""
-        story_name = space.buildingStory().get().nameString() if space.buildingStory().is_initialized() else ""
-        st_name = space.spaceType().get().nameString() if space.spaceType().is_initialized() else ""
-        cs_name = (
-            space.defaultConstructionSet().get().nameString()
-            if space.defaultConstructionSet().is_initialized()
-            else ""
-        )
-        multiplier = space.multiplier() if hasattr(space, "multiplier") else 1
-
+        tz_name = _opt_name(space.thermalZone())
+        story_name = _opt_name(space.buildingStory())
+        # Only record explicit assignments; inherited building defaults stay inherited.
+        st_name = "" if space.isSpaceTypeDefaulted() else _opt_name(space.spaceType())
         s_props.thermal_zone = tz_name
         s_props.building_story = story_name
         s_props.space_type = st_name
-        s_props.construction_set = cs_name
-        s_props.floor_multiplier = int(multiplier)
+        s_props.construction_set = _opt_name(space.defaultConstructionSet())
+        s_props.floor_multiplier = (
+            max(1, int(space.thermalZone().get().multiplier())) if space.thermalZone().is_initialized() else 1
+        )
 
-        space_col = _get_or_create_collection(f"OS_Space_{space_name}", spaces_col)
-        counts["spaces"] += 1
-
-        for surface in space.surfaces():
-            verts = geom.openstudio_pts_to_tuples(surface.vertices())
-            surf_name = surface.nameString()
-            surf_obj = _create_face_object(surf_name, verts, space_col, parent=space_empty)
-
-            p = surf_obj.openstudio
-            p.role = "SURFACE"
-            p.os_handle = str(surface.handle())
-            p.os_name = surf_name
-            p.space_name = space_name
-            p.thermal_zone = tz_name
-            p.building_story = story_name
-            p.space_type = st_name
-            p.surface_type = surface.surfaceType()
-            p.boundary_condition = surface.outsideBoundaryCondition()
-            p.sun_exposure = surface.sunExposure() == "SunExposed"
-            p.wind_exposure = surface.windExposure() == "WindExposed"
-            if surface.construction().is_initialized():
-                p.construction_name = surface.construction().get().nameString()
+        for rec, k in zip(s_props.surfaces, kept):
+            surface = surfaces[k]
+            rec.handle = str(surface.handle())
+            rec.name = surface.nameString()
+            if surface.construction().is_initialized() and not surface.isConstructionDefaulted():
+                rec.construction = surface.construction().get().nameString()
             if surface.adjacentSurface().is_initialized():
-                p.adjacent_surface_handle = str(surface.adjacentSurface().get().handle())
+                rec.adjacent = str(surface.adjacentSurface().get().handle())
+            rec.sun_exposure = surface.sunExposure() == "SunExposed"
+            rec.wind_exposure = surface.windExposure() == "WindExposed"
             counts["surfaces"] += 1
 
             for sub in surface.subSurfaces():
                 sub_verts = geom.openstudio_pts_to_tuples(sub.vertices())
-                sub_name = sub.nameString()
-                sub_obj = _create_face_object(sub_name, sub_verts, space_col, parent=surf_obj)
-
-                sp = sub_obj.openstudio
-                sp.role = "SUB_SURFACE"
-                sp.os_handle = str(sub.handle())
-                sp.os_name = sub_name
-                sp.space_name = space_name
-                sp.thermal_zone = tz_name
-                sp.building_story = story_name
-                sp.space_type = st_name
-                sp.sub_surface_type = sub.subSurfaceType()
-                sp.parent_surface_handle = str(surface.handle())
-                if sub.construction().is_initialized():
-                    sp.construction_name = sub.construction().get().nameString()
+                sub_obj = _create_face_object(sub.nameString(), sub_verts, space_col, parent=space_obj)
+                spp = sub_obj.openstudio
+                spp.role = "SUB_SURFACE"
+                spp.os_handle = str(sub.handle())
+                spp.os_name = sub.nameString()
+                spp.space_name = space_name
+                spp.sub_surface_type = sub.subSurfaceType()
+                spp.parent_surface_handle = str(surface.handle())
+                if sub.construction().is_initialized() and not sub.isConstructionDefaulted():
+                    spp.construction_name = sub.construction().get().nameString()
                 counts["sub_surfaces"] += 1
 
-        for sg in space.shadingSurfaceGroups():
-            for sh in sg.shadingSurfaces():
-                sh_verts = geom.openstudio_pts_to_tuples(sh.vertices())
-                sh_obj = _create_face_object(sh.nameString(), sh_verts, space_col, parent=space_empty)
-                shp = sh_obj.openstudio
-                shp.role = "SHADING_SURFACE"
-                shp.os_handle = str(sh.handle())
-                shp.os_name = sh.nameString()
-                shp.space_name = space_name
-                shp.shading_type = "Space"
-                counts["shading_surfaces"] += 1
+        space_empties[str(space.handle())] = (space_obj, space_world, space_col)
+        counts["spaces"] += 1
 
         for ipg in space.interiorPartitionSurfaceGroups():
+            g_world = space_world @ group_rel_matrix(ipg)
+            g_empty = _create_empty(f"IPGroup_{ipg.nameString()}", space_col, g_world, size=0.25)
+            gp = g_empty.openstudio
+            gp.role = "INTERIOR_PARTITION_GROUP"
+            gp.os_handle = str(ipg.handle())
+            gp.os_name = ipg.nameString()
+            gp.space_name = space_name
             for ip in ipg.interiorPartitionSurfaces():
                 ip_verts = geom.openstudio_pts_to_tuples(ip.vertices())
-                ip_obj = _create_face_object(ip.nameString(), ip_verts, space_col, parent=space_empty)
+                ip_obj = _create_face_object(ip.nameString(), ip_verts, space_col, parent=g_empty)
                 ipp = ip_obj.openstudio
                 ipp.role = "INTERIOR_PARTITION"
                 ipp.os_handle = str(ip.handle())
                 ipp.os_name = ip.nameString()
                 ipp.space_name = space_name
+                if ip.construction().is_initialized() and not ip.isConstructionDefaulted():
+                    ipp.construction_name = ip.construction().get().nameString()
                 counts["interior_partitions"] += 1
 
-    # Building- & Site-level shading surface groups
+    # Shading surface groups (Site, Building, Space)
     for sg in model.getShadingSurfaceGroups():
         st = sg.shadingSurfaceType()
+        rel = group_rel_matrix(sg)
+        space_name = ""
         if st == "Space":
-            continue
-        target_col = site_shading_col if st == "Site" else bldg_shading_col
+            if not sg.space().is_initialized():
+                continue
+            s_handle = str(sg.space().get().handle())
+            if s_handle not in space_empties:
+                continue
+            _, s_world, target_col = space_empties[s_handle]
+            space_name = sg.space().get().nameString()
+            g_world = s_world @ rel
+        elif st == "Site":
+            target_col = site_shading_col
+            g_world = site_to_building @ rel
+        else:
+            target_col = bldg_shading_col
+            g_world = rel
+
+        g_empty = _create_empty(f"ShadingGroup_{sg.nameString()}", target_col, g_world, size=0.25)
+        gp = g_empty.openstudio
+        gp.role = "SHADING_GROUP"
+        gp.os_handle = str(sg.handle())
+        gp.os_name = sg.nameString()
+        gp.shading_type = st
+        gp.space_name = space_name
+
         for sh in sg.shadingSurfaces():
             sh_verts = geom.openstudio_pts_to_tuples(sh.vertices())
-            sh_obj = _create_face_object(sh.nameString(), sh_verts, target_col)
+            sh_obj = _create_face_object(sh.nameString(), sh_verts, target_col, parent=g_empty)
             shp = sh_obj.openstudio
             shp.role = "SHADING_SURFACE"
             shp.os_handle = str(sh.handle())
             shp.os_name = sh.nameString()
             shp.shading_type = st
+            shp.space_name = space_name
+            if sh.construction().is_initialized() and not sh.isConstructionDefaulted():
+                shp.construction_name = sh.construction().get().nameString()
             counts["shading_surfaces"] += 1
 
-    materials.apply_render_mode(context, scene.openstudio.render_mode)
-    scene.openstudio.last_status = (
+    fill_registry(scene, model)
+
+    # Parent/child world matrices are only valid after a depsgraph update.
+    context.view_layer.update()
+    materials.apply_render_mode(context, sp.render_mode)
+    sp.last_status = (
         f"Imported {counts['spaces']} spaces, {counts['surfaces']} surfaces, "
         f"{counts['sub_surfaces']} sub-surfaces"
     )
     return counts
 
 
-def _mesh_primary_face_vertices(obj: bpy.types.Object, space_obj: Optional[bpy.types.Object] = None) -> List[geom.Vec3]:
-    """Extract ordered 3D vertices of an object's primary polygon in space-local coords."""
-    mesh = obj.data
-    if not mesh.polygons:
-        return []
-    poly = mesh.polygons[0]
-    world_mat = obj.matrix_world
-    if space_obj is not None:
-        local_mat = space_obj.matrix_world.inverted() @ world_mat
-    else:
-        local_mat = world_mat
-    pts = []
-    for vi in poly.vertices:
-        v = local_mat @ mesh.vertices[vi].co
-        pts.append((float(v.x), float(v.y), float(v.z)))
-    return pts
+# ---------------------------------------------------------------------------
+# Export (round trip)
+# ---------------------------------------------------------------------------
 
 
-def export_osm(context, filepath: str) -> Dict[str, int]:
-    """Export OpenStudio-tagged Blender objects to a new OpenStudio (.osm) file."""
+class _Exporter:
+    def __init__(self, os_mod, model, scene):
+        self.os = os_mod
+        self.model = model
+        self.scene = scene
+        self.warnings: List[str] = []
+        self.counts = {
+            "spaces": 0,
+            "surfaces": 0,
+            "sub_surfaces": 0,
+            "shading_surfaces": 0,
+            "interior_partitions": 0,
+            "removed": 0,
+        }
+        # Blender object name -> model object, for writing handles back
+        self.written: Dict[str, object] = {}
+        self.claimed_handles = set()
+
+        self.space_by_obj: Dict[str, Tuple[object, Matrix]] = {}
+        self.space_by_name: Dict[str, Tuple[object, Matrix]] = {}
+        self.surface_by_ref: Dict[str, Tuple[object, Matrix]] = {}
+        self.surface_by_handle: Dict[str, Tuple[object, Matrix]] = {}
+        self.face_entries: List[tuple] = []
+        self.parent_candidates: Dict[str, list] = {}
+        self.space_objs: List[bpy.types.Object] = []
+        self.space_records: Dict[str, list] = {}
+        self.group_by_obj: Dict[str, Tuple[object, Matrix]] = {}
+        self.default_groups: Dict[str, Tuple[object, Matrix]] = {}
+
+    # -- utilities ---------------------------------------------------------
+
+    def warn(self, msg: str) -> None:
+        self.warnings.append(msg)
+
+    def objs(self, role: str) -> List[bpy.types.Object]:
+        out = []
+        for obj in self.scene.objects:
+            if obj.openstudio.role != role:
+                continue
+            if role not in {"SHADING_GROUP", "INTERIOR_PARTITION_GROUP"} and obj.type != "MESH":
+                continue
+            out.append(obj)
+        return out
+
+    def lookup(self, getter: str, obj: bpy.types.Object):
+        """Return the existing model object for obj's handle, claiming it (duplicates get none)."""
+        return self.lookup_handle(getter, obj.openstudio.os_handle)
+
+    def lookup_handle(self, getter: str, handle: str):
+        if not handle or handle in self.claimed_handles:
+            return None
+        found = getattr(self.model, getter)(self.os.toUUID(handle))
+        if not found.is_initialized():
+            return None
+        self.claimed_handles.add(handle)
+        return found.get()
+
+    def pts(self, points: List[geom.Vec3]):
+        return geom.tuples_to_openstudio_pts(points, self.os)
+
+    def new_planar(self, cls, points: List[geom.Vec3], label: str):
+        """Construct a planar model object, or warn and return None if the SDK refuses."""
+        problems = geom.validate_surface_vertices(points, tolerance=max(self.scene.openstudio.tolerance, 1e-3), min_area=1e-6)
+        bad = [m for m in problems if not m.startswith("Non-planar")]
+        if bad:
+            self.warn(f"{label}: skipped ({bad[0]})")
+            return None
+        try:
+            return cls(self.pts(points), self.model)
+        except Exception as exc:  # SWIG raises on vertices OpenStudio rejects
+            self.warn(f"{label}: OpenStudio rejected the geometry ({exc}); skipped.")
+            return None
+
+    def usable(self, points: List[geom.Vec3], label: str) -> bool:
+        problems = geom.validate_surface_vertices(points, tolerance=1.0, min_area=1e-6)
+        if problems:
+            self.warn(f"{label}: skipped ({problems[0]})")
+            return False
+        return True
+
+    def set_construction(self, planar, name: str, label: str) -> None:
+        if name:
+            c = self.model.getConstructionBaseByName(name)
+            if not c.is_initialized():
+                self.warn(f"{label}: construction '{name}' not found in model; left unchanged.")
+                return
+            cur = planar.construction()
+            if planar.isConstructionDefaulted() or not cur.is_initialized() or cur.get().nameString() != name:
+                planar.setConstruction(c.get())
+        elif not planar.isConstructionDefaulted():
+            planar.resetConstruction()
+
+    # -- passes ------------------------------------------------------------
+
+    def remove_deleted(self) -> None:
+        keep = {o.openstudio.os_handle for o in self.scene.objects if o.openstudio.os_handle}
+        for obj in self.space_objs:
+            keep.update(r.handle for r in self.space_records[obj.name] if r.handle)
+        for getter in (
+            "getSubSurfaces",
+            "getSurfaces",
+            "getShadingSurfaces",
+            "getInteriorPartitionSurfaces",
+            "getShadingSurfaceGroups",
+            "getInteriorPartitionSurfaceGroups",
+            "getSpaces",
+        ):
+            for mo in getattr(self.model, getter)():
+                if str(mo.handle()) not in keep:
+                    mo.remove()
+                    self.counts["removed"] += 1
+
+    def export_spaces(self) -> None:
+        for obj in self.space_objs:
+            p = obj.openstudio
+            space = self.lookup("getSpace", obj) or self.os.model.Space(self.model)
+            space.setName(p.os_name or p.space_name or obj.name)
+            world = clean_matrix(obj.matrix_world)
+            set_group_rel(space, world)
+            space.setPartofTotalFloorArea(bool(p.part_of_total_floor_area))
+            self.apply_space_attributes(space, p)
+            entry = (space, world)
+            self.space_by_obj[obj.name] = entry
+            self.space_by_name[space.nameString()] = entry
+            if p.space_name:
+                self.space_by_name.setdefault(p.space_name, entry)
+            self.written[obj.name] = space
+            self.counts["spaces"] += 1
+
+    def apply_space_attributes(self, space, p) -> None:
+        m = self.model
+        if p.thermal_zone:
+            tz = m.getThermalZoneByName(p.thermal_zone)
+            tz = tz.get() if tz.is_initialized() else self.os.model.ThermalZone(m)
+            if tz.nameString() != p.thermal_zone:
+                tz.setName(p.thermal_zone)
+            space.setThermalZone(tz)
+            if tz.multiplier() != p.floor_multiplier:
+                tz.setMultiplier(int(p.floor_multiplier))
+        elif space.thermalZone().is_initialized():
+            space.resetThermalZone()
+
+        if p.building_story:
+            st = m.getBuildingStoryByName(p.building_story)
+            st = st.get() if st.is_initialized() else self.os.model.BuildingStory(m)
+            if st.nameString() != p.building_story:
+                st.setName(p.building_story)
+            space.setBuildingStory(st)
+        elif space.buildingStory().is_initialized():
+            space.resetBuildingStory()
+
+        if p.space_type:
+            spt = m.getSpaceTypeByName(p.space_type)
+            spt = spt.get() if spt.is_initialized() else self.os.model.SpaceType(m)
+            if spt.nameString() != p.space_type:
+                spt.setName(p.space_type)
+            space.setSpaceType(spt)
+        elif not space.isSpaceTypeDefaulted():
+            space.resetSpaceType()
+
+        if p.construction_set:
+            cs = m.getDefaultConstructionSetByName(p.construction_set)
+            if cs.is_initialized():
+                space.setDefaultConstructionSet(cs.get())
+            else:
+                self.warn(f"Space '{space.nameString()}': construction set '{p.construction_set}' not found.")
+        elif space.defaultConstructionSet().is_initialized():
+            space.resetDefaultConstructionSet()
+
+    def space_for(self, obj: bpy.types.Object) -> Tuple[object, Matrix]:
+        anc = find_ancestor(obj, "SPACE")
+        if anc is not None and anc.name in self.space_by_obj:
+            return self.space_by_obj[anc.name]
+        name = obj.openstudio.space_name or "Space 1"
+        if name not in self.space_by_name:
+            space = self.os.model.Space(self.model)
+            space.setName(name)
+            self.space_by_name[name] = (space, Matrix.Identity(4))
+            self.counts["spaces"] += 1
+        return self.space_by_name[name]
+
+    def export_surfaces(self) -> None:
+        sp = self.scene.openstudio
+        for obj in self.space_objs:
+            space, frame = self.space_by_obj[obj.name]
+            to_local = frame.inverted() @ obj.matrix_world
+            faces_local = sm.world_faces(obj, to_local)
+            recs = self.space_records[obj.name]
+            with sm.FaceData(obj) as fd:
+                types = list(fd.values[sm.ATTR_TYPE])
+                bcs = list(fd.values[sm.ATTR_BC])
+            for fi, (pts_local, rec) in enumerate(zip(faces_local, recs)):
+                label = f"{obj.name} face {fi}"
+                surf = self.lookup_handle("getSurface", rec.handle)
+                if not self.usable(pts_local, label):
+                    if surf is not None:
+                        surf.remove()  # the face degenerated: drop its old surface too
+                        self.counts["removed"] += 1
+                    continue
+                pts_world = [tuple(frame @ Vector(p)) for p in pts_local]
+                st = sm.effective_type(types[fi], pts_world)
+                bc = sm.effective_bc(bcs[fi], st, pts_world, sp.ground_level, sp.tolerance)
+                if surf is None:
+                    surf = self.new_planar(self.os.model.Surface, pts_local, label)
+                    if surf is None:
+                        continue
+                elif not surf.setVertices(self.pts(pts_local)):
+                    self.warn(f"{label}: OpenStudio rejected the vertices (non-planar?).")
+                if rec.name:
+                    surf.setName(rec.name)
+                surf.setSpace(space)
+                surf.setSurfaceType(st)
+                self.set_construction(surf, rec.construction, label)
+
+                entry = (surf, frame)
+                if rec.handle:
+                    self.surface_by_handle.setdefault(rec.handle, entry)
+                self.surface_by_ref[f"{obj.name}#{rec.sid}"] = entry
+                self.face_entries.append((obj, rec, surf, bc, label))
+                self.parent_candidates.setdefault(obj.name, []).append((pts_world, surf, frame))
+                self.counts["surfaces"] += 1
+
+    def resolve_surface(self, ref: str):
+        if not ref:
+            return None
+        if ref in self.surface_by_handle:
+            return self.surface_by_handle[ref][0]
+        if ref in self.surface_by_ref:
+            return self.surface_by_ref[ref][0]
+        return None
+
+    def export_boundaries(self) -> None:
+        for obj, rec, surf, bc, label in self.face_entries:
+            if bc == "Surface":
+                adj = self.resolve_surface(rec.adjacent)
+                if adj is not None and adj.handle() != surf.handle():
+                    if not surf.setAdjacentSurface(adj):
+                        self.warn(f"{label}: could not set adjacent surface '{adj.nameString()}'.")
+                elif not surf.adjacentSurface().is_initialized():
+                    self.warn(
+                        f"{label}: boundary is 'Surface' but it has no matched partner "
+                        "(was it split or moved?); exported with the default boundary. "
+                        "Run Intersect & Match to re-pair it."
+                    )
+                    surf.assignDefaultBoundaryCondition()
+            else:
+                if surf.adjacentSurface().is_initialized():
+                    surf.resetAdjacentSurface()
+                if surf.outsideBoundaryCondition() != bc:
+                    surf.setOutsideBoundaryCondition(bc)
+            exposed = bc == "Outdoors"
+            surf.setSunExposure("SunExposed" if exposed and rec.sun_exposure else "NoSun")
+            surf.setWindExposure("WindExposed" if exposed and rec.wind_exposure else "NoWind")
+
+    def find_parent(self, obj: bpy.types.Object, world_pts: List[geom.Vec3]):
+        """(surface, frame, reversed) of the space face a sub-surface lies on."""
+        space_obj = find_ancestor(obj, "SPACE")
+        pools = []
+        if space_obj is not None and space_obj.name in self.parent_candidates:
+            pools.append(self.parent_candidates[space_obj.name])
+        pools.append([c for lst in self.parent_candidates.values() for c in lst])
+        tol = max(self.scene.openstudio.tolerance, 1e-3)
+        for pool in pools:
+            idx, rev = geom.find_parent_face(world_pts, [c[0] for c in pool], tol)
+            if idx >= 0:
+                return pool[idx][1], pool[idx][2], rev
+        entry = self.surface_by_handle.get(obj.openstudio.parent_surface_handle)
+        if entry is not None:
+            return entry[0], entry[1], False
+        return None
+
+    def export_sub_surfaces(self) -> None:
+        for obj in self.objs("SUB_SURFACE"):
+            p = obj.openstudio
+            world_pts = [tuple(v) for v in object_world_points(obj)]
+            if len(world_pts) < 3:
+                self.warn(f"{obj.name}: no polygon, skipped.")
+                continue
+            found = self.find_parent(obj, world_pts)
+            if found is None:
+                self.warn(f"{obj.name}: not on any space face (must be coplanar and inside a surface); skipped.")
+                continue
+            parent_surf, frame, reverse = found
+            if reverse:
+                world_pts = list(reversed(world_pts))
+            local_t = to_local_tuples([Vector(v) for v in world_pts], frame)
+            local = self.pts(local_t)
+            sub = self.lookup("getSubSurface", obj)
+            if sub is None:
+                sub = self.new_planar(self.os.model.SubSurface, local_t, obj.name)
+                if sub is None:
+                    continue
+            elif not sub.setVertices(local):
+                self.warn(f"{obj.name}: OpenStudio rejected the vertices.")
+            sub.setName(p.os_name or obj.name)
+            if not sub.setSurface(parent_surf):
+                self.warn(f"{obj.name}: could not attach to '{parent_surf.nameString()}'.")
+            sub.setSubSurfaceType(p.sub_surface_type)
+            self.set_construction(sub, p.construction_name, obj.name)
+            self.written[obj.name] = sub
+            self.counts["sub_surfaces"] += 1
+
+    def _group_rel_for(self, kind: str, world: Matrix, space_entry) -> Matrix:
+        if kind == "Site":
+            return building_to_site(self.scene.openstudio.north_axis) @ world
+        if space_entry is not None:
+            return space_entry[1].inverted() @ world
+        return world
+
+    def export_groups(self) -> None:
+        for obj in self.objs("SHADING_GROUP"):
+            p = obj.openstudio
+            group = self.lookup("getShadingSurfaceGroup", obj)
+            if group is None:
+                group = self.os.model.ShadingSurfaceGroup(self.model)
+            kind = p.shading_type
+            space_entry = self.space_for(obj) if kind == "Space" else None
+            if kind == "Space":
+                group.setSpace(space_entry[0])
+            elif group.shadingSurfaceType() != kind:
+                group.setShadingSurfaceType(kind)
+            world = clean_matrix(obj.matrix_world)
+            set_group_rel(group, self._group_rel_for(kind, world, space_entry))
+            group.setName(p.os_name or obj.name)
+            self.group_by_obj[obj.name] = (group, world)
+            self.written[obj.name] = group
+
+        for obj in self.objs("INTERIOR_PARTITION_GROUP"):
+            p = obj.openstudio
+            group = self.lookup("getInteriorPartitionSurfaceGroup", obj)
+            if group is None:
+                group = self.os.model.InteriorPartitionSurfaceGroup(self.model)
+            space_entry = self.space_for(obj)
+            group.setSpace(space_entry[0])
+            world = clean_matrix(obj.matrix_world)
+            set_group_rel(group, self._group_rel_for("Space", world, space_entry))
+            group.setName(p.os_name or obj.name)
+            self.group_by_obj[obj.name] = (group, world)
+            self.written[obj.name] = group
+
+    def default_group(self, obj: bpy.types.Object, partition: bool) -> Tuple[object, Matrix]:
+        """A group for a tagged face that has no group empty above it."""
+        p = obj.openstudio
+        if partition:
+            space_entry = self.space_for(obj)
+            key = f"IP:{space_entry[0].nameString()}"
+            if key not in self.default_groups:
+                g = self.os.model.InteriorPartitionSurfaceGroup(self.model)
+                g.setSpace(space_entry[0])
+                self.default_groups[key] = (g, space_entry[1])
+            return self.default_groups[key]
+
+        kind = p.shading_type or "Building"
+        space_entry = self.space_for(obj) if kind == "Space" else None
+        key = f"SH:{kind}:{space_entry[0].nameString() if space_entry else ''}"
+        if key not in self.default_groups:
+            g = self.os.model.ShadingSurfaceGroup(self.model)
+            if space_entry is not None:
+                g.setSpace(space_entry[0])
+                world = space_entry[1]
+            else:
+                g.setShadingSurfaceType(kind)
+                world = Matrix.Identity(4)
+            set_group_rel(g, self._group_rel_for(kind, world, space_entry))
+            self.default_groups[key] = (g, world)
+        return self.default_groups[key]
+
+    def export_shading_and_partitions(self) -> None:
+        for role, group_role, getter, partition in (
+            ("SHADING_SURFACE", "SHADING_GROUP", "getShadingSurface", False),
+            ("INTERIOR_PARTITION", "INTERIOR_PARTITION_GROUP", "getInteriorPartitionSurface", True),
+        ):
+            for obj in self.objs(role):
+                p = obj.openstudio
+                world_pts = object_world_points(obj)
+                if len(world_pts) < 3:
+                    self.warn(f"{obj.name}: no polygon, skipped.")
+                    continue
+                g_obj = find_ancestor(obj, group_role)
+                entry = self.group_by_obj.get(g_obj.name) if g_obj is not None else None
+                if entry is None:
+                    entry = self.default_group(obj, partition)
+                group, frame = entry
+                local_t = to_local_tuples(world_pts, frame)
+                local = self.pts(local_t)
+                mo = self.lookup(getter, obj)
+                if mo is None:
+                    cls = self.os.model.InteriorPartitionSurface if partition else self.os.model.ShadingSurface
+                    mo = self.new_planar(cls, local_t, obj.name)
+                    if mo is None:
+                        continue
+                elif not mo.setVertices(local):
+                    self.warn(f"{obj.name}: OpenStudio rejected the vertices.")
+                mo.setName(p.os_name or obj.name)
+                if partition:
+                    mo.setInteriorPartitionSurfaceGroup(group)
+                    self.counts["interior_partitions"] += 1
+                else:
+                    mo.setShadingSurfaceGroup(group)
+                    self.counts["shading_surfaces"] += 1
+                self.set_construction(mo, p.construction_name, obj.name)
+                self.written[obj.name] = mo
+
+    def run(self) -> Dict[str, int]:
+        sp = self.scene.openstudio
+        building = self.model.getBuilding()
+        building.setName(sp.building_name or "Building 1")
+        building.setNorthAxis(float(sp.north_axis))
+        self.model.getSite().setName(sp.site_name or "Site 1")
+
+        self.space_objs = self.objs("SPACE")
+        for obj in self.space_objs:
+            self.space_records[obj.name] = sm.ensure_face_records(obj)
+        legacy = self.objs("SURFACE")
+        if legacy:
+            self.warn(f"{len(legacy)} legacy single-face Surface object(s) ignored; convert them with New Space from Mesh.")
+
+        self.remove_deleted()
+        self.export_spaces()
+        self.export_surfaces()
+        self.export_boundaries()
+        self.export_sub_surfaces()
+        self.export_groups()
+        self.export_shading_and_partitions()
+        return self.counts
+
+
+def export_osm(
+    context,
+    filepath: str,
+    base_path: Optional[str] = None,
+    update_scene: bool = True,
+) -> Dict[str, int]:
+    """Export OpenStudio-tagged Blender objects to an .osm file.
+
+    base_path: the model to update in place. Defaults to the scene's linked .osm;
+        an empty string forces a brand-new model.
+    update_scene: write new handles back to Blender objects and link the scene to
+        ``filepath`` so the next export round-trips against it.
+    """
     os_mod = sdk.get_openstudio()
     scene = context.scene
-    model = os_mod.model.Model()
+    sp = scene.openstudio
+    if context.mode != "OBJECT" and context.active_object is not None:
+        bpy.ops.object.mode_set(mode="OBJECT")
+    context.view_layer.update()
 
-    building = model.getBuilding()
-    building.setName(scene.openstudio.building_name or "Building 1")
-    building.setNorthAxis(float(scene.openstudio.north_axis))
+    if base_path is None:
+        base_path = bpy.path.abspath(sp.osm_filepath) if sp.osm_filepath else ""
 
-    site = model.getSite()
-    site.setName(scene.openstudio.site_name or "Site 1")
+    warnings: List[str] = []
+    if base_path and os.path.isfile(base_path):
+        model = load_model(base_path)
+    else:
+        if base_path:
+            warnings.append(f"Linked model '{base_path}' not found; exporting geometry into a new model.")
+        model = os_mod.model.Model()
 
-    spaces_by_name: Dict[str, object] = {}
-    space_objs_by_name: Dict[str, bpy.types.Object] = {}
-    zones_by_name: Dict[str, object] = {}
-    stories_by_name: Dict[str, object] = {}
-    space_types_by_name: Dict[str, object] = {}
-    surfaces_by_handle: Dict[str, object] = {}
-    surface_by_obj_name: Dict[str, object] = {}
+    exporter = _Exporter(os_mod, model, scene)
+    counts = exporter.run()
+    warnings.extend(exporter.warnings)
 
-    def get_or_create_space(name: str, obj: Optional[bpy.types.Object] = None):
-        if name in spaces_by_name:
-            return spaces_by_name[name]
-        space = os_mod.model.Space(model)
-        space.setName(name)
-        if obj is not None:
-            space_objs_by_name[name] = obj
-            loc = obj.matrix_world.to_translation()
-            space.setXOrigin(float(loc.x))
-            space.setYOrigin(float(loc.y))
-            space.setZOrigin(float(loc.z))
-            rot_z_deg = -math.degrees(obj.matrix_world.to_euler().z)
-            space.setDirectionofRelativeNorth(float(rot_z_deg))
-            space.setPartofTotalFloorArea(bool(obj.openstudio.part_of_total_floor_area))
-            if obj.openstudio.thermal_zone:
-                tz = zones_by_name.get(obj.openstudio.thermal_zone)
-                if tz is None:
-                    tz = os_mod.model.ThermalZone(model)
-                    tz.setName(obj.openstudio.thermal_zone)
-                    zones_by_name[obj.openstudio.thermal_zone] = tz
-                space.setThermalZone(tz)
-            if obj.openstudio.building_story:
-                st = stories_by_name.get(obj.openstudio.building_story)
-                if st is None:
-                    st = os_mod.model.BuildingStory(model)
-                    st.setName(obj.openstudio.building_story)
-                    stories_by_name[obj.openstudio.building_story] = st
-                space.setBuildingStory(st)
-            if obj.openstudio.space_type:
-                spt = space_types_by_name.get(obj.openstudio.space_type)
-                if spt is None:
-                    spt = os_mod.model.SpaceType(model)
-                    spt.setName(obj.openstudio.space_type)
-                    space_types_by_name[obj.openstudio.space_type] = spt
-                space.setSpaceType(spt)
-        spaces_by_name[name] = space
-        return space
-
-    counts = {
-        "spaces": 0,
-        "surfaces": 0,
-        "sub_surfaces": 0,
-        "shading_surfaces": 0,
-    }
-
-    # Pass 1: Space empties
-    for obj in scene.objects:
-        if obj.openstudio.role == "SPACE":
-            name = obj.openstudio.os_name or obj.openstudio.space_name or obj.name
-            get_or_create_space(name, obj)
-            counts["spaces"] += 1
-
-    # Pass 2: Base Surfaces
-    for obj in scene.objects:
-        if obj.type != "MESH" or obj.openstudio.role != "SURFACE":
-            continue
-        space_name = obj.openstudio.space_name or "Space 1"
-        space = get_or_create_space(space_name)
-        space_obj = space_objs_by_name.get(space_name)
-        pts = _mesh_primary_face_vertices(obj, space_obj)
-        if len(pts) < 3:
-            continue
-
-        os_pts = geom.tuples_to_openstudio_pts(pts, os_mod)
-        surf = os_mod.model.Surface(os_pts, model)
-        surf.setName(obj.openstudio.os_name or obj.name)
-        surf.setSpace(space)
-        surf.setSurfaceType(obj.openstudio.surface_type)
-        bc = obj.openstudio.boundary_condition
-        if bc != "Surface":
-            surf.setOutsideBoundaryCondition(bc)
-        surf.setSunExposure("SunExposed" if obj.openstudio.sun_exposure else "NoSun")
-        surf.setWindExposure("WindExposed" if obj.openstudio.wind_exposure else "NoWind")
-
-        if obj.openstudio.os_handle:
-            surfaces_by_handle[obj.openstudio.os_handle] = surf
-        surface_by_obj_name[obj.name] = surf
-        counts["surfaces"] += 1
-
-    # Pass 3: Sub-Surfaces (Windows / Doors / Skylights)
-    for obj in scene.objects:
-        if obj.type != "MESH" or obj.openstudio.role != "SUB_SURFACE":
-            continue
-        parent_surf = None
-        if obj.openstudio.parent_surface_handle in surfaces_by_handle:
-            parent_surf = surfaces_by_handle[obj.openstudio.parent_surface_handle]
-        elif obj.parent and obj.parent.name in surface_by_obj_name:
-            parent_surf = surface_by_obj_name[obj.parent.name]
-        if parent_surf is None:
-            continue
-
-        space_name = obj.openstudio.space_name or ""
-        space_obj = space_objs_by_name.get(space_name)
-        pts = _mesh_primary_face_vertices(obj, space_obj)
-        if len(pts) < 3:
-            continue
-        os_pts = geom.tuples_to_openstudio_pts(pts, os_mod)
-        sub = os_mod.model.SubSurface(os_pts, model)
-        sub.setName(obj.openstudio.os_name or obj.name)
-        sub.setSurface(parent_surf)
-        sub.setSubSurfaceType(obj.openstudio.sub_surface_type)
-        counts["sub_surfaces"] += 1
-
-    # Pass 4: Shading surfaces
-    shading_groups: Dict[str, object] = {}
-    for obj in scene.objects:
-        if obj.type != "MESH" or obj.openstudio.role != "SHADING_SURFACE":
-            continue
-        st = obj.openstudio.shading_type or "Building"
-        key = f"{st}:{obj.openstudio.space_name}" if st == "Space" else st
-        sg = shading_groups.get(key)
-        if sg is None:
-            sg = os_mod.model.ShadingSurfaceGroup(model)
-            sg.setShadingSurfaceType(st)
-            if st == "Space" and obj.openstudio.space_name in spaces_by_name:
-                sg.setSpace(spaces_by_name[obj.openstudio.space_name])
-            shading_groups[key] = sg
-        space_obj = space_objs_by_name.get(obj.openstudio.space_name) if st == "Space" else None
-        pts = _mesh_primary_face_vertices(obj, space_obj)
-        if len(pts) < 3:
-            continue
-        sh = os_mod.model.ShadingSurface(geom.tuples_to_openstudio_pts(pts, os_mod), model)
-        sh.setName(obj.openstudio.os_name or obj.name)
-        sh.setShadingSurfaceGroup(sg)
-        counts["shading_surfaces"] += 1
-
-    # Save .osm file
-    out_path = os_mod.path(filepath)
-    if not model.save(out_path, True):
+    if not model.save(os_mod.path(filepath), True):
         raise RuntimeError(f"OpenStudio failed to save model to: {filepath}")
 
-    scene.openstudio.osm_filepath = filepath
-    scene.openstudio.last_status = (
+    if update_scene:
+        for obj_name, mo in exporter.written.items():
+            obj = scene.objects.get(obj_name)
+            if obj is not None:
+                obj.openstudio.os_handle = str(mo.handle())
+                if obj.openstudio.role == "SUB_SURFACE":
+                    parent = mo.surface()
+                    if parent.is_initialized():
+                        obj.openstudio.parent_surface_handle = str(parent.get().handle())
+        for obj, rec, surf, _bc, _label in exporter.face_entries:
+            rec.handle = str(surf.handle())
+            rec.name = surf.nameString()
+            adj = surf.adjacentSurface()
+            rec.adjacent = str(adj.get().handle()) if adj.is_initialized() else ""
+        sp.osm_filepath = filepath
+
+    sp.last_status = (
         f"Exported {counts['spaces']} spaces, {counts['surfaces']} surfaces, "
         f"{counts['sub_surfaces']} sub-surfaces"
+        + (f" ({len(warnings)} warning(s))" if warnings else "")
     )
+    counts["warnings"] = warnings
+    counts["space_handles"] = {
+        name: str(space.handle()) for name, (space, _frame) in exporter.space_by_obj.items()
+    }
     return counts

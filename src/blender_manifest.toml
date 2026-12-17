@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "openstudio_blender"
-version = "0.1.0"
+version = "0.3.0"
 name = "OpenStudio for Blender"
-tagline = "Build, inspect, validate, and export OpenStudio (.osm) building energy models"
+tagline = "Build and edit OpenStudio (.osm) building energy models"
 maintainer = "OpenStudio Blender Contributors"
 type = "add-on"
 
@@ -24,4 +24,12 @@ license = [
 #   blender --command extension build --split-platforms
 
 [permissions]
-files = "Import and export OpenStudio (.osm) files and write EnergyPlus/OpenStudio simulation outputs"
+files = "Read/write OpenStudio models and simulation outputs"
+
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  "/tests/",
+  "/.git/",
+  "*.zip",
+]

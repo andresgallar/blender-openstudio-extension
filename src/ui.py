@@ -3,6 +3,7 @@
 import bpy
 
 from .core import sdk
+from .core import space_mesh as sm
 
 
 class OS_PT_MainPanel(bpy.types.Panel):
@@ -32,6 +33,14 @@ class OS_PT_MainPanel(bpy.types.Panel):
         box.prop(s_props, "site_name")
         box.prop(s_props, "north_axis")
         box.prop(s_props, "tolerance")
+        box.prop(s_props, "ground_level")
+
+        if s_props.osm_filepath:
+            box = layout.box()
+            box.label(text="Linked model (export updates it in place):", icon="LINKED")
+            box.label(text=bpy.path.basename(s_props.osm_filepath))
+        else:
+            layout.label(text="No linked .osm: export creates a new model", icon="FILE_NEW")
 
         if s_props.last_status:
             layout.label(text=s_props.last_status, icon="INFO")
@@ -50,17 +59,33 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         s_props = context.scene.openstudio
 
         box = layout.box()
-        box.label(text="Viewport Coloring", icon="MATERIAL")
-        box.prop(s_props, "render_mode", text="")
-        box.operator("openstudio.apply_render_mode", icon="SHADING_SOLID")
+        box.label(text="Render By", icon="MATERIAL")
+        row = box.row(align=True)
+        row.prop(s_props, "render_mode", text="")
+        row.operator("openstudio.apply_render_mode", icon="FILE_REFRESH", text="")
 
         box = layout.box()
-        box.label(text="Authoring", icon="MESH_CUBE")
+        box.label(text="Create Spaces", icon="MESH_CUBE")
         col = box.column(align=True)
+        col.operator("openstudio.spaces_from_diagram", icon="MOD_SOLIDIFY")
         col.operator("openstudio.create_space_from_mesh", icon="ADD")
-        col.operator("openstudio.tag_subsurface", icon="MOD_BOOLEAN")
+
+        box = layout.box()
+        box.label(text="Windows, Doors & Shading", icon="MOD_BOOLEAN")
+        col = box.column(align=True)
+        col.operator("openstudio.add_windows_wwr", icon="MESH_GRID")
+        col.operator("openstudio.tag_subsurface", icon="MESH_PLANE")
         col.operator("openstudio.tag_shading", icon="LIGHT_SUN")
-        col.operator("openstudio.flip_normals", icon="NORMALS_FACE")
+
+        box = layout.box()
+        box.label(text="Space Attributes", icon="PROPERTIES")
+        col = box.column(align=True)
+        col.operator("openstudio.set_space_attributes", icon="PRESET")
+        col.operator("openstudio.zone_per_space", icon="OUTLINER_COLLECTION")
+        row = col.row(align=True)
+        for kind, label in (("thermal_zones", "Zone"), ("building_stories", "Story"), ("space_types", "Space Type")):
+            op = row.operator("openstudio.new_registry_item", text=f"New {label}")
+            op.kind = kind
 
         box = layout.box()
         box.label(text="Geometry QA", icon="CHECKBOX_HLT")
@@ -68,10 +93,54 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         col.operator("openstudio.validate_geometry", icon="VIEWZOOM")
         col.operator("openstudio.match_surfaces", icon="SNAP_ON")
         col.operator("openstudio.intersect_match_sdk", icon="MOD_REMESH")
+        col.operator("openstudio.flip_normals", icon="NORMALS_FACE")
+
+
+def _draw_space_attributes(layout, p, sp):
+    layout.prop_search(p, "thermal_zone", sp, "thermal_zones")
+    layout.prop_search(p, "building_story", sp, "building_stories")
+    layout.prop_search(p, "space_type", sp, "space_types")
+    layout.prop_search(p, "construction_set", sp, "construction_sets")
+    layout.prop(p, "floor_multiplier")
+    layout.prop(p, "part_of_total_floor_area")
+
+
+def _draw_active_face(layout, context, obj):
+    import bmesh
+
+    from .core import geometry as geom
+
+    bm = bmesh.from_edit_mesh(obj.data)
+    face = bm.faces.active
+    selected = sum(1 for f in bm.faces if f.select)
+    box = layout.box()
+    box.label(text=f"Faces: {selected} selected", icon="FACESEL")
+    if face is not None:
+        sid_l = bm.faces.layers.int.get(sm.ATTR_SID)
+        type_l = bm.faces.layers.int.get(sm.ATTR_TYPE)
+        bc_l = bm.faces.layers.int.get(sm.ATTR_BC)
+        sid = face[sid_l] if sid_l else 0
+        rec = sm.records_by_sid(obj).get(sid)
+        pts = [tuple(obj.matrix_world @ v.co) for v in face.verts]
+        t_val = face[type_l] if type_l else 0
+        st = sm.effective_type(t_val, pts)
+        sp = context.scene.openstudio
+        bc = sm.effective_bc(face[bc_l] if bc_l else 0, st, pts, sp.ground_level, sp.tolerance)
+        col = box.column(align=True)
+        col.label(text=f"Active: {rec.name if rec and rec.name else '(new surface)'}")
+        col.label(text=f"Type: {st}" + (" (auto)" if t_val == 0 else ""))
+        col.label(text=f"Boundary: {bc}" + (" (auto)" if not (bc_l and face[bc_l]) else ""))
+        col.label(text=f"Construction: {rec.construction if rec and rec.construction else '(inherited)'}")
+        col.label(text=f"Area: {geom.polygon_area(pts):.2f} m²")
+    col = box.column(align=True)
+    col.operator_menu_enum("openstudio.set_face_type", "surface_type", text="Set Surface Type")
+    col.operator_menu_enum("openstudio.set_face_boundary", "boundary", text="Set Boundary Condition")
+    col.operator("openstudio.set_face_construction")
+    col.operator("openstudio.flip_normals", text="Flip Selected Faces")
 
 
 class OS_PT_InspectorPanel(bpy.types.Panel):
-    bl_label = "Active Object Inspector"
+    bl_label = "Inspector"
     bl_idname = "OS_PT_inspector_panel"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
@@ -86,40 +155,38 @@ class OS_PT_InspectorPanel(bpy.types.Panel):
             return
 
         p = obj.openstudio
+        sp = context.scene.openstudio
         layout.prop(p, "role")
         if p.role == "NONE":
             return
-
         layout.prop(p, "os_name")
         if p.os_handle:
             layout.label(text=f"Handle: {p.os_handle[:14]}...", icon="LINKED")
 
         if p.role == "SPACE":
-            layout.prop(p, "thermal_zone")
-            layout.prop(p, "building_story")
-            layout.prop(p, "space_type")
-            layout.prop(p, "construction_set")
-            layout.prop(p, "floor_multiplier")
-            layout.prop(p, "part_of_total_floor_area")
+            if obj.type == "MESH" and obj.mode == "EDIT":
+                _draw_active_face(layout, context, obj)
+            else:
+                if obj.type == "MESH":
+                    layout.label(text=f"{len(obj.data.polygons)} surfaces (Tab to edit faces)", icon="MESH_DATA")
+                _draw_space_attributes(layout, p, sp)
         elif p.role == "SURFACE":
-            layout.prop(p, "space_name")
-            layout.prop(p, "surface_type")
-            layout.prop(p, "boundary_condition")
-            layout.prop(p, "construction_name")
-            row = layout.row(align=True)
-            row.prop(p, "sun_exposure")
-            row.prop(p, "wind_exposure")
-            layout.prop(p, "thermal_zone")
-            layout.prop(p, "building_story")
-            layout.prop(p, "space_type")
+            layout.label(text="Legacy v0.2 surface object.", icon="ERROR")
+            layout.label(text="Join a space's surfaces and use New Space from Mesh.")
         elif p.role == "SUB_SURFACE":
             layout.prop(p, "sub_surface_type")
-            layout.prop(p, "construction_name")
-            layout.prop(p, "space_name")
-        elif p.role == "SHADING_SURFACE":
+            layout.prop_search(p, "construction_name", sp, "constructions")
+            layout.label(text=f"Space: {p.space_name or '(found on export)'}")
+        elif p.role in {"SHADING_SURFACE", "SHADING_GROUP"}:
             layout.prop(p, "shading_type")
             if p.shading_type == "Space":
                 layout.prop(p, "space_name")
+            if p.role == "SHADING_SURFACE":
+                layout.prop_search(p, "construction_name", sp, "constructions")
+        elif p.role in {"INTERIOR_PARTITION", "INTERIOR_PARTITION_GROUP"}:
+            layout.prop(p, "space_name")
+            if p.role == "INTERIOR_PARTITION":
+                layout.prop_search(p, "construction_name", sp, "constructions")
 
 
 class OS_PT_SimulationPanel(bpy.types.Panel):
@@ -136,7 +203,11 @@ class OS_PT_SimulationPanel(bpy.types.Panel):
         s_props = context.scene.openstudio
         layout.prop(s_props, "osm_filepath")
         layout.prop(s_props, "epw_filepath")
-        layout.operator("openstudio.run_cli", icon="PLAY")
+        layout.prop(s_props, "export_before_run")
+        row = layout.row(align=True)
+        row.operator("openstudio.run_cli", icon="PLAY")
+        row.operator("openstudio.stop_simulation", icon="CANCEL", text="")
+        layout.operator("openstudio.open_results", icon="URL")
 
 
 def menu_func_import(self, context):

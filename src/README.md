@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.1.0)
+# OpenStudio for Blender (v0.3.0)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.1.0.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.3.0.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK (choose one option)**
    - **Option A — Install into Blender's bundled Python** (e.g. Blender 5.3):
@@ -38,18 +38,61 @@ Run the standalone geometry unit tests with any Python 3 environment:
 python3 -m unittest tests/test_geometry_standalone.py
 ```
 
+Run the headless Blender round-trip tests (needs the OpenStudio SDK importable by Blender;
+`--python-use-system-env` makes Blender honour `PYTHONPATH`):
+
+```bash
+PYTHONPATH=<folder containing openstudio> blender --background --factory-startup --python-use-system-env --python tests/test_roundtrip_blender.py
+```
+
+Build the installable zip:
+
+```bash
+blender --command extension build --source-dir . --output-dir ..
+```
+
 Smoke-test extension registration inside headless Blender:
 
 ```bash
 blender --background --python-expr "import bpy; bpy.ops.preferences.addon_enable(module='bl_ext.user_default.openstudio_blender'); print('Loaded OK')"
 ```
 
+## How spaces work (v0.3)
+
+Each OpenStudio **Space is one Blender mesh; every face is a Surface**. Model in Edit Mode
+as usual (extrude, knife, loop cut, inset): new faces become new surfaces on export.
+
+- **Surface type** and **boundary condition** default to *Auto*: the type follows the face
+  normal, and the boundary is Ground at or below the scene **Ground Level**, else Outdoors.
+  *Match Surfaces* sets shared faces to Surface. Override them per face in Edit Mode from
+  the Inspector (Set Surface Type / Set Boundary Condition / Set Construction).
+- **Windows, doors and skylights** are separate single-face objects. They only need to lie
+  on a space face; the parent surface is found on export, and the winding is corrected.
+- **Shading surfaces and interior partitions** are single-face objects under group empties.
+- **Render By** colours faces with a colour attribute (Solid view, *Attribute* colour);
+  your own materials are not touched.
+
+Modeling tools: **Create Spaces from Diagram** (extrude flat faces by floor height and
+number of floors, with stories, optional zone per space and matching), **Add Windows by
+WWR** (OpenStudio `setWindowToWallRatio`, with sill height), **Set Attributes for Selected
+Spaces**, **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
+stories, space types, construction sets and constructions are picked from dropdowns that
+are filled from the imported model.
+
+## Round-trip editing (v0.2)
+
+Importing an `.osm` links the scene to that file. **Export updates the linked model in place**
+(objects are matched by OpenStudio handle), so constructions, loads, schedules, space-type
+definitions and HVAC are preserved; deleted Blender objects are removed from the model.
+Untick **Keep Model Data** in the export dialog to write geometry into a brand-new model.
+
 ## Included Capabilities
 
 - **Import / Export `.osm`** (`File → Import/Export → OpenStudio Model (.osm)` and N-panel)
   - Buildings, Sites, Spaces (with origin & north axis), Building Stories, Thermal Zones, Space Types
   - Surfaces (`Wall`, `Floor`, `RoofCeiling`), Sub-Surfaces (Windows, Doors, Skylights), Shading Surfaces, Interior Partitions
-- **Viewport Render By** modes: Surface Type, Boundary Condition, Thermal Zone, Space Type, Face Orientation
-- **Authoring Tools**: New Space from Mesh (auto outward winding + surface type inference), Tag as Sub-Surface, Tag as Shading Surface, Flip Normals
+- **Viewport Render By** modes: Surface Type, Boundary Condition, Thermal Zone, Space Type, Building Story, Construction, Face Orientation
+- **Authoring Tools**: New Space from Mesh (welds vertices, merges coplanar/triangulated faces, outward normals for concave shapes, Ground/Outdoors from the scene **Ground Level**), Tag as Sub-Surface, Tag as Shading Surface, Flip Normals
 - **Geometry QA**: Planarity, duplicate vertex, and degenerate face validation; interior surface matching; SDK-backed `intersectSurfaces` + `matchSurfaces`
-- **Simulation (CLI)**: Run OpenStudio/EnergyPlus simulations directly with optional `.epw` weather file
+- **Simulation (CLI)**: Writes a `workflow.osw` next to the model (`<model>_sim/`) and runs
+  `openstudio run -w` in the background; **Open Results** opens the HTML report

@@ -172,6 +172,42 @@ def tuples_to_openstudio_pts(points: Sequence[Vec3], os_mod):
     return pts
 
 
+def signed_volume(faces: Sequence[Sequence[Vec3]]) -> float:
+    """Signed volume enclosed by polygons (divergence theorem).
+
+    Positive when the polygons' normals point outward, negative when inward.
+    Only meaningful for a closed surface.
+    """
+    total = 0.0
+    for pts in faces:
+        if len(pts) < 3:
+            continue
+        n = polygon_normal_newell(pts)
+        total += polygon_area(pts) * vec_dot(polygon_centroid(pts), n)
+    return total / 3.0
+
+
+def default_boundary_condition(
+    surface_type: str,
+    points: Sequence[Vec3],
+    ground_level: float = 0.0,
+    tolerance: float = 0.01,
+) -> str:
+    """Initial OpenStudio boundary condition for a new surface (world coordinates).
+
+    Floors and walls lying entirely at or below ``ground_level`` touch the ground;
+    everything else starts as Outdoors (Match Surfaces later turns shared ones into
+    Surface). This mirrors OpenStudio's own default rule, but with an explicit grade
+    height instead of assuming z = 0.
+    """
+    if not points:
+        return "Outdoors"
+    top = max(p[2] for p in points)
+    if surface_type in ("Floor", "Wall") and top <= ground_level + tolerance:
+        return "Ground"
+    return "Outdoors"
+
+
 def ensure_outward_winding_for_space(
     face_points: Sequence[Vec3], space_centroid: Vec3
 ) -> List[Vec3]:
@@ -185,3 +221,70 @@ def ensure_outward_winding_for_space(
     if vec_dot(normal, outward_dir) < 0.0:
         pts.reverse()
     return pts
+
+
+def signed_area_2d(poly: Sequence[Tuple[float, float]]) -> float:
+    """Shoelace area: positive for counter-clockwise polygons."""
+    total = 0.0
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        total += x1 * y2 - x2 * y1
+    return 0.5 * total
+
+
+def extrude_footprint(footprint: Sequence[Tuple[float, float]], z0: float, height: float) -> List[List[Vec3]]:
+    """Closed prism (floor, roof, walls) over a 2D footprint, all normals outward.
+
+    Faces are in OpenStudio winding (counter-clockwise seen from outside).
+    """
+    pts = list(footprint)
+    if signed_area_2d(pts) < 0.0:
+        pts.reverse()
+    z1 = z0 + height
+    floor = [(x, y, z0) for x, y in reversed(pts)]
+    roof = [(x, y, z1) for x, y in pts]
+    faces: List[List[Vec3]] = [floor, roof]
+    n = len(pts)
+    for i in range(n):
+        ax, ay = pts[i]
+        bx, by = pts[(i + 1) % n]
+        faces.append([(ax, ay, z1), (ax, ay, z0), (bx, by, z0), (bx, by, z1)])
+    return faces
+
+
+def find_parent_face(
+    child: Sequence[Vec3],
+    faces: Sequence[Sequence[Vec3]],
+    tolerance: float = 0.01,
+) -> Tuple[int, bool]:
+    """Index of the face that a sub-surface lies on, and whether its winding is reversed.
+
+    A face qualifies when the child's vertices are all within ``tolerance`` of its plane,
+    the normals are parallel, and the child's centroid falls inside the face polygon.
+    Returns (-1, False) when no face qualifies.
+    """
+    if len(child) < 3:
+        return -1, False
+    cn = polygon_normal_newell(child)
+    cc = polygon_centroid(child)
+    best, best_dist, best_rev = -1, float("inf"), False
+    for idx, face in enumerate(faces):
+        if len(face) < 3:
+            continue
+        fn = polygon_normal_newell(face)
+        d = vec_dot(cn, fn)
+        if abs(d) < 0.99:
+            continue
+        origin = face[0]
+        dist = max(abs(vec_dot(vec_sub(p, origin), fn)) for p in child)
+        if dist > tolerance:
+            continue
+        poly2d = project_to_plane_2d(face, origin, fn)
+        c2d = project_to_plane_2d([cc], origin, fn)[0]
+        if not is_point_inside_polygon_2d(c2d, poly2d):
+            continue
+        if dist < best_dist:
+            best, best_dist, best_rev = idx, dist, d < 0.0
+    return best, best_rev

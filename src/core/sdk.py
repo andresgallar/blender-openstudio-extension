@@ -7,6 +7,8 @@ from typing import Optional
 
 _LAST_ERROR: str = ""
 _DLL_HANDLES = []
+_AVAILABLE: Optional[bool] = None
+_VERSION: str = ""
 
 
 def _extension_id() -> str:
@@ -65,12 +67,16 @@ def get_openstudio():
         raise
 
 
-def is_available() -> bool:
-    try:
-        get_openstudio()
-        return True
-    except Exception:
-        return False
+def is_available(recheck: bool = False) -> bool:
+    """Whether the SDK can be imported. Cached: UI panels call this on every redraw."""
+    global _AVAILABLE
+    if _AVAILABLE is None or recheck:
+        try:
+            get_openstudio()
+            _AVAILABLE = True
+        except Exception:
+            _AVAILABLE = False
+    return _AVAILABLE
 
 
 def get_last_error() -> str:
@@ -78,11 +84,12 @@ def get_last_error() -> str:
 
 
 def get_version() -> str:
-    try:
-        os_mod = get_openstudio()
-        return str(os_mod.openStudioVersion())
-    except Exception:
+    global _VERSION
+    if not is_available():
         return "not installed"
+    if not _VERSION:
+        _VERSION = str(get_openstudio().openStudioVersion())
+    return _VERSION
 
 
 def find_cli() -> Optional[str]:

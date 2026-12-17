@@ -41,84 +41,115 @@ def _color_from_key(key: str) -> Tuple[float, float, float, float]:
     return (r, g, b, 1.0)
 
 
-def get_or_create_material(name: str, rgba: Tuple[float, float, float, float]) -> bpy.types.Material:
-    mat = bpy.data.materials.get(name)
-    if mat is None:
-        mat = bpy.data.materials.new(name=name)
-    mat.diffuse_color = rgba
-    if mat.use_nodes and mat.node_tree:
-        bsdf = mat.node_tree.nodes.get("Principled BSDF")
-        if bsdf:
-            bsdf.inputs["Base Color"].default_value = rgba
-            if rgba[3] < 0.99:
-                bsdf.inputs["Alpha"].default_value = rgba[3]
-    if rgba[3] < 0.99:
-        mat.blend_method = "BLEND" if hasattr(mat, "blend_method") else "HASHED"
-    return mat
+COLOR_ATTR = "os_color"
+UNASSIGNED = (0.55, 0.55, 0.55, 1.0)
+
+
+def _set_face_colors(mesh: bpy.types.Mesh, face_colors) -> None:
+    """Write one RGBA per face into a corner-domain color attribute and make it active."""
+    attr = mesh.color_attributes.get(COLOR_ATTR)
+    if attr is None:
+        attr = mesh.color_attributes.new(COLOR_ATTR, "FLOAT_COLOR", "CORNER")
+    flat = [0.0] * (len(mesh.loops) * 4)
+    for poly, rgba in zip(mesh.polygons, face_colors):
+        for li in poly.loop_indices:
+            flat[li * 4: li * 4 + 4] = rgba
+    attr.data.foreach_set("color", flat)
+    mesh.color_attributes.active_color = attr
+    mesh.update()
+
+
+def _space_of(obj, scene):
+    """The Space object an OpenStudio object belongs to (itself, an ancestor, or by name)."""
+    cur = obj
+    while cur is not None:
+        if cur.openstudio.role == "SPACE":
+            return cur
+        cur = cur.parent
+    name = obj.openstudio.space_name
+    if name:
+        for o in scene.objects:
+            if o.openstudio.role == "SPACE" and (o.openstudio.os_name == name or o.name == name):
+                return o
+    return None
+
+
+def _key_color(key: str):
+    return _color_from_key(key) if key else UNASSIGNED
+
+
+def _object_color(obj, scene, mode: str):
+    """Single color for non-space objects (sub-surfaces, shading, partitions)."""
+    p = obj.openstudio
+    if mode == "SURFACE_TYPE":
+        if p.role == "SUB_SURFACE":
+            return SURFACE_TYPE_COLORS.get(p.sub_surface_type, SURFACE_TYPE_COLORS["FixedWindow"])
+        if p.role == "SHADING_SURFACE":
+            return SURFACE_TYPE_COLORS["Shading"]
+        return SURFACE_TYPE_COLORS["InteriorPartition"]
+    if mode == "BOUNDARY_CONDITION":
+        if p.role == "SHADING_SURFACE":
+            return SURFACE_TYPE_COLORS["Shading"]
+        if p.role == "SUB_SURFACE":
+            return SURFACE_TYPE_COLORS.get(p.sub_surface_type, SURFACE_TYPE_COLORS["FixedWindow"])
+        return SURFACE_TYPE_COLORS["InteriorPartition"]
+    if mode == "CONSTRUCTION":
+        return _key_color(p.construction_name)
+    space = _space_of(obj, scene)
+    if space is None:
+        return UNASSIGNED
+    sp = space.openstudio
+    key = {"THERMAL_ZONE": sp.thermal_zone, "SPACE_TYPE": sp.space_type, "BUILDING_STORY": sp.building_story}.get(mode, "")
+    return _key_color(key)
+
+
+def _space_face_colors(obj, scene, mode: str):
+    from . import space_mesh as sm
+
+    n = len(obj.data.polygons)
+    p = obj.openstudio
+    if mode in ("THERMAL_ZONE", "SPACE_TYPE", "BUILDING_STORY"):
+        key = {"THERMAL_ZONE": p.thermal_zone, "SPACE_TYPE": p.space_type, "BUILDING_STORY": p.building_story}[mode]
+        return [_key_color(key)] * n
+    if mode == "CONSTRUCTION":
+        recs = sm.ensure_face_records(obj)
+        return [_key_color(r.construction) for r in recs]
+    infos = sm.face_infos(obj, scene)
+    if mode == "SURFACE_TYPE":
+        return [SURFACE_TYPE_COLORS.get(t, (0.8, 0.8, 0.8, 1.0)) for t, _bc in infos]
+    return [BOUNDARY_COLORS.get(bc, (0.7, 0.7, 0.7, 1.0)) for _t, bc in infos]
 
 
 def apply_render_mode(context, mode: str) -> int:
-    """Apply OpenStudio color-coding materials to all OpenStudio mesh objects."""
+    """Color OpenStudio objects by ``mode`` using a per-face color attribute.
+
+    User materials are left untouched; the viewport shows the attribute in Solid mode.
+    Objects in Edit Mode are skipped (they are recolored on the next call).
+    """
+    scene = context.scene
     updated = 0
-    for obj in context.scene.objects:
-        if obj.type != "MESH":
-            continue
-        props = obj.openstudio
-        if props.role == "NONE":
-            continue
-
-        if mode == "SURFACE_TYPE":
-            if props.role == "SUB_SURFACE":
-                key = props.sub_surface_type
-                rgba = SURFACE_TYPE_COLORS.get(key, (0.35, 0.72, 0.92, 0.55))
-                mat_name = f"OS_Sub_{key}"
-            elif props.role == "SHADING_SURFACE":
-                rgba = SURFACE_TYPE_COLORS["Shading"]
-                mat_name = "OS_Shading"
-            elif props.role == "INTERIOR_PARTITION":
-                rgba = SURFACE_TYPE_COLORS["InteriorPartition"]
-                mat_name = "OS_InteriorPartition"
+    if mode != "NORMAL_ORIENTATION":
+        for obj in scene.objects:
+            if obj.type != "MESH" or obj.openstudio.role in ("NONE", "SURFACE") or obj.mode == "EDIT":
+                continue
+            if obj.openstudio.role == "SPACE":
+                colors = _space_face_colors(obj, scene, mode)
             else:
-                key = props.surface_type
-                rgba = SURFACE_TYPE_COLORS.get(key, (0.8, 0.8, 0.8, 1.0))
-                mat_name = f"OS_Surf_{key}"
+                colors = [_object_color(obj, scene, mode)] * len(obj.data.polygons)
+            _set_face_colors(obj.data, colors)
+            updated += 1
 
-        elif mode == "BOUNDARY_CONDITION":
-            if props.role == "SHADING_SURFACE":
-                rgba = SURFACE_TYPE_COLORS["Shading"]
-                mat_name = "OS_Shading"
-            else:
-                key = props.boundary_condition
-                rgba = BOUNDARY_COLORS.get(key, (0.7, 0.7, 0.7, 1.0))
-                mat_name = f"OS_BC_{key}"
-
-        elif mode == "THERMAL_ZONE":
-            key = props.thermal_zone or "Unassigned"
-            rgba = _color_from_key(key) if props.thermal_zone else (0.55, 0.55, 0.55, 1.0)
-            mat_name = f"OS_Zone_{key}"
-
-        elif mode == "SPACE_TYPE":
-            key = props.space_type or "Unassigned"
-            rgba = _color_from_key(key) if props.space_type else (0.55, 0.55, 0.55, 1.0)
-            mat_name = f"OS_SpaceType_{key}"
-
-        elif mode == "NORMAL_ORIENTATION":
-            rgba = (0.25, 0.65, 0.95, 1.0)
-            mat_name = "OS_Normal_Check"
-        else:
+    screen = getattr(context, "screen", None)
+    for area in screen.areas if screen else ():
+        if area.type != "VIEW_3D":
             continue
-
-        mat = get_or_create_material(mat_name, rgba)
-        obj.data.materials.clear()
-        obj.data.materials.append(mat)
-        updated += 1
-
-    # Enable Blender's built-in face orientation overlay when inspecting normals
-    for area in context.screen.areas if context.screen else ():
-        if area.type == "VIEW_3D":
-            for space in area.spaces:
-                if space.type == "VIEW_3D":
-                    space.overlay.show_face_orientation = (mode == "NORMAL_ORIENTATION")
-                    if mode != "NORMAL_ORIENTATION":
-                        space.shading.color_type = "MATERIAL"
+        for space in area.spaces:
+            if space.type != "VIEW_3D":
+                continue
+            space.overlay.show_face_orientation = mode == "NORMAL_ORIENTATION"
+            if mode != "NORMAL_ORIENTATION":
+                if space.shading.type not in ("SOLID",):
+                    space.shading.type = "SOLID"
+                space.shading.color_type = "VERTEX"
+        area.tag_redraw()
     return updated

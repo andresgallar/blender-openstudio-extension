@@ -3,6 +3,7 @@
 import bpy
 from bpy.props import (
     BoolProperty,
+    CollectionProperty,
     EnumProperty,
     FloatProperty,
     IntProperty,
@@ -42,17 +43,20 @@ RENDER_MODE_ITEMS = [
     ("BOUNDARY_CONDITION", "Boundary Condition", "Color surfaces by Outdoors, Ground, Surface, Adiabatic"),
     ("THERMAL_ZONE", "Thermal Zone", "Color spaces by assigned Thermal Zone"),
     ("SPACE_TYPE", "Space Type", "Color spaces by assigned Space Type"),
+    ("BUILDING_STORY", "Building Story", "Color spaces by assigned Building Story"),
+    ("CONSTRUCTION", "Construction", "Color surfaces by explicitly assigned Construction"),
     ("NORMAL_ORIENTATION", "Face Orientation", "Highlight inward vs. outward facing surface normals"),
 ]
 
 OBJECT_ROLE_ITEMS = [
     ("NONE", "None", "Not linked to an OpenStudio object"),
-    ("SPACE", "Space", "OpenStudio Space container / geometry"),
-    ("SURFACE", "Surface", "OpenStudio Surface mesh"),
+    ("SPACE", "Space", "OpenStudio Space: one mesh, each face is a Surface"),
+    ("SURFACE", "Surface (legacy)", "Single-face Surface object from v0.2; convert with New Space from Mesh"),
     ("SUB_SURFACE", "Sub-Surface", "OpenStudio Window / Door / Skylight"),
     ("SHADING_GROUP", "Shading Group", "OpenStudio ShadingSurfaceGroup"),
     ("SHADING_SURFACE", "Shading Surface", "OpenStudio ShadingSurface"),
     ("INTERIOR_PARTITION", "Interior Partition", "OpenStudio InteriorPartitionSurface"),
+    ("INTERIOR_PARTITION_GROUP", "Interior Partition Group", "OpenStudio InteriorPartitionSurfaceGroup"),
 ]
 
 
@@ -95,6 +99,7 @@ class OS_Preferences(bpy.types.AddonPreferences):
 
         from .core import sdk
         status_box = layout.box()
+        status_box.operator("openstudio.recheck_sdk", icon="FILE_REFRESH")
         if sdk.is_available():
             status_box.label(
                 text=f"OpenStudio SDK detected: v{sdk.get_version()}",
@@ -113,10 +118,47 @@ class OS_Preferences(bpy.types.AddonPreferences):
             )
 
 
+def _render_mode_update(self, context):
+    from .core import materials
+
+    materials.apply_render_mode(context, self.render_mode)
+
+
+class OS_NameItem(bpy.types.PropertyGroup):
+    """One entry of a model registry list (zones, stories, space types, ...)."""
+
+    name: StringProperty(name="Name", default="")
+
+
+class OS_SurfaceRecord(bpy.types.PropertyGroup):
+    """Per-face OpenStudio data of a Space mesh, keyed by the face attribute ``os_sid``."""
+
+    sid: IntProperty(name="Face ID", default=0)
+    handle: StringProperty(name="Handle", default="")
+    name: StringProperty(name="Surface Name", default="")
+    construction: StringProperty(name="Construction", default="")
+    adjacent: StringProperty(
+        name="Adjacent Surface",
+        description="Handle of the adjacent surface, or 'object#faceid' before the first export",
+        default="",
+    )
+    sun_exposure: BoolProperty(name="Sun Exposed", default=True)
+    wind_exposure: BoolProperty(name="Wind Exposed", default=True)
+
+
 class OS_SceneProperties(bpy.types.PropertyGroup):
+    thermal_zones: CollectionProperty(type=OS_NameItem)
+    building_stories: CollectionProperty(type=OS_NameItem)
+    space_types: CollectionProperty(type=OS_NameItem)
+    construction_sets: CollectionProperty(type=OS_NameItem)
+    constructions: CollectionProperty(type=OS_NameItem)
+
     osm_filepath: StringProperty(
-        name="OSM File",
-        description="Active OpenStudio Model (.osm) file path",
+        name="Linked OSM",
+        description=(
+            "OpenStudio model this scene is linked to. Export updates it in place so "
+            "non-geometry data (constructions, loads, HVAC) is preserved"
+        ),
         subtype="FILE_PATH",
         default="",
     )
@@ -145,6 +187,7 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
         name="Render By",
         items=RENDER_MODE_ITEMS,
         default="SURFACE_TYPE",
+        update=_render_mode_update,
     )
     tolerance: FloatProperty(
         name="Tolerance (m)",
@@ -154,9 +197,29 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
         max=0.5,
         precision=4,
     )
+    ground_level: FloatProperty(
+        name="Ground Level (m)",
+        description=(
+            "Height of grade. New floors and walls entirely at or below it get a Ground "
+            "boundary condition; everything else starts as Outdoors"
+        ),
+        default=0.0,
+        unit="LENGTH",
+    )
     last_status: StringProperty(
         name="Last Status",
         default="Ready",
+    )
+    export_before_run: BoolProperty(
+        name="Export Before Run",
+        description="Save the scene to the linked .osm before starting the simulation",
+        default=True,
+    )
+    last_osw_path: StringProperty(
+        name="Last Workflow",
+        description="Workflow (.osw) of the last simulation run",
+        subtype="FILE_PATH",
+        default="",
     )
     last_validation_issues: IntProperty(
         name="Validation Issues",
@@ -165,6 +228,7 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
 
 
 class OS_ObjectProperties(bpy.types.PropertyGroup):
+    surfaces: CollectionProperty(type=OS_SurfaceRecord)
     role: EnumProperty(
         name="OpenStudio Role",
         items=OBJECT_ROLE_ITEMS,
@@ -256,6 +320,8 @@ class OS_ObjectProperties(bpy.types.PropertyGroup):
 
 
 _CLASSES = (
+    OS_NameItem,
+    OS_SurfaceRecord,
     OS_Preferences,
     OS_SceneProperties,
     OS_ObjectProperties,

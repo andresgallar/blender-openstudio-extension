@@ -1,0 +1,583 @@
+"""Headless Blender round-trip tests for OpenStudio for Blender.
+
+Requires the OpenStudio Python SDK importable by Blender's Python (installed into
+Blender, or on PYTHONPATH). Run:
+
+    blender --background --factory-startup --python tests/test_roundtrip_blender.py
+
+Exit code is non-zero on failure.
+"""
+
+import os
+import shutil
+import sys
+import tempfile
+import traceback
+import unittest
+
+import bpy
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.dirname(HERE)
+PKG = "openstudio_blender"
+
+_TMP = tempfile.mkdtemp(prefix="os_blender_test_")
+shutil.copytree(SRC, os.path.join(_TMP, PKG), ignore=shutil.ignore_patterns("tests", "__pycache__"))
+sys.path.insert(0, _TMP)
+
+import importlib  # noqa: E402
+
+addon = importlib.import_module(PKG)
+addon.register()
+osm_io = importlib.import_module(PKG + ".core.osm_io")
+operations = importlib.import_module(PKG + ".core.operations")
+sm = importlib.import_module(PKG + ".core.space_mesh")
+materials_mod = importlib.import_module(PKG + ".core.materials")
+geomod = importlib.import_module(PKG + ".core.geometry")
+import openstudio as osm  # noqa: E402
+
+
+def _abs_points(planar, transform):
+    return [transform * p for p in planar.vertices()]
+
+
+def _pt_list(points):
+    return [(p.x(), p.y(), p.z()) for p in points]
+
+
+TOL = 1e-4  # Blender stores mesh vertices as float32
+
+
+def _close(a, b):
+    """Deep compare with float tolerance."""
+    if isinstance(a, float) or isinstance(b, float):
+        return abs(a - b) <= TOL
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_close(a[k], b[k]) for k in a)
+    return a == b
+
+
+def _snapshot(path):
+    """Geometry + key non-geometry facts of a model, keyed by object name, in building coords."""
+    model = osm_io.load_model(path)
+    snap = {"surfaces": {}, "sub_surfaces": {}, "shading": {}, "partitions": {}}
+    for s in model.getSurfaces():
+        sp = s.space().get()
+        snap["surfaces"][s.nameString()] = {
+            "pts": _pt_list(_abs_points(s, sp.transformation())),
+            "space": sp.nameString(),
+            "type": s.surfaceType(),
+            "bc": s.outsideBoundaryCondition(),
+            "adj": s.adjacentSurface().get().nameString() if s.adjacentSurface().is_initialized() else "",
+            "cons": s.construction().get().nameString() if s.construction().is_initialized() else "",
+        }
+    for s in model.getSubSurfaces():
+        sp = s.space().get()
+        snap["sub_surfaces"][s.nameString()] = {
+            "pts": _pt_list(_abs_points(s, sp.transformation())),
+            "type": s.subSurfaceType(),
+            "parent": s.surface().get().nameString(),
+        }
+    for s in model.getShadingSurfaces():
+        g = s.shadingSurfaceGroup().get()
+        snap["shading"][s.nameString()] = {
+            "pts": _pt_list(_abs_points(s, g.buildingTransformation())),
+            "kind": g.shadingSurfaceType(),
+        }
+    for s in model.getInteriorPartitionSurfaces():
+        g = s.interiorPartitionSurfaceGroup().get()
+        snap["partitions"][s.nameString()] = _pt_list(_abs_points(s, g.buildingTransformation()))
+    snap["zones"] = sorted((z.nameString(), z.multiplier()) for z in model.getThermalZones())
+    snap["air_loops"] = len(model.getAirLoopHVACs())
+    snap["constructions"] = len(model.getConstructionBases())
+    snap["schedules"] = len(model.getSchedules())
+    snap["space_types"] = sorted(s.nameString() for s in model.getSpaceTypes())
+    snap["north"] = round(model.getBuilding().northAxis(), 6)
+    return snap
+
+
+def _make_source(path):
+    """exampleModel + non-trivial transforms on spaces, shading and partition groups."""
+    m = osm.model.exampleModel()
+    m.getBuilding().setNorthAxis(20.0)
+    sp = sorted(m.getSpaces(), key=lambda s: s.nameString())[0]
+    sp.setXOrigin(1.5)
+    sp.setYOrigin(-2.0)
+    sp.setDirectionofRelativeNorth(15.0)
+    sp.thermalZone().get().setMultiplier(3)
+
+    site = osm.model.ShadingSurfaceGroup(m)
+    site.setShadingSurfaceType("Site")
+    site.setXOrigin(30.0)
+    site.setDirectionofRelativeNorth(10.0)
+    pts = osm.Point3dVector()
+    for p in [(0, 0, 5), (0, 4, 5), (4, 4, 5), (4, 0, 5)]:
+        pts.append(osm.Point3d(*p))
+    sh = osm.model.ShadingSurface(pts, m)
+    sh.setName("Site Canopy")
+    sh.setShadingSurfaceGroup(site)
+
+    spg = osm.model.ShadingSurfaceGroup(m)
+    spg.setSpace(sp)
+    spg.setXOrigin(2.0)
+    spg.setZOrigin(1.0)
+    pts = osm.Point3dVector()
+    for p in [(0, 0, 2), (0, 1, 2), (1, 1, 2), (1, 0, 2)]:
+        pts.append(osm.Point3d(*p))
+    sh2 = osm.model.ShadingSurface(pts, m)
+    sh2.setName("Space Overhang")
+    sh2.setShadingSurfaceGroup(spg)
+
+    ipg = osm.model.InteriorPartitionSurfaceGroup(m)
+    ipg.setSpace(sp)
+    ipg.setYOrigin(3.0)
+    pts = osm.Point3dVector()
+    for p in [(1, 1, 0), (1, 1, 2), (3, 1, 2), (3, 1, 0)]:
+        pts.append(osm.Point3d(*p))
+    ip = osm.model.InteriorPartitionSurface(pts, m)
+    ip.setName("Partition A")
+    ip.setInteriorPartitionSurfaceGroup(ipg)
+
+    # Explicit (non-default) construction on one surface
+    surf = sorted(sp.surfaces(), key=lambda s: s.nameString())[0]
+    cons = m.getConstructions()[0]
+    surf.setConstruction(cons)
+    assert m.save(osm.path(path), True)
+    return surf.nameString(), cons.nameString()
+
+
+def _reset_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def _os_objects(role):
+    return [o for o in bpy.context.scene.objects if o.openstudio.role == role]
+
+
+def _space(name):
+    return next(o for o in _os_objects("SPACE") if o.openstudio.os_name == name)
+
+
+def _surface_count():
+    return sum(len(o.data.polygons) for o in _os_objects("SPACE"))
+
+
+def _plane(name, corners):
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(corners, [], [list(range(len(corners)))])
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    return obj
+
+
+class RoundTripTests(unittest.TestCase):
+    def setUp(self):
+        _reset_scene()
+        self.tmp = tempfile.mkdtemp(prefix="os_rt_")
+        self.src = os.path.join(self.tmp, "source.osm")
+        self.cons_surface, self.cons_name = _make_source(self.src)
+
+    def assertSnapshotsEqual(self, a, b):
+        for key in ("surfaces", "sub_surfaces", "shading", "partitions"):
+            self.assertEqual(sorted(a[key]), sorted(b[key]), f"{key}: names differ")
+            for name in a[key]:
+                self.assertTrue(_close(a[key][name], b[key][name]), f"{key}/{name}: {a[key][name]} != {b[key][name]}")
+        for key in ("zones", "air_loops", "constructions", "schedules", "space_types", "north"):
+            self.assertEqual(a[key], b[key], f"{key} differs")
+
+    def test_import_export_is_lossless(self):
+        osm_io.import_osm(bpy.context, self.src)
+        out = os.path.join(self.tmp, "out.osm")
+        counts = osm_io.export_osm(bpy.context, out)
+        self.assertEqual(counts["warnings"], [])
+        before, after = _snapshot(self.src), _snapshot(out)
+        self.assertSnapshotsEqual(before, after)
+        self.assertGreater(after["air_loops"], 0, "HVAC must survive export")
+        self.assertEqual(after["surfaces"][self.cons_surface]["cons"], self.cons_name)
+        self.assertTrue(any(s["bc"] == "Surface" and s["adj"] for s in after["surfaces"].values()))
+
+    def test_import_twice_replaces(self):
+        osm_io.import_osm(bpy.context, self.src)
+        n = len(bpy.context.scene.objects)
+        osm_io.import_osm(bpy.context, self.src)
+        self.assertEqual(len(bpy.context.scene.objects), n)
+
+    def test_import_places_groups_in_building_coords(self):
+        osm_io.import_osm(bpy.context, self.src)
+        snap = _snapshot(self.src)
+        self.assertEqual(len(_os_objects("SHADING_SURFACE")), len(snap["shading"]))
+        self.assertEqual(len(_os_objects("INTERIOR_PARTITION")), len(snap["partitions"]))
+        for role, key in (("SHADING_SURFACE", "shading"), ("INTERIOR_PARTITION", "partitions")):
+            for obj in _os_objects(role):
+                pts = [obj.matrix_world @ obj.data.vertices[i].co for i in obj.data.polygons[0].vertices]
+                got = [(p.x, p.y, p.z) for p in pts]
+                expected = snap[key][obj.openstudio.os_name]
+                expected = expected["pts"] if isinstance(expected, dict) else expected
+                self.assertTrue(_close(got, expected), f"{obj.name}: {got} != {expected}")
+
+    def test_edits_delete_move_add_and_match(self):
+        osm_io.import_osm(bpy.context, self.src)
+        # delete a window
+        win = _os_objects("SUB_SURFACE")[0]
+        win_name = win.openstudio.os_name
+        bpy.data.objects.remove(win, do_unlink=True)
+        # move a shading empty
+        g = next(o for o in _os_objects("SHADING_SURFACE") if o.openstudio.os_name == "Site Canopy").parent
+        g.location.x += 5.0
+        # add a new space from a cube sitting on top of nothing
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(100.0, 0.0, 1.0))
+        cube = bpy.context.active_object
+        res = operations.create_space_from_mesh(bpy.context, cube, "New Box")
+        self.assertEqual(res["surfaces"], 6)
+        # add a second box sharing a wall and match them
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(102.0, 0.0, 1.0))
+        operations.create_space_from_mesh(bpy.context, bpy.context.active_object, "New Box 2")
+        matched = operations.match_surfaces_in_scene(bpy.context)
+        self.assertGreaterEqual(matched["matched_pairs"], 1)
+
+        out = os.path.join(self.tmp, "edited.osm")
+        osm_io.export_osm(bpy.context, out)
+        snap = _snapshot(out)
+        self.assertNotIn(win_name, snap["sub_surfaces"])
+        new_surfs = [s for s in snap["surfaces"].values() if s["space"] in ("New Box", "New Box 2")]
+        self.assertEqual(len(new_surfs), 12)
+        self.assertEqual(sum(1 for s in new_surfs if s["bc"] == "Surface" and s["adj"]), 2)
+        self.assertGreater(snap["air_loops"], 0)
+        canopy = snap["shading"]["Site Canopy"]["pts"]
+        before = _snapshot(self.src)["shading"]["Site Canopy"]["pts"]
+        self.assertAlmostEqual(canopy[0][0] - before[0][0], 5.0, places=3)
+        # handles were written back: a second export changes nothing
+        out2 = os.path.join(self.tmp, "edited2.osm")
+        osm_io.export_osm(bpy.context, out2)
+        self.assertSnapshotsEqual(snap, _snapshot(out2))
+
+    def test_duplicated_object_becomes_new_surface(self):
+        osm_io.import_osm(bpy.context, self.src)
+        shade = next(o for o in _os_objects("SHADING_SURFACE") if o.openstudio.os_name == "Site Canopy")
+        dup = shade.copy()
+        dup.data = shade.data.copy()
+        dup.openstudio.os_name = "Site Canopy Copy"
+        shade.users_collection[0].objects.link(dup)
+        out = os.path.join(self.tmp, "dup.osm")
+        osm_io.export_osm(bpy.context, out)
+        snap = _snapshot(out)
+        self.assertIn("Site Canopy", snap["shading"])
+        self.assertIn("Site Canopy Copy", snap["shading"])
+
+    def test_intersect_and_match_does_not_duplicate(self):
+        osm_io.import_osm(bpy.context, self.src)
+        n_spaces = len(_os_objects("SPACE"))
+        n_surfaces = _surface_count()
+        operations.intersect_and_match_via_sdk(bpy.context, os.path.join(self.tmp, "work.osm"))
+        self.assertEqual(len(_os_objects("SPACE")), n_spaces)
+        self.assertGreaterEqual(_surface_count(), n_surfaces)
+        self.assertLess(_surface_count(), 2 * n_surfaces)
+        self.assertEqual(bpy.context.scene.openstudio.osm_filepath, self.src)
+        out = os.path.join(self.tmp, "after_intersect.osm")
+        osm_io.export_osm(bpy.context, out)
+        self.assertGreater(_snapshot(out)["air_loops"], 0)
+
+    def test_new_model_export(self):
+        osm_io.import_osm(bpy.context, self.src)
+        out = os.path.join(self.tmp, "fresh.osm")
+        osm_io.export_osm(bpy.context, out, base_path="")
+        before, after = _snapshot(self.src), _snapshot(out)
+        for key in ("surfaces", "sub_surfaces", "shading", "partitions"):
+            self.assertEqual(sorted(before[key]), sorted(after[key]))
+            for name in before[key]:
+                b, a = before[key][name], after[key][name]
+                self.assertTrue(_close(b["pts"] if isinstance(b, dict) else b, a["pts"] if isinstance(a, dict) else a), name)
+        self.assertEqual(after["air_loops"], 0)
+
+    # -- New Space from Mesh ------------------------------------------------
+
+    def _faces(self, name):
+        """[(world points, type, bc)] of a space's faces."""
+        obj = _space(name)
+        return [(pts, t, b) for pts, (t, b) in zip(sm.world_faces(obj), sm.face_infos(obj, bpy.context.scene))]
+
+    def test_space_from_concave_mesh_faces_outward(self):
+        """L-shaped prism with every face wound inward: the old centroid test got this wrong."""
+        _reset_scene()
+        foot = [(0, 0), (10, 0), (10, 2), (2, 2), (2, 10), (0, 10)]
+        h = 3.0
+        verts = [(x, y, 0.0) for x, y in foot] + [(x, y, h) for x, y in foot]
+        n = len(foot)
+        faces = [list(range(n)), list(range(2 * n - 1, n - 1, -1))]  # floor up, roof down (inward)
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append([i, n + i, n + j, j])  # inward walls
+        mesh = bpy.data.meshes.new("L")
+        mesh.from_pydata(verts, [], faces)
+        obj = bpy.data.objects.new("L", mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        res = operations.create_space_from_mesh(bpy.context, obj, "L Space")
+        self.assertEqual(res["surfaces"], 8)
+        self.assertEqual(res["warnings"], [])
+
+        for pts, st, bc in self._faces("L Space"):
+            nrm = geomod.polygon_normal_newell(pts)
+            c = geomod.polygon_centroid(pts)
+            probe = (c[0] + 0.1 * nrm[0], c[1] + 0.1 * nrm[1], c[2] + 0.1 * nrm[2])
+            if st == "Wall":
+                self.assertFalse(geomod.is_point_inside_polygon_2d(probe[:2], foot), f"wall {c} faces inward")
+            elif st == "Floor":
+                self.assertLess(nrm[2], -0.99)
+                self.assertEqual(bc, "Ground")
+            else:
+                self.assertGreater(nrm[2], 0.99)
+                self.assertEqual(bc, "Outdoors")
+
+        out = os.path.join(self.tmp, "l.osm")
+        osm_io.export_osm(bpy.context, out, base_path="")
+        model = osm_io.load_model(out)  # keep the model alive while using its objects
+        sp = model.getSpaceByName("L Space").get()
+        self.assertAlmostEqual(sp.floorArea(), 36.0, places=3)
+        self.assertAlmostEqual(sp.volume(), 108.0, places=2)
+
+    def test_space_from_triangulated_mesh_merges_faces(self):
+        _reset_scene()
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 1.0))
+        cube = bpy.context.active_object
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.quads_convert_to_tris()
+        bpy.ops.object.mode_set(mode="OBJECT")
+        self.assertEqual(len(cube.data.polygons), 12)
+        res = operations.create_space_from_mesh(bpy.context, cube, "Tri")
+        self.assertEqual(res["surfaces"], 6)
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(10.0, 0.0, 1.0))
+        tri2 = bpy.context.active_object
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.quads_convert_to_tris()
+        bpy.ops.object.mode_set(mode="OBJECT")
+        res = operations.create_space_from_mesh(bpy.context, tri2, "Tri Keep", merge_coplanar=False)
+        self.assertEqual(res["surfaces"], 12)
+
+    def test_space_ground_detection_uses_ground_level(self):
+        _reset_scene()
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 1.0))
+        operations.create_space_from_mesh(bpy.context, bpy.context.active_object, "Ground Floor")
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 3.0))
+        operations.create_space_from_mesh(bpy.context, bpy.context.active_object, "Upper")
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, -1.0))
+        operations.create_space_from_mesh(bpy.context, bpy.context.active_object, "Basement")
+
+        def bcs(name, kind):
+            return {bc for _pts, st, bc in self._faces(name) if st == kind}
+
+        self.assertEqual(bcs("Ground Floor", "Floor"), {"Ground"})
+        self.assertEqual(bcs("Upper", "Floor"), {"Outdoors"})
+        self.assertEqual(bcs("Basement", "Floor"), {"Ground"})
+        self.assertEqual(bcs("Basement", "Wall"), {"Ground"})
+        self.assertEqual(bcs("Ground Floor", "Wall"), {"Outdoors"})
+
+        bpy.context.scene.openstudio.ground_level = 2.0
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(5.0, 0.0, 3.0))
+        operations.create_space_from_mesh(bpy.context, bpy.context.active_object, "On Podium")
+        self.assertEqual(bcs("On Podium", "Floor"), {"Ground"})
+
+    def test_space_from_open_mesh_warns(self):
+        _reset_scene()
+        bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 1.0))
+        cube = bpy.context.active_object
+        import bmesh
+
+        bm = bmesh.new()
+        bm.from_mesh(cube.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[0]], context="FACES_ONLY")
+        bm.to_mesh(cube.data)
+        bm.free()
+        res = operations.create_space_from_mesh(bpy.context, cube, "Open")
+        self.assertEqual(res["surfaces"], 5)
+        self.assertTrue(any("not closed" in w for w in res["warnings"]))
+
+    # -- v0.3: space meshes and modeling tools --------------------------------
+
+    def test_import_builds_one_mesh_per_space_and_registry(self):
+        osm_io.import_osm(bpy.context, self.src)
+        snap = _snapshot(self.src)
+        self.assertEqual(_os_objects("SURFACE"), [])
+        self.assertEqual(_surface_count(), len(snap["surfaces"]))
+        sp = bpy.context.scene.openstudio
+        self.assertEqual(len(sp.thermal_zones), len(snap["zones"]))
+        self.assertEqual(sorted(i.name for i in sp.space_types), snap["space_types"])
+        self.assertGreater(len(sp.constructions), 0)
+        for obj in _os_objects("SPACE"):
+            recs = sm.ensure_face_records(obj)
+            self.assertTrue(all(r.handle for r in recs))
+
+    def test_split_face_becomes_new_surface(self):
+        """Faces cut in Edit Mode copy os_sid; the copy must become a new Surface."""
+        import bmesh
+
+        osm_io.import_osm(bpy.context, self.src)
+        obj = _os_objects("SPACE")[0]
+        name = obj.openstudio.os_name
+        before = len(obj.data.polygons)
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        xs = [v.co.x for v in bm.verts]
+        mid = (min(xs) + max(xs)) / 2.0 + 0.123
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(mid, 0, 0), plane_no=(1, 0, 0))
+        bm.to_mesh(obj.data)
+        bm.free()
+        added = len(obj.data.polygons) - before
+        self.assertGreater(added, 0)
+        out = os.path.join(self.tmp, "split.osm")
+        res = osm_io.export_osm(bpy.context, out)
+        # Halves of a cut interior wall lose their partner; that must be reported.
+        self.assertTrue(all("Intersect & Match" in w for w in res["warnings"]), res["warnings"])
+        model = osm_io.load_model(out)
+        space = model.getSpaceByName(name).get()
+        self.assertEqual(len(space.surfaces()), before + added)
+        src_model = osm_io.load_model(self.src)
+        self.assertAlmostEqual(space.volume(), src_model.getSpaceByName(name).get().volume(), places=2)
+        self.assertGreater(len(model.getAirLoopHVACs()), 0)
+
+    def test_face_overrides_export(self):
+        _plane("Footprint", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
+        res = operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Footprint"]], 3.0, 1)
+        obj = res["spaces"][0]
+        # select only the roof
+        for poly in obj.data.polygons:
+            poly.select = poly.normal.z > 0.9
+        operations.set_face_values(bpy.context, obj, boundary="Adiabatic", surface_type="RoofCeiling")
+        out = os.path.join(self.tmp, "ovr.osm")
+        osm_io.export_osm(bpy.context, out)
+        snap = _snapshot(out)
+        roofs = [s for s in snap["surfaces"].values() if s["type"] == "RoofCeiling"]
+        self.assertEqual([r["bc"] for r in roofs], ["Adiabatic"])
+        self.assertEqual(sorted(s["bc"] for s in snap["surfaces"].values()).count("Outdoors"), 4)
+
+    def test_spaces_from_diagram_two_floors(self):
+        _plane("West", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
+        _plane("East", [(10, 0, 0), (20, 0, 0), (20, 6, 0), (10, 6, 0)])
+        objs = [bpy.data.objects["West"], bpy.data.objects["East"]]
+        res = operations.create_spaces_from_diagram(bpy.context, objs, 3.5, 2, "Level")
+        self.assertEqual(len(res["spaces"]), 4)
+        self.assertEqual(res["warnings"], [])
+        self.assertEqual(res["matched_pairs"], 4)  # 2 shared walls + 2 floor/ceiling pairs
+        sp = bpy.context.scene.openstudio
+        self.assertEqual(sorted(i.name for i in sp.building_stories), ["Level 1", "Level 2"])
+        out = os.path.join(self.tmp, "diagram.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        spaces = list(model.getSpaces())
+        self.assertEqual(len(spaces), 4)
+        for s in spaces:
+            self.assertAlmostEqual(s.floorArea(), 60.0, places=3)
+            self.assertAlmostEqual(s.volume(), 210.0, places=2)
+            self.assertTrue(s.thermalZone().is_initialized())
+        bcs = sorted(s.outsideBoundaryCondition() for s in model.getSurfaces())
+        self.assertEqual(bcs.count("Surface"), 8)
+        self.assertEqual(bcs.count("Ground"), 2)
+        self.assertEqual(sum(1 for s in model.getSurfaces() if s.surfaceType() == "RoofCeiling" and s.outsideBoundaryCondition() == "Outdoors"), 2)
+        stories = sorted((st.nameString(), len(st.spaces())) for st in model.getBuildingStorys())
+        self.assertEqual(stories, [("Level 1", 2), ("Level 2", 2)])
+
+    def test_add_windows_by_wwr(self):
+        _plane("Box", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
+        operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Box"]], 3.0, 1)
+        work = os.path.join(self.tmp, "wwr_work.osm")
+        res = operations.add_windows_by_wwr(bpy.context, work, None, 0.3, 0.8)
+        self.assertEqual(res["windows"], 4)
+        self.assertEqual(len(_os_objects("SUB_SURFACE")), 4)
+        res = operations.add_windows_by_wwr(bpy.context, work, None, 0.3, 0.8, replace_existing=True)
+        self.assertEqual(res["windows"], 4)
+        self.assertEqual(len(_os_objects("SUB_SURFACE")), 4)
+        out = os.path.join(self.tmp, "wwr.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        walls = [s for s in model.getSurfaces() if s.surfaceType() == "Wall"]
+        self.assertEqual(len(walls), 4)
+        for w in walls:
+            self.assertAlmostEqual(w.windowToWallRatio(), 0.3, places=3)
+            self.assertAlmostEqual(min(p.z() for p in w.subSurfaces()[0].vertices()), 0.8, places=3)
+
+    def test_manual_window_finds_parent_face(self):
+        _plane("Box", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
+        operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Box"]], 3.0, 1)
+        # south wall is y = 0; draw one window with the wrong (inward) winding
+        win = _plane("Win", [(2, 0, 1), (2, 0, 2), (4, 0, 2), (4, 0, 1)])
+        bpy.context.view_layer.objects.active = win
+        operations.convert_selected_to_subsurface(bpy.context, "OperableWindow")
+        self.assertIsNotNone(win.parent)
+        stray = _plane("Stray", [(2, 3, 1), (2, 3, 2), (4, 3, 2), (4, 3, 1)])
+        stray.openstudio.role = "SUB_SURFACE"
+        out = os.path.join(self.tmp, "win.osm")
+        res = osm_io.export_osm(bpy.context, out)
+        self.assertTrue(any("Stray" in w for w in res["warnings"]))
+        model = osm_io.load_model(out)
+        subs = list(model.getSubSurfaces())
+        self.assertEqual(len(subs), 1)
+        sub = subs[0]
+        self.assertEqual(sub.subSurfaceType(), "OperableWindow")
+        parent = sub.surface().get()
+        self.assertEqual(parent.surfaceType(), "Wall")
+        self.assertGreater(sub.outwardNormal().dot(parent.outwardNormal()), 0.99)
+        issues = operations.validate_scene_geometry(bpy.context)
+        self.assertTrue(any(name == "Stray" for name, _ in issues))
+
+    def test_set_space_attributes_and_zone_per_space(self):
+        _plane("Box", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
+        res = operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Box"]], 3.0, 3, zone_per_space=False)
+        spaces = res["spaces"]
+        operations.set_space_attributes(bpy.context, spaces[:2], {"thermal_zone": "Core", "space_type": "Office", "floor_multiplier": 2})
+        self.assertEqual(operations.zone_per_space(bpy.context, spaces), 1)
+        out = os.path.join(self.tmp, "attrs.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        zones = sorted((z.nameString(), len(z.spaces()), z.multiplier()) for z in model.getThermalZones())
+        self.assertEqual(zones[0], ("Core", 2, 2))
+        self.assertEqual(len(zones), 2)
+        self.assertEqual(sum(1 for s in model.getSpaces() if s.spaceType().is_initialized() and s.spaceType().get().nameString() == "Office"), 2)
+
+    def test_render_modes_use_color_attribute(self):
+        osm_io.import_osm(bpy.context, self.src)
+        mats_before = len(bpy.data.materials)
+        for mode in ("SURFACE_TYPE", "BOUNDARY_CONDITION", "THERMAL_ZONE", "SPACE_TYPE", "BUILDING_STORY", "CONSTRUCTION"):
+            n = materials_mod.apply_render_mode(bpy.context, mode)
+            self.assertGreater(n, 0, mode)
+        self.assertEqual(len(bpy.data.materials), mats_before)
+        obj = _os_objects("SPACE")[0]
+        self.assertIsNotNone(obj.data.color_attributes.get("os_color"))
+
+    def test_zero_length_extrude_does_not_break_export(self):
+        _plane("Box", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
+        obj = operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Box"]], 3.0, 1)["spaces"][0]
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        obj.data.polygons[2].select = True
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={"value": (0, 0, 0)})
+        res = osm_io.export_osm(bpy.context, os.path.join(self.tmp, "zero.osm"))
+        self.assertEqual(res["surfaces"], 6)
+        self.assertTrue(any("skipped" in w for w in res["warnings"]))
+
+    def test_workflow_file(self):
+        import json
+
+        osw = operations.write_workflow(self.src, "C:/weather/x.epw" if os.name == "nt" else "/tmp/x.epw")
+        with open(osw, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertEqual(os.path.normcase(data["seed_file"]), os.path.normcase(os.path.abspath(self.src)))
+        self.assertTrue(data["weather_file"].endswith("x.epw"))
+
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(RoundTripTests)
+    try:
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        ok = result.wasSuccessful()
+    except Exception:
+        traceback.print_exc()
+        ok = False
+    sys.exit(0 if ok else 1)
