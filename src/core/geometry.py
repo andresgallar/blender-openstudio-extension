@@ -288,3 +288,41 @@ def find_parent_face(
         if dist < best_dist:
             best, best_dist, best_rev = idx, dist, d < 0.0
     return best, best_rev
+
+
+ORIENTATIONS = ("North", "East", "South", "West")
+
+
+def true_azimuth(normal: Vec3, north_axis_deg: float = 0.0) -> float:
+    """Compass azimuth (degrees clockwise from true north) of a horizontal direction.
+
+    ``normal`` is in building coordinates; the building's +Y axis points
+    ``north_axis_deg`` degrees clockwise from true north (OpenStudio Building North Axis).
+    """
+    az = math.degrees(math.atan2(normal[0], normal[1]))
+    return (az + north_axis_deg) % 360.0
+
+
+def orientation_of(normal: Vec3, north_axis_deg: float = 0.0) -> str:
+    """North / East / South / West quadrant of a wall's outward normal."""
+    az = true_azimuth(normal, north_axis_deg)
+    return ORIENTATIONS[int(((az + 45.0) % 360.0) // 90.0)]
+
+
+def parse_epw_location(first_line: str) -> dict:
+    """Parse the LOCATION header line of an EnergyPlus weather (.epw) file.
+
+    ``LOCATION,City,State,Country,Source,WMO,Latitude,Longitude,TimeZone,Elevation``
+    """
+    parts = [p.strip() for p in first_line.strip().split(",")]
+    if len(parts) < 10 or parts[0].upper() != "LOCATION":
+        raise ValueError("Not an EPW LOCATION line.")
+    return {
+        "city": parts[1],
+        "state": parts[2],
+        "country": parts[3],
+        "latitude": float(parts[6]),
+        "longitude": float(parts[7]),
+        "time_zone": float(parts[8]),
+        "elevation": float(parts[9]),
+    }

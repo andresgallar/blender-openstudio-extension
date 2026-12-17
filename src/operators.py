@@ -7,7 +7,8 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, StringProperty
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 
-from .core import materials, operations, osm_io, sdk
+from .core import geometry as geom
+from .core import inspect, materials, operations, osm_io, sdk
 from .core import space_mesh as sm
 from .properties import SUB_SURFACE_TYPE_ITEMS
 
@@ -210,15 +211,18 @@ class OS_OT_ValidateGeometry(bpy.types.Operator):
 
     def execute(self, context):
         issues = operations.validate_scene_geometry(context)
+        inspect.record_issues(context.scene, issues)
         if not issues:
             context.scene.openstudio.last_status = "Validation passed (0 issues)"
             self.report({"INFO"}, "All OpenStudio surfaces passed validation.")
         else:
             context.scene.openstudio.last_status = f"Validation found {len(issues)} issue(s)"
-            for obj_name, msg in issues[:10]:
-                self.report({"WARNING"}, f"[{obj_name}] {msg}")
-            if len(issues) > 10:
-                self.report({"WARNING"}, f"...and {len(issues) - 10} more issues (see System Console).")
+            for obj_name, msg, _face in issues:
+                print(f"[OpenStudio validation] {obj_name}: {msg}")
+            self.report(
+                {"WARNING"},
+                f"{len(issues)} issue(s) found. Click one in the Validation list to select it.",
+            )
         return {"FINISHED"}
 
 
@@ -555,6 +559,152 @@ class OS_OT_SetFaceConstruction(bpy.types.Operator):
         return {"FINISHED"}
 
 
+# ---------------------------------------------------------------------------
+# v0.4 inspection tools
+# ---------------------------------------------------------------------------
+
+_ANY = [("ANY", "Any", "")]
+
+
+class OS_OT_SurfaceSearch(bpy.types.Operator):
+    """Select surfaces, windows, shading or partitions matching all given criteria"""
+
+    bl_idname = "openstudio.surface_search"
+    bl_label = "Surface Search"
+    bl_options = {"REGISTER", "UNDO"}
+
+    kind: EnumProperty(
+        name="Find",
+        items=[
+            ("SURFACE", "Surfaces", "Faces of space meshes"),
+            ("SUB_SURFACE", "Windows & Doors", ""),
+            ("SHADING", "Shading Surfaces", ""),
+            ("PARTITION", "Interior Partitions", ""),
+        ],
+    )
+    surface_type: EnumProperty(name="Surface Type", items=_ANY + [i for i in sm.SURFACE_TYPE_ENUM if i[0] != "Auto"])
+    boundary: EnumProperty(name="Boundary", items=_ANY + [i for i in sm.BOUNDARY_ENUM if i[0] != "Auto"])
+    sub_surface_type: EnumProperty(name="Sub-Surface Type", items=_ANY + SUB_SURFACE_TYPE_ITEMS)
+    orientation: EnumProperty(
+        name="Facing", items=_ANY + [(o, o, "") for o in geom.ORIENTATIONS],
+        description="Compass direction of vertical surfaces (uses the building North Axis)",
+    )
+    construction: StringProperty(name="Construction", description="Text to match, or (inherited)", default="")
+    space: StringProperty(name="Space Name Contains", default="")
+    story: StringProperty(name="Story", default="")
+    zone: StringProperty(name="Thermal Zone", default="")
+    edit_mode: BoolProperty(name="Show Faces in Edit Mode", default=True)
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=380)
+
+    def draw(self, context):
+        layout = self.layout
+        sp = context.scene.openstudio
+        layout.prop(self, "kind")
+        if self.kind == "SURFACE":
+            layout.prop(self, "surface_type")
+            layout.prop(self, "boundary")
+        elif self.kind == "SUB_SURFACE":
+            layout.prop(self, "sub_surface_type")
+        layout.prop(self, "orientation")
+        layout.prop_search(self, "construction", sp, "constructions")
+        layout.prop(self, "space")
+        layout.prop_search(self, "story", sp, "building_stories")
+        layout.prop_search(self, "zone", sp, "thermal_zones")
+        if self.kind == "SURFACE":
+            layout.prop(self, "edit_mode")
+
+    def execute(self, context):
+        if context.mode != "OBJECT" and context.active_object is not None:
+            bpy.ops.object.mode_set(mode="OBJECT")
+        res = inspect.search(
+            context, self.kind, self.surface_type, self.boundary, self.sub_surface_type,
+            self.construction.strip(), self.space.strip(), self.story, self.zone, self.orientation,
+        )
+        if not res["objects"]:
+            self.report({"WARNING"}, "Nothing matches.")
+            return {"FINISHED"}
+        if self.kind == "SURFACE" and self.edit_mode:
+            context.tool_settings.mesh_select_mode = (False, False, True)
+            bpy.ops.object.mode_set(mode="EDIT")
+        msg = f"Found {res['faces']} item(s) in {len(res['objects'])} object(s), {inspect.fmt(context.scene, 'AREA', res['area'])}."
+        context.scene.openstudio.last_status = msg
+        self.report({"INFO"}, msg)
+        return {"FINISHED"}
+
+
+class OS_OT_RefreshSummary(bpy.types.Operator):
+    """Recompute floor areas, volumes and window-to-wall ratios"""
+
+    bl_idname = "openstudio.refresh_summary"
+    bl_label = "Refresh Summary"
+
+    def execute(self, context):
+        if context.mode != "OBJECT" and context.active_object is not None:
+            bpy.ops.object.mode_set(mode="OBJECT")
+        data = inspect.refresh_summary(context.scene)
+        self.report({"INFO"}, f"{data['spaces']} spaces, {inspect.fmt(context.scene, 'AREA', data['floor_area'])} floor area.")
+        return {"FINISHED"}
+
+
+class OS_OT_SiteFromEPW(bpy.types.Operator):
+    """Set latitude, longitude, time zone and elevation from the weather file's header"""
+
+    bl_idname = "openstudio.site_from_epw"
+    bl_label = "Set Site from Weather File"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return bool(context.scene.openstudio.epw_filepath)
+
+    def execute(self, context):
+        sp = context.scene.openstudio
+        path = bpy.path.abspath(sp.epw_filepath)
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                loc = geom.parse_epw_location(fh.readline())
+        except Exception as exc:
+            self.report({"ERROR"}, f"Could not read weather file: {exc}")
+            return {"CANCELLED"}
+        sp.latitude, sp.longitude = loc["latitude"], loc["longitude"]
+        sp.time_zone, sp.elevation = loc["time_zone"], loc["elevation"]
+        if sp.site_name in ("", "Site 1") and loc["city"]:
+            sp.site_name = loc["city"]
+        self.report({"INFO"}, f"Site set to {loc['city']} ({loc['latitude']:.2f}, {loc['longitude']:.2f}).")
+        return {"FINISHED"}
+
+
+class OS_OT_ResetColors(bpy.types.Operator):
+    """Forget legend colours you edited for the current Render By mode"""
+
+    bl_idname = "openstudio.reset_colors"
+    bl_label = "Reset Colours"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        n = materials.reset_overrides(context)
+        self.report({"INFO"}, f"Reset {n} colour(s).")
+        return {"FINISHED"}
+
+
+class OS_OT_ShowAll(bpy.types.Operator):
+    """Clear all show/hide filters"""
+
+    bl_idname = "openstudio.show_all"
+    bl_label = "Show All"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        sp = context.scene.openstudio
+        with materials.suspended():
+            sp.show_spaces = sp.show_sub_surfaces = sp.show_shading = sp.show_partitions = True
+            sp.story_filter = ""
+        inspect.apply_filters(context)
+        return {"FINISHED"}
+
+
 _SIM = {"proc": None, "osw": "", "log": ""}
 
 
@@ -681,6 +831,11 @@ _CLASSES = (
     OS_OT_SetFaceType,
     OS_OT_SetFaceBoundary,
     OS_OT_SetFaceConstruction,
+    OS_OT_SurfaceSearch,
+    OS_OT_RefreshSummary,
+    OS_OT_SiteFromEPW,
+    OS_OT_ResetColors,
+    OS_OT_ShowAll,
     OS_OT_RunCLI,
     OS_OT_StopSimulation,
     OS_OT_OpenResults,

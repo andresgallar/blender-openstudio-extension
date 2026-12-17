@@ -2,7 +2,7 @@
 
 import bpy
 
-from .core import sdk
+from .core import inspect, sdk
 from .core import space_mesh as sm
 
 
@@ -31,7 +31,6 @@ class OS_PT_MainPanel(bpy.types.Panel):
         box = layout.box()
         box.prop(s_props, "building_name")
         box.prop(s_props, "site_name")
-        box.prop(s_props, "north_axis")
         box.prop(s_props, "tolerance")
         box.prop(s_props, "ground_level")
 
@@ -59,12 +58,6 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         s_props = context.scene.openstudio
 
         box = layout.box()
-        box.label(text="Render By", icon="MATERIAL")
-        row = box.row(align=True)
-        row.prop(s_props, "render_mode", text="")
-        row.operator("openstudio.apply_render_mode", icon="FILE_REFRESH", text="")
-
-        box = layout.box()
         box.label(text="Create Spaces", icon="MESH_CUBE")
         col = box.column(align=True)
         col.operator("openstudio.spaces_from_diagram", icon="MOD_SOLIDIFY")
@@ -90,7 +83,7 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         box = layout.box()
         box.label(text="Geometry QA", icon="CHECKBOX_HLT")
         col = box.column(align=True)
-        col.operator("openstudio.validate_geometry", icon="VIEWZOOM")
+        col.operator("openstudio.surface_search", icon="VIEWZOOM")
         col.operator("openstudio.match_surfaces", icon="SNAP_ON")
         col.operator("openstudio.intersect_match_sdk", icon="MOD_REMESH")
         col.operator("openstudio.flip_normals", icon="NORMALS_FACE")
@@ -189,6 +182,144 @@ class OS_PT_InspectorPanel(bpy.types.Panel):
                 layout.prop_search(p, "construction_name", sp, "constructions")
 
 
+class OS_PT_RenderPanel(bpy.types.Panel):
+    bl_label = "Render By & Show"
+    bl_idname = "OS_PT_render_panel"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "OpenStudio"
+    bl_parent_id = "OS_PT_main_panel"
+
+    def draw(self, context):
+        layout = self.layout
+        sp = context.scene.openstudio
+        row = layout.row(align=True)
+        row.prop(sp, "render_mode", text="")
+        row.operator("openstudio.apply_render_mode", icon="FILE_REFRESH", text="")
+
+        if sp.render_mode != "NORMAL_ORIENTATION" and len(sp.legend):
+            col = layout.column(align=True)
+            for item in sp.legend:
+                r = col.row(align=True)
+                sw = r.row()
+                sw.ui_units_x = 1.5
+                sw.prop(item, "color", text="")
+                r.label(text=item.name)
+                r.label(text=str(item.count))
+            layout.operator("openstudio.reset_colors", icon="LOOP_BACK")
+
+        box = layout.box()
+        box.label(text="Show", icon="HIDE_OFF")
+        grid = box.grid_flow(columns=2, align=True)
+        grid.prop(sp, "show_spaces")
+        grid.prop(sp, "show_sub_surfaces")
+        grid.prop(sp, "show_shading")
+        grid.prop(sp, "show_partitions")
+        box.prop_search(sp, "story_filter", sp, "building_stories", text="Only Story")
+        box.operator("openstudio.show_all", icon="HIDE_OFF")
+
+
+class OS_UL_Issues(bpy.types.UIList):
+    def draw_item(self, context, layout, data, item, icon, active_data, active_propname, index):
+        icon = "ERROR" if item.severity == "ERROR" else "INFO"
+        row = layout.row(align=True)
+        row.label(text=item.object_name, icon=icon)
+        row.label(text=item.name)
+
+
+class OS_PT_ValidationPanel(bpy.types.Panel):
+    bl_label = "Validation"
+    bl_idname = "OS_PT_validation_panel"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "OpenStudio"
+    bl_parent_id = "OS_PT_main_panel"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    def draw(self, context):
+        layout = self.layout
+        sp = context.scene.openstudio
+        layout.operator("openstudio.validate_geometry", icon="CHECKMARK")
+        if len(sp.issues):
+            layout.template_list("OS_UL_Issues", "", sp, "issues", sp, "active_issue", rows=4)
+            layout.label(text="Click an issue to select its object / face.", icon="RESTRICT_SELECT_OFF")
+        elif sp.last_status.startswith("Validation passed"):
+            layout.label(text="No issues.", icon="CHECKMARK")
+
+
+class OS_PT_SummaryPanel(bpy.types.Panel):
+    bl_label = "Model Summary"
+    bl_idname = "OS_PT_summary_panel"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "OpenStudio"
+    bl_parent_id = "OS_PT_main_panel"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    def draw(self, context):
+        layout = self.layout
+        scene = context.scene
+        layout.operator("openstudio.refresh_summary", icon="FILE_REFRESH")
+        data = inspect.cached_summary(scene)
+        if not data:
+            return
+
+        def area(v):
+            return inspect.fmt(scene, "AREA", v)
+
+        col = layout.column(align=True)
+        col.label(text=f"Spaces: {data['spaces']}   Zones: {data['zones']}")
+        col.label(text=f"Floor area: {area(data['floor_area'])}")
+        col.label(text=f"Volume: {inspect.fmt(scene, 'VOLUME', data['volume'])}")
+        if data["open_spaces"]:
+            col.label(text=f"{data['open_spaces']} space(s) not closed (volume skipped)", icon="ERROR")
+        col.label(text=f"Exterior walls: {area(data['ext_wall_area'])}")
+        col.label(text=f"Windows: {area(data['window_area'])}   WWR {data['wwr_total'] * 100:.1f}%")
+        col.label(text=f"Roof: {area(data['roof_area'])}   Skylights {data['skylight_ratio'] * 100:.1f}%")
+
+        box = layout.box()
+        box.label(text="Window-to-wall ratio by facade")
+        grid = box.grid_flow(columns=3, align=True)
+        for o in ("North", "East", "South", "West"):
+            grid.label(text=o)
+            grid.label(text=area(data["ext_wall"][o]))
+            grid.label(text=f"{data['wwr'][o] * 100:.1f}%")
+
+        if data["stories"]:
+            box = layout.box()
+            box.label(text="Floor area by story")
+            for name, a in sorted(data["stories"].items()):
+                row = box.row()
+                row.label(text=name)
+                row.label(text=area(a))
+
+
+class OS_PT_SitePanel(bpy.types.Panel):
+    bl_label = "Site & North"
+    bl_idname = "OS_PT_site_panel"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "OpenStudio"
+    bl_parent_id = "OS_PT_main_panel"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    def draw(self, context):
+        layout = self.layout
+        sp = context.scene.openstudio
+        col = layout.column(align=True)
+        col.prop(sp, "latitude")
+        col.prop(sp, "longitude")
+        col.prop(sp, "time_zone")
+        col.prop(sp, "elevation")
+        layout.operator("openstudio.site_from_epw", icon="WORLD")
+        layout.prop(sp, "north_axis")
+        row = layout.row(align=True)
+        row.prop(sp, "show_north_arrow")
+        sub = row.row()
+        sub.enabled = sp.show_north_arrow
+        sub.prop(sp, "north_arrow_size", text="")
+
+
 class OS_PT_SimulationPanel(bpy.types.Panel):
     bl_label = "Simulation (CLI)"
     bl_idname = "OS_PT_simulation_panel"
@@ -222,6 +353,11 @@ _CLASSES = (
     OS_PT_MainPanel,
     OS_PT_RenderAndToolsPanel,
     OS_PT_InspectorPanel,
+    OS_PT_RenderPanel,
+    OS_UL_Issues,
+    OS_PT_ValidationPanel,
+    OS_PT_SummaryPanel,
+    OS_PT_SitePanel,
     OS_PT_SimulationPanel,
 )
 

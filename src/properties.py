@@ -6,6 +6,7 @@ from bpy.props import (
     CollectionProperty,
     EnumProperty,
     FloatProperty,
+    FloatVectorProperty,
     IntProperty,
     PointerProperty,
     StringProperty,
@@ -124,6 +125,65 @@ def _render_mode_update(self, context):
     materials.apply_render_mode(context, self.render_mode)
 
 
+def _live_color(self, context):
+    from .core import materials
+
+    materials.on_property_change(self, context)
+
+
+def _legend_color(self, context):
+    from .core import materials
+
+    materials.on_legend_color_change(self, context)
+
+
+def _filters_update(self, context):
+    from .core import inspect
+
+    inspect.apply_filters(context)
+
+
+def _issue_index_update(self, context):
+    from .core import inspect
+
+    inspect.select_issue(context, self.active_issue)
+
+
+def _north_arrow_update(self, context):
+    from .core import overlay
+
+    overlay.sync(context.scene)
+
+
+class OS_LegendItem(bpy.types.PropertyGroup):
+    name: StringProperty(name="Key", default="")
+    count: IntProperty(name="Faces", default=0)
+    color: FloatVectorProperty(
+        name="Colour", subtype="COLOR", size=4, min=0.0, max=1.0, default=(0.5, 0.5, 0.5, 1.0),
+        update=_legend_color,
+    )
+
+
+class OS_ColorOverride(bpy.types.PropertyGroup):
+    """User colour for one key of one render mode; name is 'MODE|key'."""
+
+    name: StringProperty(name="Key", default="")
+    color: FloatVectorProperty(name="Colour", subtype="COLOR", size=4, min=0.0, max=1.0)
+
+
+class OS_Issue(bpy.types.PropertyGroup):
+    """One validation finding; selecting it in the list selects the object/face."""
+
+    name: StringProperty(name="Message", default="")
+    object_name: StringProperty(name="Object", default="")
+    face: IntProperty(name="Face", default=-1)
+    severity: EnumProperty(
+        name="Severity",
+        items=[("ERROR", "Error", ""), ("WARNING", "Warning", "")],
+        default="WARNING",
+    )
+
+
 class OS_NameItem(bpy.types.PropertyGroup):
     """One entry of a model registry list (zones, stories, space types, ...)."""
 
@@ -147,6 +207,42 @@ class OS_SurfaceRecord(bpy.types.PropertyGroup):
 
 
 class OS_SceneProperties(bpy.types.PropertyGroup):
+    # Render By legend
+    legend: CollectionProperty(type=OS_LegendItem)
+    color_overrides: CollectionProperty(type=OS_ColorOverride)
+
+    # Show / hide filters
+    show_spaces: BoolProperty(name="Spaces", default=True, update=_filters_update)
+    show_sub_surfaces: BoolProperty(name="Windows & Doors", default=True, update=_filters_update)
+    show_shading: BoolProperty(name="Shading", default=True, update=_filters_update)
+    show_partitions: BoolProperty(name="Interior Partitions", default=True, update=_filters_update)
+    story_filter: StringProperty(
+        name="Story",
+        description="Show only spaces on this building story (empty = all stories)",
+        default="",
+        update=_filters_update,
+    )
+
+    # Validation results
+    issues: CollectionProperty(type=OS_Issue)
+    active_issue: IntProperty(name="Issue", default=0, update=_issue_index_update)
+
+    # Model summary (JSON computed by Refresh Summary)
+    summary_json: StringProperty(name="Summary", default="")
+
+    # Site
+    latitude: FloatProperty(name="Latitude (°)", default=0.0, min=-90.0, max=90.0, precision=4)
+    longitude: FloatProperty(name="Longitude (°)", default=0.0, min=-180.0, max=180.0, precision=4)
+    time_zone: FloatProperty(name="Time Zone (h)", default=0.0, min=-12.0, max=14.0, precision=1)
+    elevation: FloatProperty(name="Elevation", default=0.0, unit="LENGTH")
+    show_north_arrow: BoolProperty(
+        name="Show North Arrow",
+        description="Draw true north in the viewport (rotated by the building North Axis)",
+        default=False,
+        update=_north_arrow_update,
+    )
+    north_arrow_size: FloatProperty(name="Arrow Length", default=5.0, min=0.1, unit="LENGTH", update=_north_arrow_update)
+
     thermal_zones: CollectionProperty(type=OS_NameItem)
     building_stories: CollectionProperty(type=OS_NameItem)
     space_types: CollectionProperty(type=OS_NameItem)
@@ -172,6 +268,7 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
         default=0.0,
         min=-360.0,
         max=360.0,
+        update=_north_arrow_update,
     )
     site_name: StringProperty(
         name="Site Name",
@@ -251,18 +348,22 @@ class OS_ObjectProperties(bpy.types.PropertyGroup):
     thermal_zone: StringProperty(
         name="Thermal Zone",
         default="",
+        update=_live_color,
     )
     building_story: StringProperty(
         name="Building Story",
         default="",
+        update=_live_color,
     )
     space_type: StringProperty(
         name="Space Type",
         default="",
+        update=_live_color,
     )
     construction_name: StringProperty(
         name="Construction",
         default="",
+        update=_live_color,
     )
     construction_set: StringProperty(
         name="Default Construction Set",
@@ -294,6 +395,7 @@ class OS_ObjectProperties(bpy.types.PropertyGroup):
         name="Sub-Surface Type",
         items=SUB_SURFACE_TYPE_ITEMS,
         default="FixedWindow",
+        update=_live_color,
     )
     parent_surface_handle: StringProperty(
         name="Parent Surface Handle",
@@ -307,6 +409,7 @@ class OS_ObjectProperties(bpy.types.PropertyGroup):
             ("Space", "Space", "Space-level shading"),
         ],
         default="Building",
+        update=_live_color,
     )
     floor_multiplier: IntProperty(
         name="Multiplier",
@@ -320,6 +423,9 @@ class OS_ObjectProperties(bpy.types.PropertyGroup):
 
 
 _CLASSES = (
+    OS_LegendItem,
+    OS_ColorOverride,
+    OS_Issue,
     OS_NameItem,
     OS_SurfaceRecord,
     OS_Preferences,

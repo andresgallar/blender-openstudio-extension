@@ -254,6 +254,14 @@ def import_osm(context, filepath: str, replace_existing: bool = True, link_file:
     replace_existing: delete any previously imported OpenStudio_Model collection first.
     link_file: remember ``filepath`` as the scene's model file for round-trip export.
     """
+    with materials.suspended():
+        counts = _import_osm(context, filepath, replace_existing, link_file)
+    sp = context.scene.openstudio
+    materials.apply_render_mode(context, sp.render_mode)
+    return counts
+
+
+def _import_osm(context, filepath: str, replace_existing: bool, link_file: bool) -> Dict[str, int]:
     model = load_model(filepath)
     scene = context.scene
     sp = scene.openstudio
@@ -270,7 +278,12 @@ def import_osm(context, filepath: str, replace_existing: bool = True, link_file:
     sp.building_name = building.nameString()
     north_axis = float(building.northAxis())
     sp.north_axis = north_axis
-    sp.site_name = model.getSite().nameString()
+    site = model.getSite()
+    sp.site_name = site.nameString()
+    sp.latitude = float(site.latitude())
+    sp.longitude = float(site.longitude())
+    sp.time_zone = float(site.timeZone())
+    sp.elevation = float(site.elevation())
     site_to_building = building_to_site(north_axis).inverted()
 
     root_col = ensure_root_collection(scene)
@@ -420,7 +433,6 @@ def import_osm(context, filepath: str, replace_existing: bool = True, link_file:
 
     # Parent/child world matrices are only valid after a depsgraph update.
     context.view_layer.update()
-    materials.apply_render_mode(context, sp.render_mode)
     sp.last_status = (
         f"Imported {counts['spaces']} spaces, {counts['surfaces']} surfaces, "
         f"{counts['sub_surfaces']} sub-surfaces"
@@ -841,7 +853,12 @@ class _Exporter:
         building = self.model.getBuilding()
         building.setName(sp.building_name or "Building 1")
         building.setNorthAxis(float(sp.north_axis))
-        self.model.getSite().setName(sp.site_name or "Site 1")
+        site = self.model.getSite()
+        site.setName(sp.site_name or "Site 1")
+        site.setLatitude(float(sp.latitude))
+        site.setLongitude(float(sp.longitude))
+        site.setTimeZone(float(sp.time_zone))
+        site.setElevation(float(sp.elevation))
 
         self.space_objs = self.objs("SPACE")
         for obj in self.space_objs:

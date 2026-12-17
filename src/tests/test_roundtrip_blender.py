@@ -33,6 +33,8 @@ osm_io = importlib.import_module(PKG + ".core.osm_io")
 operations = importlib.import_module(PKG + ".core.operations")
 sm = importlib.import_module(PKG + ".core.space_mesh")
 materials_mod = importlib.import_module(PKG + ".core.materials")
+inspect_mod = importlib.import_module(PKG + ".core.inspect")
+overlay_mod = importlib.import_module(PKG + ".core.overlay")
 geomod = importlib.import_module(PKG + ".core.geometry")
 import openstudio as osm  # noqa: E402
 
@@ -522,7 +524,7 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(parent.surfaceType(), "Wall")
         self.assertGreater(sub.outwardNormal().dot(parent.outwardNormal()), 0.99)
         issues = operations.validate_scene_geometry(bpy.context)
-        self.assertTrue(any(name == "Stray" for name, _ in issues))
+        self.assertTrue(any(name == "Stray" for name, _msg, _face in issues))
 
     def test_set_space_attributes_and_zone_per_space(self):
         _plane("Box", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
@@ -561,6 +563,171 @@ class RoundTripTests(unittest.TestCase):
         res = osm_io.export_osm(bpy.context, os.path.join(self.tmp, "zero.osm"))
         self.assertEqual(res["surfaces"], 6)
         self.assertTrue(any("skipped" in w for w in res["warnings"]))
+
+    # -- v0.4: inspection ---------------------------------------------------
+
+    def _face_color(self, obj, face_index):
+        attr = obj.data.color_attributes["os_color"]
+        li = obj.data.polygons[face_index].loop_indices[0]
+        return tuple(round(c, 4) for c in attr.data[li].color)
+
+    def _box(self, name="Box", x0=0.0, floors=1):
+        _plane(name, [(x0, 0, 0), (x0 + 10, 0, 0), (x0 + 10, 6, 0), (x0, 6, 0)])
+        return operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects[name]], 3.0, floors)["spaces"]
+
+    def test_legend_counts_and_color_override(self):
+        osm_io.import_osm(bpy.context, self.src)
+        sp = bpy.context.scene.openstudio
+        sp.render_mode = "SURFACE_TYPE"
+        legend = {i.name: i.count for i in sp.legend}
+        self.assertEqual(legend["Wall"] + legend["Floor"] + legend["RoofCeiling"], _surface_count())
+        obj = _os_objects("SPACE")[0]
+        wall = next(i for i, (t, _b) in enumerate(sm.face_infos(obj, bpy.context.scene)) if t == "Wall")
+        sp.legend["Wall"].color = (1.0, 0.0, 1.0, 1.0)  # user edits the swatch
+        self.assertEqual(self._face_color(obj, wall), (1.0, 0.0, 1.0, 1.0))
+        materials_mod.apply_render_mode(bpy.context, "SURFACE_TYPE")
+        self.assertEqual(self._face_color(obj, wall), (1.0, 0.0, 1.0, 1.0), "override must persist")
+        materials_mod.reset_overrides(bpy.context)
+        self.assertNotEqual(self._face_color(obj, wall), (1.0, 0.0, 1.0, 1.0))
+
+    def test_live_recolor_on_attribute_change(self):
+        spaces = self._box(floors=2)
+        sp = bpy.context.scene.openstudio
+        sp.render_mode = "THERMAL_ZONE"
+        a, b = spaces
+        before = self._face_color(a, 0)
+        a.openstudio.thermal_zone = b.openstudio.thermal_zone
+        self.assertEqual(self._face_color(a, 0), self._face_color(b, 0))
+        self.assertNotEqual(self._face_color(a, 0), before)
+        a.openstudio.thermal_zone = "Brand New Zone"
+        self.assertIn("Brand New Zone", sp.legend)
+
+    def test_recolor_when_leaving_edit_mode(self):
+        obj = self._box()[0]
+        bpy.context.scene.openstudio.render_mode = "SURFACE_TYPE"
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        import bmesh
+
+        bm = bmesh.from_edit_mesh(obj.data)
+        bm.faces.ensure_lookup_table()
+        top = max(bm.faces, key=lambda f: f.calc_center_median().z)
+        top.select = True
+        bmesh.update_edit_mesh(obj.data)
+        bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={"value": (0, 0, 2.0)})
+        materials_mod.on_depsgraph_update(bpy.context.scene)  # handler sees Edit Mode
+        bpy.ops.object.mode_set(mode="OBJECT")
+        materials_mod.on_depsgraph_update(bpy.context.scene)  # handler sees it leave
+        self.assertEqual(len(obj.data.polygons), 10)
+        wall_color = materials_mod.color_for(bpy.context.scene, "SURFACE_TYPE", "Wall")
+        infos = sm.face_infos(obj, bpy.context.scene)
+        for i, (t, _b) in enumerate(infos):
+            if t == "Wall":
+                self.assertEqual(self._face_color(obj, i), tuple(round(c, 4) for c in wall_color))
+
+    def test_filters_hide_by_category_and_story(self):
+        osm_io.import_osm(bpy.context, self.src)
+        sp = bpy.context.scene.openstudio
+        sp.show_shading = False
+        self.assertTrue(all(o.hide_get() for o in _os_objects("SHADING_SURFACE")))
+        self.assertFalse(any(o.hide_get() for o in _os_objects("SPACE")))
+        bpy.ops.openstudio.show_all()
+        self.assertFalse(any(o.hide_get() for o in _os_objects("SHADING_SURFACE")))
+        _reset_scene()
+        self._box(floors=3)
+        sp = bpy.context.scene.openstudio
+        sp.story_filter = "Story 2"
+        visible = [o.openstudio.building_story for o in _os_objects("SPACE") if not o.hide_get()]
+        self.assertEqual(visible, ["Story 2"])
+
+    def test_validation_list_selects_face(self):
+        obj = self._box()[0]
+        obj.data.vertices[0].co.z += 0.3  # warp a corner: two faces become non-planar
+        obj.data.update()
+        bpy.ops.openstudio.validate_geometry()
+        sp = bpy.context.scene.openstudio
+        self.assertGreater(len(sp.issues), 0)
+        idx = next(i for i, it in enumerate(sp.issues) if it.face >= 0)
+        sp.active_issue = idx  # clicking the list item
+        self.assertIs(bpy.context.view_layer.objects.active, obj)
+        selected = [p.index for p in obj.data.polygons if p.select]
+        self.assertEqual(selected, [sp.issues[idx].face])
+
+    def test_surface_search(self):
+        osm_io.import_osm(bpy.context, self.src)
+        snap = _snapshot(self.src)
+        res = inspect_mod.search(bpy.context, "SURFACE", surface_type="Wall", boundary="Surface")
+        expected = sum(1 for s in snap["surfaces"].values() if s["type"] == "Wall" and s["bc"] == "Surface")
+        self.assertEqual(res["faces"], expected)
+        self.assertGreater(expected, 0)
+        sel = sum(sum(1 for p in o.data.polygons if p.select) for o in _os_objects("SPACE"))
+        self.assertEqual(sel, expected)
+        res = inspect_mod.search(bpy.context, "SURFACE", construction=self.cons_name)
+        self.assertEqual(res["faces"], 1)
+        res = inspect_mod.search(bpy.context, "SUB_SURFACE", sub_surface_type="Door")
+        self.assertEqual(res["faces"], sum(1 for s in snap["sub_surfaces"].values() if s["type"] == "Door"))
+        self.assertTrue(all(o.select_get() for o in res["objects"]))
+
+    def test_summary_areas_and_wwr_by_orientation(self):
+        self._box(floors=2)
+        operations.add_windows_by_wwr(bpy.context, os.path.join(self.tmp, "w.osm"), None, 0.3, 0.9)
+        sp = bpy.context.scene.openstudio
+        data = inspect_mod.compute_summary(bpy.context.scene)
+        self.assertEqual(data["spaces"], 2)
+        self.assertAlmostEqual(data["floor_area"], 120.0, places=3)
+        self.assertAlmostEqual(data["volume"], 360.0, places=2)
+        self.assertAlmostEqual(data["ext_wall"]["South"], 60.0, places=3)  # 10 m x 3 m x 2 floors
+        self.assertAlmostEqual(data["ext_wall"]["East"], 36.0, places=3)
+        for o in ("North", "East", "South", "West"):
+            self.assertAlmostEqual(data["wwr"][o], 0.3, places=3)
+        self.assertAlmostEqual(data["roof_area"], 60.0, places=3)
+        self.assertEqual(data["stories"], {"Story 1": 60.0, "Story 2": 60.0})
+        # Rotating the building 90° clockwise turns the long south facade to the west
+        sp.north_axis = 90.0
+        data = inspect_mod.compute_summary(bpy.context.scene)
+        self.assertAlmostEqual(data["ext_wall"]["West"], 60.0, places=3)
+        # multipliers count
+        for o in _os_objects("SPACE"):
+            o.openstudio.floor_multiplier = 3
+        self.assertAlmostEqual(inspect_mod.compute_summary(bpy.context.scene)["floor_area"], 360.0, places=3)
+        inspect_mod.refresh_summary(bpy.context.scene)
+        self.assertIsNotNone(inspect_mod.cached_summary(bpy.context.scene))
+
+    def test_site_round_trip_and_epw(self):
+        epw = os.path.join(self.tmp, "x.epw")
+        with open(epw, "w", encoding="utf-8") as fh:
+            fh.write("LOCATION,Boulder,CO,USA,TMY3,724699,40.02,-105.25,-7.0,1634.0\nDESIGN CONDITIONS,0\n")
+        sp = bpy.context.scene.openstudio
+        sp.epw_filepath = epw
+        self.assertEqual(bpy.ops.openstudio.site_from_epw(), {"FINISHED"})
+        self.assertAlmostEqual(sp.latitude, 40.02, places=4)
+        self._box()
+        out = os.path.join(self.tmp, "site.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        site = model.getSite()
+        self.assertAlmostEqual(site.latitude(), 40.02, places=4)
+        self.assertAlmostEqual(site.longitude(), -105.25, places=4)
+        self.assertAlmostEqual(site.timeZone(), -7.0, places=4)
+        self.assertAlmostEqual(site.elevation(), 1634.0, places=2)
+        self.assertEqual(site.nameString(), "Boulder")
+        _reset_scene()
+        osm_io.import_osm(bpy.context, out)
+        self.assertAlmostEqual(bpy.context.scene.openstudio.longitude, -105.25, places=4)
+
+    def test_north_arrow(self):
+        nx, ny = overlay_mod.north_vector(0.0)
+        self.assertAlmostEqual(nx, 0.0)
+        self.assertAlmostEqual(ny, 1.0)
+        nx, ny = overlay_mod.north_vector(90.0)  # building +Y points east -> true north is -X
+        self.assertAlmostEqual(nx, -1.0)
+        self.assertAlmostEqual(ny, 0.0, places=6)
+        self.assertEqual(len(overlay_mod.arrow_segments(30.0, 5.0)), 6)
+        sp = bpy.context.scene.openstudio
+        sp.show_north_arrow = True
+        sp.north_axis = 45.0
+        sp.show_north_arrow = False
 
     def test_workflow_file(self):
         import json

@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.3.0)
+# OpenStudio for Blender (v0.4.0)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.3.0.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.4.0.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK (choose one option)**
    - **Option A — Install into Blender's bundled Python** (e.g. Blender 5.3):
@@ -78,6 +78,24 @@ WWR** (OpenStudio `setWindowToWallRatio`, with sill height), **Set Attributes fo
 Spaces**, **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
 stories, space types, construction sets and constructions are picked from dropdowns that
 are filled from the imported model.
+
+## Inspecting the model (v0.4)
+
+- **Render By & Show**: the legend lists every colour key with its face count. Click a
+  swatch to change a colour (saved per mode; *Reset Colours* undoes it). Colours update
+  live when you change a zone, story, space type, construction or sub-surface type, and
+  when you leave Edit Mode. *Show* toggles spaces, windows & doors, shading and interior
+  partitions, or shows **only one story**.
+- **Validation**: results appear in a list; click one to select its object and face.
+- **Surface Search**: select surfaces, windows, shading or partitions by type, boundary,
+  facing (N/E/S/W, using the North Axis), construction, space, story or zone. Surfaces
+  open in Edit Mode with the matching faces selected.
+- **Model Summary**: floor area (with zone multipliers), volume, exterior wall, window and
+  roof areas, window-to-wall ratio per facade, skylight ratio and floor area per story,
+  in the scene's unit system (Metric or Imperial).
+- **Site & North**: latitude, longitude, time zone and elevation round-trip with the
+  `.osm`; *Set Site from Weather File* reads them from the `.epw`. *Show North Arrow*
+  draws true north in the viewport.
 
 ## Round-trip editing (v0.2)
 

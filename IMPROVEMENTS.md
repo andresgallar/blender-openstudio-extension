@@ -18,6 +18,21 @@ Baseline: the 7 standalone geometry tests pass. The OpenStudio SDK is not instal
 **Not verified:** a real simulation run. The OSW is generated and tested, but the OpenStudio CLI wasn't run.
 **v0.2.1:** B10 and B11 are fixed. *New Space from Mesh* now welds vertices, merges coplanar or triangulated faces (optional), and computes outward normals over the whole closed mesh, checked by signed volume, so concave L/U shapes work. It warns about open meshes and non-planar faces. A new scene setting, **Ground Level**, decides the boundary: floors and walls entirely at or below it get Ground, everything else starts as Outdoors. The tests are now 12 headless + 9 standalone, all passing.
 
+## v0.4.0 status (2026-12-16)
+
+**Done:**
+- Live Render By, with a legend of keys, face counts and editable colours (saved per mode).
+- Show/hide filters by category and by story.
+- Validation results in a clickable list that selects the object and face.
+- Surface Search.
+- Model Summary (floor area with multipliers, volume, WWR per facade, skylight ratio, area per story, in Metric or Imperial).
+- Site latitude, longitude, time zone and elevation round-trip, plus *Set Site from Weather File*.
+- North arrow overlay.
+
+**Tests:** 30 headless Blender + 13 standalone, all passing.
+**Not verified:** the north arrow drawing and panel layout in an interactive Blender session. Both were exercised headless only, where nothing is drawn.
+**Next (v0.5, simulation):** a real CLI run, measures in the OSW, a results viewer, and opening the model in the OpenStudio Application.
+
 ## v0.3.0 status (2026-12-16)
 
 **Done:**

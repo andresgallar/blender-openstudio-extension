@@ -137,6 +137,11 @@ def create_spaces_from_diagram(
     Each floor gets a Building Story named ``"<story_prefix> <n>"``; floor n starts
     at the diagram face's height + (n-1) * floor_height.
     """
+    with materials.suspended():
+        return _create_spaces_from_diagram(context, objects, floor_height, num_floors, story_prefix, zone_per_space, match)
+
+
+def _create_spaces_from_diagram(context, objects, floor_height, num_floors, story_prefix, zone_per_space, match):
     scene = context.scene
     warnings: List[str] = []
     created: List[bpy.types.Object] = []
@@ -190,6 +195,14 @@ def set_space_attributes(context, spaces, values: Dict[str, object]) -> int:
         "construction_set": "construction_sets",
     }
     n = 0
+    with materials.suspended():
+        n = _set_space_attributes(context, spaces, values, registry)
+    materials.apply_render_mode(context, context.scene.openstudio.render_mode)
+    return n
+
+
+def _set_space_attributes(context, spaces, values, registry) -> int:
+    n = 0
     for obj in spaces:
         if obj.openstudio.role != "SPACE":
             continue
@@ -198,7 +211,6 @@ def set_space_attributes(context, spaces, values: Dict[str, object]) -> int:
             if key in registry and value:
                 osm_io.registry_add(context.scene, registry[key], value)
         n += 1
-    materials.apply_render_mode(context, context.scene.openstudio.render_mode)
     return n
 
 
@@ -284,8 +296,11 @@ def convert_selected_to_shading(
     return obj
 
 
-def validate_scene_geometry(context) -> List[Tuple[str, str]]:
-    """Check spaces (enclosure, planarity, degenerate faces) and sub-surfaces (parent face)."""
+def validate_scene_geometry(context) -> List[Tuple[str, str, int]]:
+    """Check spaces (enclosure, planarity, degenerate faces) and sub-surfaces (parent face).
+
+    Returns (object name, message, face index or -1) tuples.
+    """
     sp = context.scene.openstudio
     tol = sp.tolerance
     if context.mode != "OBJECT" and context.active_object is not None:
@@ -301,32 +316,32 @@ def validate_scene_geometry(context) -> List[Tuple[str, str]]:
             faces = sm.world_faces(obj)
             all_faces.extend(faces)
             if not faces:
-                issues.append((obj.name, "Space has no faces."))
+                issues.append((obj.name, "Space has no faces.", -1))
                 continue
             open_edges = _open_edge_count(obj)
             if open_edges:
-                issues.append((obj.name, f"Space is not enclosed ({open_edges} open edge(s))."))
+                issues.append((obj.name, f"Space is not enclosed ({open_edges} open edge(s)).", -1))
             if geom.signed_volume(faces) < 0:
-                issues.append((obj.name, "Faces point inward (negative volume); use Flip Normals."))
+                issues.append((obj.name, "Faces point inward (negative volume); use Flip Normals.", -1))
             for fi, pts in enumerate(faces):
                 for msg in geom.validate_surface_vertices(pts, tolerance=tol):
-                    issues.append((obj.name, f"face {fi}: {msg}"))
+                    issues.append((obj.name, f"face {fi}: {msg}", fi))
         elif role == "SURFACE":
-            issues.append((obj.name, "Legacy single-face surface (v0.2); convert with New Space from Mesh."))
+            issues.append((obj.name, "Legacy single-face surface (v0.2); convert with New Space from Mesh.", -1))
         elif role in {"SUB_SURFACE", "SHADING_SURFACE", "INTERIOR_PARTITION"}:
             if not obj.data.polygons:
-                issues.append((obj.name, "Mesh has no faces."))
+                issues.append((obj.name, "Mesh has no faces.", -1))
                 continue
             if len(obj.data.polygons) > 1:
-                issues.append((obj.name, f"Expected 1 polygon, found {len(obj.data.polygons)}."))
+                issues.append((obj.name, f"Expected 1 polygon, found {len(obj.data.polygons)}.", -1))
             pts = [tuple(v) for v in osm_io.object_world_points(obj)]
             for msg in geom.validate_surface_vertices(pts, tolerance=tol):
-                issues.append((obj.name, msg))
+                issues.append((obj.name, msg, -1))
     for obj in context.scene.objects:
         if obj.type == "MESH" and obj.openstudio.role == "SUB_SURFACE":
             pts = [tuple(v) for v in osm_io.object_world_points(obj)]
             if len(pts) >= 3 and geom.find_parent_face(pts, all_faces, max(tol, 1e-3))[0] < 0:
-                issues.append((obj.name, "Sub-surface is not on any space face."))
+                issues.append((obj.name, "Sub-surface is not on any space face.", -1))
     sp.last_validation_issues = len(issues)
     return issues
 

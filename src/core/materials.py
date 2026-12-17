@@ -1,21 +1,34 @@
-"""Viewport material coloring for OpenStudio render modes."""
+"""Viewport colouring ("Render By") for OpenStudio objects.
 
+Every face gets a *key* for the active mode (a surface type, a boundary condition, a
+zone name, ...). Keys map to colours (built-in tables, user overrides edited in the
+legend, or a stable hash), which are written to a corner colour attribute shown in
+Solid view. User materials are never touched.
+
+Colours are refreshed live: when an attribute that drives the active mode changes
+(property update callbacks) and when a Space mesh leaves Edit Mode (depsgraph handler).
+"""
+
+import contextlib
 import hashlib
-from typing import Tuple
+from typing import Dict, List, Tuple
 
 import bpy
+from bpy.app.handlers import persistent
 
 SURFACE_TYPE_COLORS = {
     "Wall": (0.88, 0.80, 0.42, 1.0),
     "Floor": (0.50, 0.50, 0.52, 1.0),
     "RoofCeiling": (0.68, 0.25, 0.22, 1.0),
-    "FixedWindow": (0.35, 0.72, 0.92, 0.55),
-    "OperableWindow": (0.28, 0.65, 0.95, 0.55),
-    "Skylight": (0.55, 0.85, 0.95, 0.55),
+    "FixedWindow": (0.35, 0.72, 0.92, 1.0),
+    "OperableWindow": (0.28, 0.65, 0.95, 1.0),
+    "Skylight": (0.55, 0.85, 0.95, 1.0),
     "Door": (0.55, 0.32, 0.16, 1.0),
-    "GlassDoor": (0.40, 0.75, 0.85, 0.65),
+    "GlassDoor": (0.40, 0.75, 0.85, 1.0),
     "OverheadDoor": (0.45, 0.35, 0.28, 1.0),
-    "Shading": (0.56, 0.38, 0.68, 0.85),
+    "TubularDaylightDome": (0.70, 0.90, 0.95, 1.0),
+    "TubularDaylightDiffuser": (0.75, 0.85, 0.90, 1.0),
+    "Shading": (0.56, 0.38, 0.68, 1.0),
     "InteriorPartition": (0.72, 0.62, 0.52, 1.0),
 }
 
@@ -29,9 +42,33 @@ BOUNDARY_COLORS = {
     "OtherSideConditionsModel": (0.85, 0.42, 0.22, 1.0),
 }
 
+COLOR_ATTR = "os_color"
+UNASSIGNED_KEY = "(unassigned)"
+INHERITED_KEY = "(inherited)"
+UNASSIGNED = (0.55, 0.55, 0.55, 1.0)
+NAME_MODES = ("THERMAL_ZONE", "SPACE_TYPE", "BUILDING_STORY")
+_SPACE_ATTR = {"THERMAL_ZONE": "thermal_zone", "SPACE_TYPE": "space_type", "BUILDING_STORY": "building_story"}
+
+_suspend = 0
+
+
+@contextlib.contextmanager
+def suspended():
+    """Disable live recolouring while bulk-editing properties (import, tools)."""
+    global _suspend
+    _suspend += 1
+    try:
+        yield
+    finally:
+        _suspend -= 1
+
+
+def is_suspended() -> bool:
+    return _suspend > 0
+
 
 def _color_from_key(key: str) -> Tuple[float, float, float, float]:
-    """Generate a deterministic, readable RGBA color from any identifier string."""
+    """Deterministic, readable RGBA colour for any identifier string."""
     if not key:
         return (0.65, 0.65, 0.65, 1.0)
     digest = hashlib.md5(key.encode("utf-8")).digest()
@@ -41,25 +78,31 @@ def _color_from_key(key: str) -> Tuple[float, float, float, float]:
     return (r, g, b, 1.0)
 
 
-COLOR_ATTR = "os_color"
-UNASSIGNED = (0.55, 0.55, 0.55, 1.0)
+def default_color(mode: str, key: str):
+    if key in (UNASSIGNED_KEY, INHERITED_KEY):
+        return UNASSIGNED
+    if mode == "SURFACE_TYPE":
+        return SURFACE_TYPE_COLORS.get(key, _color_from_key(key))
+    if mode == "BOUNDARY_CONDITION":
+        return BOUNDARY_COLORS.get(key) or SURFACE_TYPE_COLORS.get(key) or _color_from_key(key)
+    return _color_from_key(key)
 
 
-def _set_face_colors(mesh: bpy.types.Mesh, face_colors) -> None:
-    """Write one RGBA per face into a corner-domain color attribute and make it active."""
-    attr = mesh.color_attributes.get(COLOR_ATTR)
-    if attr is None:
-        attr = mesh.color_attributes.new(COLOR_ATTR, "FLOAT_COLOR", "CORNER")
-    flat = [0.0] * (len(mesh.loops) * 4)
-    for poly, rgba in zip(mesh.polygons, face_colors):
-        for li in poly.loop_indices:
-            flat[li * 4: li * 4 + 4] = rgba
-    attr.data.foreach_set("color", flat)
-    mesh.color_attributes.active_color = attr
-    mesh.update()
+def override_key(mode: str, key: str) -> str:
+    return f"{mode}|{key}"
 
 
-def _space_of(obj, scene):
+def color_for(scene, mode: str, key: str):
+    ov = scene.openstudio.color_overrides.get(override_key(mode, key))
+    return tuple(ov.color) if ov is not None else default_color(mode, key)
+
+
+# ---------------------------------------------------------------------------
+# Keys
+# ---------------------------------------------------------------------------
+
+
+def space_of(obj, scene):
     """The Space object an OpenStudio object belongs to (itself, an ancestor, or by name)."""
     cur = obj
     while cur is not None:
@@ -74,71 +117,81 @@ def _space_of(obj, scene):
     return None
 
 
-def _key_color(key: str):
-    return _color_from_key(key) if key else UNASSIGNED
+def _name_key(value: str) -> str:
+    return value or UNASSIGNED_KEY
 
 
-def _object_color(obj, scene, mode: str):
-    """Single color for non-space objects (sub-surfaces, shading, partitions)."""
+def object_key(obj, scene, mode: str) -> str:
+    """Key of a single-face object (sub-surface, shading surface, interior partition)."""
     p = obj.openstudio
-    if mode == "SURFACE_TYPE":
+    if mode in ("SURFACE_TYPE", "BOUNDARY_CONDITION"):
         if p.role == "SUB_SURFACE":
-            return SURFACE_TYPE_COLORS.get(p.sub_surface_type, SURFACE_TYPE_COLORS["FixedWindow"])
+            return p.sub_surface_type
         if p.role == "SHADING_SURFACE":
-            return SURFACE_TYPE_COLORS["Shading"]
-        return SURFACE_TYPE_COLORS["InteriorPartition"]
-    if mode == "BOUNDARY_CONDITION":
-        if p.role == "SHADING_SURFACE":
-            return SURFACE_TYPE_COLORS["Shading"]
-        if p.role == "SUB_SURFACE":
-            return SURFACE_TYPE_COLORS.get(p.sub_surface_type, SURFACE_TYPE_COLORS["FixedWindow"])
-        return SURFACE_TYPE_COLORS["InteriorPartition"]
+            return "Shading"
+        return "InteriorPartition"
     if mode == "CONSTRUCTION":
-        return _key_color(p.construction_name)
-    space = _space_of(obj, scene)
-    if space is None:
-        return UNASSIGNED
-    sp = space.openstudio
-    key = {"THERMAL_ZONE": sp.thermal_zone, "SPACE_TYPE": sp.space_type, "BUILDING_STORY": sp.building_story}.get(mode, "")
-    return _key_color(key)
+        return p.construction_name or INHERITED_KEY
+    if p.role == "SHADING_SURFACE" and p.shading_type != "Space":
+        return f"({p.shading_type} shading)"
+    space = space_of(obj, scene)
+    return _name_key(getattr(space.openstudio, _SPACE_ATTR[mode])) if space else UNASSIGNED_KEY
 
 
-def _space_face_colors(obj, scene, mode: str):
+def space_face_keys(obj, scene, mode: str) -> List[str]:
     from . import space_mesh as sm
 
     n = len(obj.data.polygons)
-    p = obj.openstudio
-    if mode in ("THERMAL_ZONE", "SPACE_TYPE", "BUILDING_STORY"):
-        key = {"THERMAL_ZONE": p.thermal_zone, "SPACE_TYPE": p.space_type, "BUILDING_STORY": p.building_story}[mode]
-        return [_key_color(key)] * n
+    if mode in NAME_MODES:
+        return [_name_key(getattr(obj.openstudio, _SPACE_ATTR[mode]))] * n
     if mode == "CONSTRUCTION":
-        recs = sm.ensure_face_records(obj)
-        return [_key_color(r.construction) for r in recs]
+        return [r.construction or INHERITED_KEY for r in sm.ensure_face_records(obj)]
     infos = sm.face_infos(obj, scene)
     if mode == "SURFACE_TYPE":
-        return [SURFACE_TYPE_COLORS.get(t, (0.8, 0.8, 0.8, 1.0)) for t, _bc in infos]
-    return [BOUNDARY_COLORS.get(bc, (0.7, 0.7, 0.7, 1.0)) for _t, bc in infos]
+        return [t for t, _bc in infos]
+    return [bc for _t, bc in infos]
 
 
-def apply_render_mode(context, mode: str) -> int:
-    """Color OpenStudio objects by ``mode`` using a per-face color attribute.
+# ---------------------------------------------------------------------------
+# Painting
+# ---------------------------------------------------------------------------
 
-    User materials are left untouched; the viewport shows the attribute in Solid mode.
-    Objects in Edit Mode are skipped (they are recolored on the next call).
-    """
-    scene = context.scene
-    updated = 0
-    if mode != "NORMAL_ORIENTATION":
-        for obj in scene.objects:
-            if obj.type != "MESH" or obj.openstudio.role in ("NONE", "SURFACE") or obj.mode == "EDIT":
-                continue
-            if obj.openstudio.role == "SPACE":
-                colors = _space_face_colors(obj, scene, mode)
-            else:
-                colors = [_object_color(obj, scene, mode)] * len(obj.data.polygons)
-            _set_face_colors(obj.data, colors)
-            updated += 1
 
+def _set_face_colors(mesh: bpy.types.Mesh, face_colors) -> None:
+    """Write one RGBA per face into a corner-domain colour attribute and make it active."""
+    attr = mesh.color_attributes.get(COLOR_ATTR)
+    if attr is None:
+        attr = mesh.color_attributes.new(COLOR_ATTR, "FLOAT_COLOR", "CORNER")
+    flat = [0.0] * (len(mesh.loops) * 4)
+    for poly, rgba in zip(mesh.polygons, face_colors):
+        for li in poly.loop_indices:
+            flat[li * 4: li * 4 + 4] = rgba
+    attr.data.foreach_set("color", flat)
+    mesh.color_attributes.active_color = attr
+    mesh.update()
+
+
+def _colorable(obj) -> bool:
+    return obj.type == "MESH" and obj.openstudio.role not in ("NONE", "SURFACE") and obj.mode != "EDIT"
+
+
+def paint_object(obj, scene, mode: str, counts: Dict[str, int] = None) -> None:
+    if obj.openstudio.role == "SPACE":
+        keys = space_face_keys(obj, scene, mode)
+    else:
+        keys = [object_key(obj, scene, mode)] * len(obj.data.polygons)
+    cache: Dict[str, tuple] = {}
+    colors = []
+    for k in keys:
+        if k not in cache:
+            cache[k] = color_for(scene, mode, k)
+        colors.append(cache[k])
+        if counts is not None:
+            counts[k] = counts.get(k, 0) + 1
+    _set_face_colors(obj.data, colors)
+
+
+def _set_viewport(context, mode: str) -> None:
     screen = getattr(context, "screen", None)
     for area in screen.areas if screen else ():
         if area.type != "VIEW_3D":
@@ -148,8 +201,138 @@ def apply_render_mode(context, mode: str) -> int:
                 continue
             space.overlay.show_face_orientation = mode == "NORMAL_ORIENTATION"
             if mode != "NORMAL_ORIENTATION":
-                if space.shading.type not in ("SOLID",):
+                if space.shading.type != "SOLID":
                     space.shading.type = "SOLID"
                 space.shading.color_type = "VERTEX"
         area.tag_redraw()
+
+
+def _update_legend(scene, mode: str, counts: Dict[str, int]) -> None:
+    sp = scene.openstudio
+    with suspended():
+        sp.legend.clear()
+        for key in sorted(counts, key=lambda k: (k.startswith("("), k.lower())):
+            item = sp.legend.add()
+            item.name = key
+            item.count = counts[key]
+            item.color = color_for(scene, mode, key)
+
+
+def apply_render_mode(context, mode: str) -> int:
+    """Colour all OpenStudio objects by ``mode`` and rebuild the legend.
+
+    Objects in Edit Mode are skipped (recoloured when they leave Edit Mode).
+    Returns the number of objects painted.
+    """
+    scene = context.scene
+    updated = 0
+    counts: Dict[str, int] = {}
+    if mode != "NORMAL_ORIENTATION":
+        for obj in scene.objects:
+            if not _colorable(obj):
+                continue
+            paint_object(obj, scene, mode, counts)
+            updated += 1
+    _update_legend(scene, mode, counts)
+    _set_viewport(context, mode)
     return updated
+
+
+def recolor(context, objs) -> None:
+    """Live refresh of some objects (and their children) in the active mode.
+
+    Cheap compared with ``apply_render_mode``; the legend is rebuilt from scratch only
+    when a key that is not in it yet appears.
+    """
+    if is_suspended():
+        return
+    scene = context.scene
+    mode = scene.openstudio.render_mode
+    if mode == "NORMAL_ORIENTATION":
+        return
+    todo, seen = list(objs), set()
+    counts: Dict[str, int] = {}
+    while todo:
+        obj = todo.pop()
+        if obj is None or obj.name in seen:
+            continue
+        seen.add(obj.name)
+        todo.extend(obj.children)
+        if _colorable(obj):
+            paint_object(obj, scene, mode, counts)
+    if any(k not in scene.openstudio.legend for k in counts):
+        apply_render_mode(context, mode)
+
+
+def on_property_change(self, context):
+    """Update callback for object properties that drive a render mode."""
+    if is_suspended() or context is None:
+        return
+    obj = self.id_data
+    if isinstance(obj, bpy.types.Object):
+        recolor(context, [obj])
+
+
+def on_legend_color_change(self, context):
+    """The user edited a legend swatch: store it as an override and repaint."""
+    if is_suspended() or context is None:
+        return
+    scene = context.scene
+    sp = scene.openstudio
+    okey = override_key(sp.render_mode, self.name)
+    ov = sp.color_overrides.get(okey)
+    if ov is None:
+        ov = sp.color_overrides.add()
+        ov.name = okey
+    ov.color = self.color
+    with suspended():
+        for obj in scene.objects:
+            if _colorable(obj):
+                paint_object(obj, scene, sp.render_mode)
+
+
+def reset_overrides(context) -> int:
+    sp = context.scene.openstudio
+    prefix = f"{sp.render_mode}|"
+    removed = 0
+    for i in reversed(range(len(sp.color_overrides))):
+        if sp.color_overrides[i].name.startswith(prefix):
+            sp.color_overrides.remove(i)
+            removed += 1
+    apply_render_mode(context, sp.render_mode)
+    return removed
+
+
+# ---------------------------------------------------------------------------
+# Edit Mode exit handler
+# ---------------------------------------------------------------------------
+
+_editing: set = set()
+
+
+@persistent
+def on_depsgraph_update(scene, depsgraph=None):
+    """Recolour Space meshes when they leave Edit Mode (new faces need colours)."""
+    global _editing
+    if is_suspended():
+        return
+    ctx = bpy.context
+    try:
+        now = {o.name for o in getattr(ctx, "objects_in_mode", []) or [] if o.openstudio.role == "SPACE"}
+    except Exception:
+        return
+    left = _editing - now
+    _editing = now
+    if left:
+        objs = [scene.objects.get(n) for n in left]
+        recolor(ctx, [o for o in objs if o is not None])
+
+
+def register():
+    if on_depsgraph_update not in bpy.app.handlers.depsgraph_update_post:
+        bpy.app.handlers.depsgraph_update_post.append(on_depsgraph_update)
+
+
+def unregister():
+    if on_depsgraph_update in bpy.app.handlers.depsgraph_update_post:
+        bpy.app.handlers.depsgraph_update_post.remove(on_depsgraph_update)

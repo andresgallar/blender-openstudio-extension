@@ -108,6 +108,27 @@ class TestGeometryHelpers(unittest.TestCase):
         self.assertEqual(geom.find_parent_face([(1, 0.5, 1), (2, 0.5, 1), (2, 0.5, 2)], faces)[0], -1)
         self.assertEqual(geom.find_parent_face([(9, 0, 1), (10, 0, 1), (10, 0, 2)], faces)[0], -1)
 
+    def test_orientation_of(self):
+        self.assertEqual(geom.orientation_of((0, 1, 0)), "North")
+        self.assertEqual(geom.orientation_of((1, 0, 0)), "East")
+        self.assertEqual(geom.orientation_of((0, -1, 0)), "South")
+        self.assertEqual(geom.orientation_of((-1, 0, 0)), "West")
+        # building rotated 90° clockwise: its +Y faces east
+        self.assertEqual(geom.orientation_of((0, 1, 0), 90.0), "East")
+        self.assertEqual(geom.orientation_of((0, -1, 0), 90.0), "West")
+        self.assertAlmostEqual(geom.true_azimuth((1, 1, 0)), 45.0)
+
+    def test_parse_epw_location(self):
+        line = "LOCATION,Denver Intl Ap,CO,USA,TMY3,725650,39.83,-104.65,-7.0,1650.0\n"
+        loc = geom.parse_epw_location(line)
+        self.assertEqual(loc["city"], "Denver Intl Ap")
+        self.assertAlmostEqual(loc["latitude"], 39.83)
+        self.assertAlmostEqual(loc["longitude"], -104.65)
+        self.assertAlmostEqual(loc["time_zone"], -7.0)
+        self.assertAlmostEqual(loc["elevation"], 1650.0)
+        with self.assertRaises(ValueError):
+            geom.parse_epw_location("DESIGN CONDITIONS,1")
+
     def test_point_in_polygon_2d(self):
         square = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
         self.assertTrue(geom.is_point_inside_polygon_2d((5.0, 5.0), square))
