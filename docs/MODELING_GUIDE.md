@@ -125,8 +125,23 @@ run *Validate Geometry* again.
 
 ## 7. Windows, doors and skylights
 
-**By window-to-wall ratio.** Select spaces and click **Add Windows by WWR**. Set the
-ratio and sill height. It adds one window per exterior wall, centred.
+A window is its **own object** lying on a wall, not part of the space's mesh. You shape
+it in Edit Mode, but you tag it in **Object Mode**.
+
+**By window-to-wall ratio.** Click **Add Windows by WWR**, set the ratio and sill
+height, and choose what it applies to:
+
+| Apply To | How to select first |
+| --- | --- |
+| *Whole Building* | Nothing |
+| *One Story* | Nothing; pick the story in the dialog |
+| *Selected Spaces* | Click spaces in Object Mode |
+| *Selected Walls* | `Tab` into a space, press `3`, and click walls (`Shift`-click for more) |
+
+The dialog preselects the option that matches your selection. It adds one centred
+window per exterior wall. Floors, roofs and interior walls are ignored. With *Replace
+Existing Windows* on, a wall's old windows are removed first. Walls that have a door
+are skipped.
 
 **By hand.**
 1. Edit the space (`Tab`), face mode (`3`), and click the wall.

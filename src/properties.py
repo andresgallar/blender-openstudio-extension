@@ -149,6 +149,12 @@ def _issue_index_update(self, context):
     inspect.select_issue(context, self.active_issue)
 
 
+def _window_offset_update(self, context):
+    from .core import materials
+
+    materials.update_window_offsets(context.scene)
+
+
 def _north_arrow_update(self, context):
     from .core import overlay
 
@@ -242,6 +248,18 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
         update=_north_arrow_update,
     )
     north_arrow_size: FloatProperty(name="Arrow Length", default=5.0, min=0.1, unit="LENGTH", update=_north_arrow_update)
+    window_display_offset: FloatProperty(
+        name="Window Offset",
+        description=(
+            "Draw windows, doors and skylights this far in front of their wall so they "
+            "don't flicker. Display only: exported geometry stays on the wall"
+        ),
+        default=0.05,
+        min=0.0,
+        max=0.5,
+        unit="LENGTH",
+        update=_window_offset_update,
+    )
 
     thermal_zones: CollectionProperty(type=OS_NameItem)
     building_stories: CollectionProperty(type=OS_NameItem)

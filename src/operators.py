@@ -311,6 +311,36 @@ class OS_OT_FlipNormals(bpy.types.Operator):
 # ---------------------------------------------------------------------------
 
 
+def _selected_faces(context):
+    """{space object name: [face indices]} selected in Edit Mode (empty if not in Edit Mode)."""
+    if context.mode != "EDIT_MESH":
+        return {}
+    import bmesh
+
+    out = {}
+    for obj in context.objects_in_mode:
+        if sm.is_space_mesh(obj):
+            bm = bmesh.from_edit_mesh(obj.data)
+            idx = [f.index for f in bm.faces if f.select]
+            if idx:
+                out[obj.name] = idx
+    return out
+
+
+def _face_refs(context, selected) -> set:
+    """Turn {object: [face indices]} into "<object>#<sid>" refs (call in Object Mode)."""
+    refs = set()
+    for name, indices in selected.items():
+        obj = context.scene.objects.get(name)
+        if obj is None:
+            continue
+        sm.ensure_face_records(obj)  # faces made in Edit Mode get their ids here
+        with sm.FaceData(obj) as fd:
+            sids = fd.values[sm.ATTR_SID]
+        refs.update(f"{name}#{sids[i]}" for i in indices if i < len(sids))
+    return refs
+
+
 def _selected_spaces(context):
     return [o for o in context.selected_objects if sm.is_space_mesh(o)]
 
@@ -379,20 +409,75 @@ class OS_OT_AddWindowsWWR(bpy.types.Operator):
         description="Remove existing windows and glass doors first (walls with opaque doors are skipped)",
         default=True,
     )
-    selected_only: BoolProperty(name="Selected Spaces Only", default=False)
+    scope: EnumProperty(
+        name="Apply To",
+        items=[
+            ("BUILDING", "Whole Building", "Every exterior wall of the model"),
+            ("STORY", "One Story", "Every exterior wall of the spaces on one building story"),
+            ("SPACES", "Selected Spaces", "Every exterior wall of the spaces selected in Object Mode"),
+            ("WALLS", "Selected Walls", "Only the wall faces selected in Edit Mode (Tab, 3, click)"),
+        ],
+        default="BUILDING",
+    )
+    story: StringProperty(name="Story")
 
     def invoke(self, context, event):
-        self.selected_only = bool(_selected_spaces(context))
-        return context.window_manager.invoke_props_dialog(self)
+        if _selected_faces(context):
+            self.scope = "WALLS"
+        elif _selected_spaces(context):
+            self.scope = "SPACES"
+        elif self.scope in {"WALLS", "SPACES"}:
+            self.scope = "BUILDING"
+        obj = context.active_object
+        if not self.story and obj is not None and obj.openstudio.building_story:
+            self.story = obj.openstudio.building_story
+        return context.window_manager.invoke_props_dialog(self, width=340)
+
+    def draw(self, context):
+        layout = self.layout
+        layout.prop(self, "wwr")
+        layout.prop(self, "sill_height")
+        layout.prop(self, "replace_existing")
+        layout.prop(self, "scope")
+        if self.scope == "STORY":
+            layout.prop_search(self, "story", context.scene.openstudio, "building_stories")
+        elif self.scope == "SPACES":
+            layout.label(text=f"{len(_selected_spaces(context))} space(s) selected", icon="INFO")
+        elif self.scope == "WALLS":
+            n = sum(len(v) for v in _selected_faces(context).values())
+            layout.label(text=f"{n} face(s) selected (non-walls are ignored)", icon="INFO")
 
     def execute(self, context):
         if not _sdk_check(self):
             return {"CANCELLED"}
-        spaces = _selected_spaces(context) if self.selected_only else None
+        selected = _selected_faces(context) if self.scope == "WALLS" else {}
+        if self.scope == "WALLS" and not selected:
+            self.report({"WARNING"}, "No walls selected: Tab into a space, press 3 and click walls.")
+            return {"CANCELLED"}
+        if context.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        faces = None
+        spaces = None
+        if self.scope == "WALLS":
+            faces = _face_refs(context, selected)
+        elif self.scope == "SPACES":
+            spaces = _selected_spaces(context)
+            if not spaces:
+                self.report({"WARNING"}, "No spaces selected.")
+                return {"CANCELLED"}
+        elif self.scope == "STORY":
+            spaces = [
+                o for o in context.scene.objects
+                if sm.is_space_mesh(o) and o.openstudio.building_story == self.story
+            ]
+            if not spaces:
+                self.report({"WARNING"}, f"No spaces on story '{self.story}'.")
+                return {"CANCELLED"}
         try:
             with tempfile.TemporaryDirectory(prefix="os_blender_") as tmp:
                 res = operations.add_windows_by_wwr(
-                    context, os.path.join(tmp, "work.osm"), spaces, self.wwr, self.sill_height, self.replace_existing
+                    context, os.path.join(tmp, "work.osm"), spaces, self.wwr, self.sill_height,
+                    self.replace_existing, faces=faces,
                 )
         except Exception as exc:
             self.report({"ERROR"}, f"Add windows failed: {exc}")
@@ -400,6 +485,8 @@ class OS_OT_AddWindowsWWR(bpy.types.Operator):
         msg = f"Added {res['windows']} window(s)"
         if res["skipped"]:
             msg += f"; {res['skipped']} wall(s) skipped (existing doors or too small)"
+        if res.get("not_walls"):
+            msg += f"; {res['not_walls']} selected face(s) ignored (not exterior walls)"
         context.scene.openstudio.last_status = msg
         self.report({"INFO"}, msg + ".")
         return {"FINISHED"}

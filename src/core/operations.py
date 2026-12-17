@@ -488,24 +488,36 @@ def add_windows_by_wwr(
     wwr: float = 0.4,
     sill_height: float = 0.9,
     replace_existing: bool = True,
+    faces=None,
 ) -> Dict[str, int]:
     """Add one window per exterior wall at the given window-to-wall ratio (OpenStudio's
     ``Surface.setWindowToWallRatio``). Walls with doors are skipped by the SDK.
 
     spaces: Space objects to process (default: all).
+    faces: optional set of "<space object name>#<face sid>" refs; only those walls get
+        windows (other faces in the set, e.g. floors, are ignored).
     """
     os_mod = sdk.get_openstudio()
     names = {o.name for o in spaces} if spaces else None
+    if faces is not None:
+        names = (names or set()) | {ref.split("#", 1)[0] for ref in faces}
 
     def edit(model, exported):
-        stats = {"windows": 0, "skipped": 0}
+        stats = {"windows": 0, "skipped": 0, "not_walls": 0}
+        wanted = None
+        if faces is not None:
+            wanted = {exported["surface_handles"][r] for r in faces if r in exported["surface_handles"]}
         handles = [h for n, h in exported["space_handles"].items() if names is None or n in names]
         for h in handles:
             space = model.getSpace(os_mod.toUUID(h))
             if not space.is_initialized():
                 continue
             for surf in space.get().surfaces():
+                if wanted is not None and str(surf.handle()) not in wanted:
+                    continue
                 if surf.surfaceType() != "Wall" or surf.outsideBoundaryCondition() != "Outdoors":
+                    if wanted is not None:
+                        stats["not_walls"] += 1
                     continue
                 if replace_existing:
                     for sub in surf.subSurfaces():

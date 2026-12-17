@@ -15,6 +15,7 @@ from typing import Dict, List, Tuple
 
 import bpy
 from bpy.app.handlers import persistent
+from mathutils import Vector
 
 SURFACE_TYPE_COLORS = {
     "Wall": (0.88, 0.80, 0.42, 1.0),
@@ -235,7 +236,57 @@ def apply_render_mode(context, mode: str) -> int:
             updated += 1
     _update_legend(scene, mode, counts)
     _set_viewport(context, mode)
+    update_window_offsets(scene)
     return updated
+
+
+# ---------------------------------------------------------------------------
+# Window display offset
+# ---------------------------------------------------------------------------
+
+OFFSET_MODIFIER = "OS Display Offset"
+
+
+def _outward_sign(obj) -> float:
+    """+1 if the window's face normal points away from its space, else -1."""
+    space = obj.parent
+    if space is None or space.type != "MESH" or not obj.data.polygons:
+        return 1.0
+    poly = obj.data.polygons[0]
+    normal = (obj.matrix_world.to_3x3() @ poly.normal).normalized()
+    centre = obj.matrix_world @ poly.center
+    corners = [space.matrix_world @ Vector(c) for c in space.bound_box]
+    space_centre = sum(corners, Vector()) / 8.0
+    return 1.0 if normal.dot(centre - space_centre) >= 0.0 else -1.0
+
+
+def update_window_offset(obj, offset: float) -> None:
+    """Draw a sub-surface slightly in front of its wall so the two don't z-fight.
+
+    This is a viewport-only Displace modifier: export and every geometric check read
+    the mesh itself, which stays exactly on the wall.
+    """
+    mod = obj.modifiers.get(OFFSET_MODIFIER)
+    if offset <= 0.0:
+        if mod is not None:
+            obj.modifiers.remove(mod)
+        return
+    if mod is None:
+        mod = obj.modifiers.new(OFFSET_MODIFIER, "DISPLACE")
+        mod.direction = "NORMAL"
+        mod.mid_level = 0.0
+        mod.show_in_editmode = False
+        mod.show_render = False
+    strength = offset * _outward_sign(obj)
+    if abs(mod.strength - strength) > 1e-9:
+        mod.strength = strength
+
+
+def update_window_offsets(scene) -> None:
+    offset = scene.openstudio.window_display_offset
+    for obj in scene.objects:
+        if obj.type == "MESH" and obj.openstudio.role == "SUB_SURFACE":
+            update_window_offset(obj, offset)
 
 
 def recolor(context, objs) -> None:

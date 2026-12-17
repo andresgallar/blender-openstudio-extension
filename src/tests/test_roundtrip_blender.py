@@ -790,6 +790,85 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(len(model.getShadingSurfaces()), 6)
         self.assertEqual(len(model.getSpaces()), 1)
 
+    def test_window_display_offset_is_viewport_only(self):
+        self._box()
+        bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.4)
+        obj = _os_objects("SPACE")[0]  # the tool re-imports: old references are gone
+        wins = _os_objects("SUB_SURFACE")
+        self.assertEqual(len(wins), 4)
+        dg = bpy.context.evaluated_depsgraph_get()
+        for w in wins:
+            mod = w.modifiers.get(materials_mod.OFFSET_MODIFIER)
+            self.assertIsNotNone(mod)
+            normal = (w.matrix_world.to_3x3() @ w.data.polygons[0].normal).normalized()
+            raw = w.matrix_world @ w.data.vertices[0].co
+            ev = w.evaluated_get(dg).data
+            moved = w.matrix_world @ ev.vertices[0].co
+            out = (moved - raw).dot(normal) * (1 if mod.strength > 0 else -1)
+            self.assertAlmostEqual((moved - raw).length, 0.05, places=4)
+            # drawn away from the space, never into it
+            centre = sum((obj.matrix_world @ v.co for v in obj.data.vertices), raw * 0) / len(obj.data.vertices)
+            self.assertGreater((moved - centre).length, (raw - centre).length)
+            self.assertGreater(out, 0)
+        out = os.path.join(self.tmp, "off.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        for sub in model.getSubSurfaces():
+            self.assertTrue(sub.surface().is_initialized())
+            plane = sub.surface().get().plane()
+            for v in sub.vertices():
+                self.assertLess(abs(plane.a() * v.x() + plane.b() * v.y() + plane.c() * v.z() + plane.d()), 1e-6)
+        bpy.context.scene.openstudio.window_display_offset = 0.0
+        self.assertTrue(all(materials_mod.OFFSET_MODIFIER not in w.modifiers for w in wins))
+
+    def test_wwr_on_selected_walls_only(self):
+        import bmesh
+
+        obj = self._box()[0]
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_mode(type="FACE")
+        bm = bmesh.from_edit_mesh(obj.data)
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bm.faces.ensure_lookup_table()
+        min(bm.faces, key=lambda f: f.normal.y).select = True  # south wall
+        max(bm.faces, key=lambda f: f.normal.z).select = True  # roof: ignored
+        bmesh.update_edit_mesh(obj.data)
+        self.assertEqual(
+            bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.4, scope="WALLS"), {"FINISHED"}
+        )
+        self.assertEqual(bpy.context.mode, "OBJECT")
+        self.assertIn("1 selected face(s) ignored", bpy.context.scene.openstudio.last_status)
+        out = os.path.join(self.tmp, "one.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)  # keep alive: SWIG objects die with their model
+        subs = model.getSubSurfaces()
+        self.assertEqual(len(subs), 1)
+        wall = subs[0].surface().get()
+        self.assertLess(wall.outwardNormal().y(), -0.99)
+        self.assertAlmostEqual(subs[0].grossArea() / wall.grossArea(), 0.4, places=3)
+
+    def test_wwr_by_story_and_by_space(self):
+        self._box(floors=3)
+        self.assertEqual(
+            bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.3, scope="STORY", story="Story 2"), {"FINISHED"}
+        )
+        wins = _os_objects("SUB_SURFACE")
+        self.assertEqual(len(wins), 4)
+        self.assertEqual({w.parent.openstudio.building_story for w in wins}, {"Story 2"})
+        # Selected Spaces adds to another floor; Story 2 keeps its windows
+        top = next(o for o in _os_objects("SPACE") if o.openstudio.building_story == "Story 3")
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        top.select_set(True)
+        bpy.context.view_layer.objects.active = top
+        bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.3, scope="SPACES")
+        stories = sorted(w.parent.openstudio.building_story for w in _os_objects("SUB_SURFACE"))
+        self.assertEqual(stories, ["Story 2"] * 4 + ["Story 3"] * 4)
+        self.assertEqual(
+            bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.3, scope="STORY", story="Nope"), {"CANCELLED"}
+        )
+
     def test_workflow_file(self):
         import json
 

@@ -940,4 +940,8 @@ def export_osm(
     counts["space_handles"] = {
         name: str(space.handle()) for name, (space, _frame) in exporter.space_by_obj.items()
     }
+    # "<object name>#<face sid>" -> surface handle in the written file
+    counts["surface_handles"] = {
+        f"{obj.name}#{rec.sid}": str(surf.handle()) for obj, rec, surf, _bc, _label in exporter.face_entries
+    }
     return counts

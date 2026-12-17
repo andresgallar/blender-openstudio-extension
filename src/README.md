@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.4.0)
+# OpenStudio for Blender (v0.4.1)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,14 +13,31 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.4.0.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.4.1.zip` and enable **OpenStudio for Blender**.
 
-2. **Install the OpenStudio Python SDK (choose one option)**
-   - **Option A — Install into Blender's bundled Python** (e.g. Blender 5.3):
+2. **Install the OpenStudio Python SDK**
+
+   The package must match Blender's Python (3.13 for Blender 5.1+). The `Python` folder
+   that comes with the OpenStudio Application installer does **not** work: it is built
+   for Python 3.12.
+
+   - **Windows (recommended):** install with Blender's own Python into a folder in your
+     user profile. This needs no administrator rights and survives Blender updates.
+     In PowerShell:
+     ```powershell
+     & "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" -m pip install --target "$env:USERPROFILE\openstudio-sdk" openstudio==3.11.0
+     ```
+     Then in Blender: **Edit → Preferences → Add-ons → OpenStudio for Blender →
+     Extra Python Site-Packages**, enter `C:\Users\<you>\openstudio-sdk`, and click
+     **Re-check OpenStudio SDK**.
+
+     In PowerShell, a quoted program path needs `&` in front of it. On Windows,
+     Blender's Python is `python.exe` (there is no `python3.13`).
+   - **Linux / macOS, into Blender's bundled Python:**
      ```bash
      "<blender-dir>/5.3/python/bin/python3.13" -m pip install openstudio==3.11.0
      ```
-   - **Option B — External virtualenv / site-packages**:
+   - **Linux / macOS, external virtualenv:**
      ```bash
      python3.13 -m venv ~/openstudio-venv
      ~/openstudio-venv/bin/pip install openstudio==3.11.0
@@ -92,6 +109,10 @@ are filled from the imported model.
   live when you change a zone, story, space type, construction or sub-surface type, and
   when you leave Edit Mode. *Show* toggles spaces, windows & doors, shading and interior
   partitions, or shows **only one story**.
+- **Windows** are drawn 5 cm in front of their wall so they don't flicker (*Window
+  Offset* under Render By & Show; display only, export is unchanged). *Add Windows by
+  WWR* applies to the whole building, one story, the selected spaces, or the walls
+  selected in Edit Mode.
 - **Validation**: results appear in a list; click one to select its object and face.
 - **Surface Search**: select surfaces, windows, shading or partitions by type, boundary,
   facing (N/E/S/W, using the North Axis), construction, space, story or zone. Surfaces

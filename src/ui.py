@@ -216,6 +216,7 @@ class OS_PT_RenderPanel(bpy.types.Panel):
         grid.prop(sp, "show_shading")
         grid.prop(sp, "show_partitions")
         box.prop_search(sp, "story_filter", sp, "building_stories", text="Only Story")
+        box.prop(sp, "window_display_offset")
         box.operator("openstudio.show_all", icon="HIDE_OFF")
 
 
