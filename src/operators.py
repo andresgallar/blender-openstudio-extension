@@ -146,8 +146,25 @@ class OS_OT_CreateSpaceFromMesh(bpy.types.Operator):
             return {"CANCELLED"}
 
 
+def _tag_targets(context):
+    """Selected meshes to tag, plus the active one.
+
+    Other selected spaces are skipped so a space selected by accident is not turned into
+    a window. The active object is always used: it may be a face just split off a space
+    (Edit Mode > P), which still looks like a space until it is tagged.
+    """
+    active = context.active_object
+    objs = [
+        o for o in context.selected_objects
+        if o.type == "MESH" and (o is active or not sm.is_space_mesh(o))
+    ]
+    if not objs and _active_mesh(context):
+        objs = [context.active_object]
+    return objs
+
+
 class OS_OT_TagSubSurface(bpy.types.Operator):
-    """Tag the active mesh as an OpenStudio Sub-Surface (window/door/skylight)"""
+    """Tag the selected flat meshes as OpenStudio Sub-Surfaces (window/door/skylight)"""
 
     bl_idname = "openstudio.tag_subsurface"
     bl_label = "Tag as Sub-Surface"
@@ -160,10 +177,20 @@ class OS_OT_TagSubSurface(bpy.types.Operator):
         return _active_mesh(context) and context.mode == "OBJECT"
 
     def execute(self, context):
-        obj = context.active_object
-        operations.convert_selected_to_subsurface(context, self.sub_surface_type)
-        where = f" on space '{obj.openstudio.space_name}'" if obj.parent else " (no space face found under it yet)"
-        self.report({"INFO"}, f"Tagged '{obj.name}' as {self.sub_surface_type}{where}.")
+        objs = _tag_targets(context)
+        for obj in objs:
+            operations.convert_selected_to_subsurface(context, self.sub_surface_type, obj=obj, repaint=False)
+        materials.apply_render_mode(context, context.scene.openstudio.render_mode)
+        loose = [o.name for o in objs if o.parent is None or not sm.is_space_mesh(o.parent)]
+        if len(objs) == 1:
+            obj = objs[0]
+            where = f" on space '{obj.openstudio.space_name}'" if not loose else " (no space face found under it yet)"
+            self.report({"INFO"}, f"Tagged '{obj.name}' as {self.sub_surface_type}{where}.")
+        else:
+            msg = f"Tagged {len(objs)} objects as {self.sub_surface_type}."
+            if loose:
+                msg += f" Not on any space face yet: {', '.join(loose[:5])}."
+            self.report({"WARNING"} if loose else {"INFO"}, msg)
         return {"FINISHED"}
 
 
@@ -179,12 +206,15 @@ class OS_OT_TagShading(bpy.types.Operator):
         return _active_mesh(context)
 
     def execute(self, context):
-        obj = context.active_object
-        if obj is None or obj.type != "MESH":
+        objs = _tag_targets(context)
+        if not objs:
             self.report({"ERROR"}, "Select a mesh object first.")
             return {"CANCELLED"}
-        operations.convert_selected_to_shading(context, obj.openstudio.shading_type)
-        self.report({"INFO"}, f"Tagged '{obj.name}' as {obj.openstudio.shading_type} shading.")
+        for obj in objs:
+            operations.convert_selected_to_shading(context, obj.openstudio.shading_type, obj=obj, repaint=False)
+        materials.apply_render_mode(context, context.scene.openstudio.render_mode)
+        names = objs[0].name if len(objs) == 1 else f"{len(objs)} objects"
+        self.report({"INFO"}, f"Tagged {names} as shading. Change Shading Type in the Inspector if needed.")
         return {"FINISHED"}
 
 

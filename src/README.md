@@ -57,6 +57,12 @@ Smoke-test extension registration inside headless Blender:
 blender --background --python-expr "import bpy; bpy.ops.preferences.addon_enable(module='bl_ext.user_default.openstudio_blender'); print('Loaded OK')"
 ```
 
+## Modeling guide
+
+New to Blender? [`docs/MODELING_GUIDE.md`](../docs/MODELING_GUIDE.md) in the repository has
+learning resources and tested recipes: footprint to building, core and perimeter zones,
+gable, hip and shed roofs, windows, shading and checking the model.
+
 ## How spaces work (v0.3)
 
 Each OpenStudio **Space is one Blender mesh; every face is a Surface**. Model in Edit Mode

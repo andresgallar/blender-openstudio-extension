@@ -1,0 +1,205 @@
+# Modeling a building for OpenStudio in Blender
+
+A practical guide to drawing energy-model geometry with the OpenStudio for Blender
+extension. It assumes you have never modeled in Blender before. Every recipe below was
+checked by exporting the result to an `.osm` with extension v0.4.
+
+All the extension's tools are in the 3D viewport sidebar: press `N`, then open the
+**OpenStudio** tab.
+
+---
+
+## 1. Learn the Blender basics first (about 2–3 hours)
+
+| What | Where |
+| --- | --- |
+| Interface, navigation, selecting, moving | Blender Studio, *Blender Inside Out*, free *Getting Started* lessons: <https://studio.blender.org/training/blender-inside-out/chapter/560414b8044a2a00c4a6dad9> |
+| Same, as one free course | CG Cookie, *Blender Basics* (made for 4.5 LTS; the basics still apply): <https://cgcookie.com/courses/blender-basics-an-introduction-to-blender-3d-4-5-lts> |
+| The Edit Mode tools used here | Blender manual, toolbar: <https://docs.blender.org/manual/en/latest/modeling/meshes/tools/toolbar.html> and Knife: <https://docs.blender.org/manual/en/latest/modeling/meshes/editing/mesh/knife_topology_tool.html> |
+| Building-style practice | Box modeling buildings: <https://www.blender3darchitect.com/modeling-for-architecture/basic-tutorial-on-how-to-model-buildings-with-box-modeling> and a small dimensioned house: <https://www.instructables.com/Basic-Open-Plan-Tiny-Home> |
+
+Most architecture tutorials are made for rendering. **Skip anything about wall thickness,
+Solidify, Bevel or Boolean-cut openings**: an energy model needs none of them.
+
+## 2. Rules for energy-model geometry
+
+1. **One closed box per space, with no wall thickness.** Each face of the box is one
+   OpenStudio surface: floor, walls, roof or ceiling.
+2. **Neighbouring spaces touch.** A shared wall or floor is two faces in exactly the same
+   place, one in each space. *Match Surfaces* turns those pairs into interior surfaces.
+3. **Every face must be flat.** *Validation* flags faces that aren't.
+4. **Never cut holes for windows.** A window is a separate flat object lying on a wall
+   face, inside its edges.
+5. **Floors at Z = 0 touch the ground.** Floors at the scene's *Ground Level* get the
+   *Ground* boundary automatically. A default Blender cube is centred on the origin, so
+   lift it with `G Z 1 Enter` first.
+6. **Normals point outward.** Use *Render By ▸ Face Orientation* to check (blue = out,
+   red = in).
+
+## 3. Controls you will use constantly
+
+| Keys | Does |
+| --- | --- |
+| `Tab` | Switch between Object Mode and Edit Mode |
+| `1` `2` `3` (Edit Mode) | Select vertices / edges / faces |
+| `G` `R` `S` then `X` `Y` or `Z`, a number, `Enter` | Move / rotate / scale exactly, e.g. `G X 5 Enter` moves 5 m along X |
+| `E` then a number | Extrude, e.g. `E Z 3 Enter` |
+| `I` | Inset a face (makes a smaller face inside it plus a ring of faces) |
+| `Ctrl+R` | Loop cut (splits a ring of faces all the way round) |
+| `K` | Knife: draw new edges across faces. `Enter` to finish |
+| `M` | Merge vertices (*At Center*, *By Distance*, ...) |
+| `Shift+D` | Duplicate (right-click cancels the move, leaving the copy in place) |
+| `P` (Edit Mode) | Separate the selection into its own object |
+| `N` | Sidebar: exact coordinates and dimensions; the **OpenStudio** tab |
+| `Shift+Tab` | Snapping on/off. Pick *Vertex* to snap corners together |
+| `Alt+Z` | X-ray: see and select through faces |
+| `/` | Isolate the selected object; press again to come back |
+| `H` / `Alt+H` | Hide / unhide |
+| Numpad `7` `1` `3` | Top / front / right view |
+| `F3` | Search any command by name |
+
+Set your units in *Properties ▸ Scene ▸ Units* (Metric or Imperial). The extension's
+summary uses the same system.
+
+## 4. Fastest route: floor plan → building
+
+1. `Shift+A ▸ Mesh ▸ Plane`, then `Tab` into Edit Mode.
+2. Shape the footprint. Move corners with `G`, and add wings by selecting an edge and
+   extruding it with `E`. Keep the plane at Z = 0.
+3. **Divide it into zones.** Every face of the plane becomes its own space:
+   - **Core and perimeter:** select the whole face and `I` (Inset). Type the perimeter
+     depth, e.g. `I 4.5 Enter`. You get a core face and four perimeter faces.
+   - **Any other split:** `K` (Knife) or `Ctrl+R` (Loop Cut).
+4. `Tab` back to Object Mode. With the plane selected, click
+   **Tools & Render By ▸ Create Spaces from Diagram**. Set the floor-to-floor height and
+   the number of floors.
+
+You get one space per face per floor, with stories, a thermal zone per space, and all
+shared walls and floors matched. The plane is hidden, not deleted.
+
+*Checked: a 30 × 20 m plane inset by 4 m, two floors → 10 spaces, 21 matched pairs, no
+validation issues.*
+
+## 5. One box per space
+
+1. `Shift+A ▸ Mesh ▸ Cube`. Size it in the `N` panel (*Dimensions*) and place it with
+   its floor at the right height.
+2. **New Space from Mesh** turns it into a space.
+3. Put the next box against it so the touching faces coincide (snap with `Shift+Tab` set
+   to *Vertex*), then **Match Surfaces**.
+4. If two walls only partly overlap, for example a small room against a long wall, run
+   **Intersect & Match (SDK)**. It splits the faces so the overlapping parts match.
+
+Any closed mesh works, not just boxes: an L-shaped room or a sloped-roof attic is fine as
+long as it is closed and every face is flat.
+
+## 6. Sloped roofs
+
+Edit the top-floor space (`Tab`). The extension re-reads face types when you leave Edit
+Mode: any face tilted less than 60° from horizontal becomes a roof.
+
+**Shed (mono-pitch).** Edge mode (`2`). Select the top edge along the high side, then
+`G Z 1.5 Enter`. The roof tilts and the two side walls become trapezoids.
+
+**Gable.**
+1. Edge mode. Select the **two short top edges** (the future gable ends).
+2. Right-click ▸ **Subdivide**. This adds the ridge edge across the top face.
+3. Select only the new ridge edge and `G Z 2 Enter`.
+
+The result has two roof faces and two five-sided gable walls.
+
+**Hip.**
+1. Face mode (`3`). Select the top face and inset it, e.g. `I 3 Enter`, using half the
+   building width.
+2. `S Y 0 Enter` collapses the middle face into a line. Use `S X 0` if the building is
+   long in Y.
+3. `M ▸ By Distance` merges the doubled points.
+4. `G Z 2 Enter` raises the ridge.
+
+The result has two trapezoid roof faces and two triangular hip faces; the walls are
+unchanged.
+
+**Avoid raising a single corner:** a four-sided face with one corner moved is no longer
+flat. If you need it, split that face in two with `K` (or `Ctrl+T` to triangulate) and
+run *Validate Geometry* again.
+
+## 7. Windows, doors and skylights
+
+**By window-to-wall ratio.** Select spaces and click **Add Windows by WWR**. Set the
+ratio and sill height. It adds one window per exterior wall, centred.
+
+**By hand.**
+1. Edit the space (`Tab`), face mode (`3`), and click the wall.
+2. `Shift+D`, then right-click to drop the copy in place.
+3. `P ▸ Selection`: the copy becomes its own object. `Tab` out.
+4. Select the new object, `Tab` in, select all (`A`), then shrink it on the wall with
+   `S 0.6 Enter`. Move it with `G Z` (sill height) or `G X` / `G Y` (along the wall).
+   Keep it inside the wall's edges.
+5. `Tab` out, then **Tag as Sub-Surface**. Choose *FixedWindow*, *OperableWindow*,
+   *Door*, *GlassDoor* or *Skylight*.
+
+The window is parented to its space, and its wall is found again on every export, so you
+can move it later. A window must be **one flat face** (any number of corners), for
+example a plane snapped onto the wall. Select several windows to tag them all at once.
+
+Doors and skylights work the same way: start from a wall face for a door, from a roof
+face for a skylight.
+
+## 8. Shading surfaces
+
+Overhangs, fins and neighbouring buildings. Each shading surface is **one flat face per
+object**.
+
+- **Overhang or fin:** `Shift+A ▸ Mesh ▸ Plane`, size and place it (e.g. above a window),
+  then **Tag as Shading Surface**.
+- **Neighbouring building:** model it as a box, then split it into single faces: `Tab`,
+  select all (`A`), *Edge ▸ Edge Split*, then `P ▸ By Loose Parts`. `Tab` out and, with
+  all the pieces still selected, click **Tag as Shading Surface** once.
+
+New shading is *Building* shading, which moves with the building. For a neighbour,
+change *Shading Type* to *Site* in the **Inspector**.
+
+## 9. Floors, stories, zones and other attributes
+
+- **More floors from one floor:** select the spaces, `Shift+D`, then `Z 3.5 Enter`
+  (your floor height), then **Match Surfaces**. A copy keeps the original's name, story
+  and thermal zone. Fix them straight away:
+  - **Set Attributes for Selected Spaces** to choose the story (and space type, etc.).
+  - **New Thermal Zone per Space** if each copy needs its own zone.
+
+  *Create Spaces from Diagram* with several floors avoids this.
+- **Zones, stories, space types, construction sets, multipliers:** select spaces, then
+  **Set Attributes for Selected Spaces**. *New Zone / New Story / New Space Type* add
+  names to the dropdowns.
+- **One surface's type, boundary or construction:** `Tab` into the space, select faces,
+  and use the **Inspector** panel.
+
+## 10. Checking the model
+
+- **Render By & Show:** colour by surface type, boundary, zone, story and more. The
+  legend counts faces, and you can change any colour. *Show* hides categories or shows
+  one story only.
+- **Validation ▸ Validate Geometry:** lists non-flat faces, open meshes, tiny faces and
+  windows not on a wall. Click an issue to select it.
+- **Surface Search:** e.g. all south-facing exterior walls, or every surface using one
+  construction.
+- **Model Summary:** floor area, volume, and window-to-wall ratio per facade. Use it to
+  check the model against your drawings.
+- **Fixing normals:** `Tab`, select all, `Shift+N` (recalculate outside), or
+  **Flip Normals**.
+- **Duplicate points from snapping:** `Tab`, select all, `M ▸ By Distance`.
+
+## 11. Tracing a drawing
+
+Drag a floor-plan image (PNG/JPG) into the viewport in top view (numpad `7`): it becomes
+a reference image. Scale it so a known dimension matches (`S`, with the `N` panel open),
+then trace the footprint plane over it (section 4).
+
+## 12. Site and export
+
+- **Site & North:** set *North Axis* (the angle of the building's +Y from true north,
+  clockwise), or *Set Site from Weather File* to fill latitude, longitude, time zone and
+  elevation from an `.epw`. *Show North Arrow* draws true north.
+- **Export:** *File ▸ Export ▸ OpenStudio Model (.osm)*, or *Export* in the
+  **OpenStudio Model** panel. If the scene came from an imported `.osm`, export updates
+  that model in place and keeps everything that isn't geometry: schedules, loads, HVAC.

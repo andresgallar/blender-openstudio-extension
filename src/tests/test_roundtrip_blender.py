@@ -729,6 +729,67 @@ class RoundTripTests(unittest.TestCase):
         sp.north_axis = 45.0
         sp.show_north_arrow = False
 
+    def test_window_split_off_a_space_face(self):
+        """Guide recipe: duplicate a wall face, separate it (P), shrink it, tag it."""
+        import bmesh
+
+        obj = self._box()[0]
+        osm_io.export_osm(bpy.context, os.path.join(self.tmp, "pre.osm"))  # space has handles now
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode="EDIT")
+        bm = bmesh.from_edit_mesh(obj.data)
+        bpy.ops.mesh.select_all(action="DESELECT")
+        min(bm.faces, key=lambda f: f.normal.y).select = True  # south wall
+        bmesh.update_edit_mesh(obj.data)
+        bpy.ops.mesh.duplicate()
+        bpy.ops.mesh.separate(type="SELECTED")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        win = next(o for o in bpy.context.selected_objects if o is not obj)
+        for o in bpy.context.selected_objects:
+            o.select_set(o is win)
+        bpy.context.view_layer.objects.active = win
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.transform.resize(value=(0.6, 0.6, 0.6))
+        bpy.ops.object.mode_set(mode="OBJECT")
+        self.assertEqual(bpy.ops.openstudio.tag_subsurface(sub_surface_type="FixedWindow"), {"FINISHED"})
+        p = win.openstudio
+        self.assertEqual((p.role, p.os_handle, len(p.surfaces)), ("SUB_SURFACE", "", 0))
+        self.assertNotEqual(p.os_name, obj.openstudio.os_name)
+        self.assertNotIn("os_sid", win.data.attributes)
+        out = os.path.join(self.tmp, "win.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        self.assertEqual(len(model.getSpaces()), 1)
+        self.assertEqual(len(model.getSurfaces()), 6)
+        subs = model.getSubSurfaces()
+        self.assertEqual(len(subs), 1)
+        self.assertAlmostEqual(subs[0].grossArea(), 30.0 * 0.36, places=3)
+        self.assertLess(subs[0].surface().get().outwardNormal().y(), -0.99)
+
+    def test_tag_many_shading_faces_at_once(self):
+        """Guide recipe: a neighbour box split into single faces, all tagged in one click."""
+        space = self._box()[0]
+        bpy.ops.mesh.primitive_cube_add(size=4, location=(30, 0, 2))
+        nb = bpy.context.active_object
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.edge_split(type="EDGE")
+        bpy.ops.mesh.separate(type="LOOSE")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        parts = [o for o in bpy.context.selected_objects if o.type == "MESH"]
+        self.assertEqual(len(parts), 6)
+        space.select_set(True)  # a space selected by accident must not be tagged
+        bpy.context.view_layer.objects.active = nb
+        self.assertEqual(bpy.ops.openstudio.tag_shading(), {"FINISHED"})
+        self.assertTrue(all(o.openstudio.role == "SHADING_SURFACE" for o in parts))
+        self.assertEqual(space.openstudio.role, "SPACE")
+        out = os.path.join(self.tmp, "shade.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        self.assertEqual(len(model.getShadingSurfaces()), 6)
+        self.assertEqual(len(model.getSpaces()), 1)
+
     def test_workflow_file(self):
         import json
 

@@ -251,17 +251,43 @@ def set_face_values(context, obj, surface_type: str = None, boundary: str = None
     return len(idx)
 
 
+_SPACE_ATTRS = ("os_sid", "os_type", "os_bc")
+
+
+def _forget_space_data(obj) -> None:
+    """Drop what an object inherited from a space it was split or duplicated from.
+
+    A face separated from a space mesh (Edit Mode > P) keeps the space's role, name,
+    handle, surface records and face attributes; tagging it as a window or shading
+    surface must not leave it pointing at the space's model objects.
+    """
+    p = obj.openstudio
+    if p.role != "SPACE" and not len(p.surfaces):
+        return
+    p.surfaces.clear()
+    p.os_handle = ""
+    p.os_name = ""
+    p.thermal_zone = p.building_story = p.space_type = ""
+    for name in _SPACE_ATTRS:
+        attr = obj.data.attributes.get(name)
+        if attr is not None:
+            obj.data.attributes.remove(attr)
+
+
 def convert_selected_to_subsurface(
     context,
     sub_surface_type: str = "FixedWindow",
+    obj=None,
+    repaint: bool = True,
 ) -> bpy.types.Object:
-    """Tag the active mesh object as an OpenStudio SubSurface (window/door/skylight).
+    """Tag a mesh object (default: the active one) as an OpenStudio SubSurface.
 
     The parent surface is found on export: the space face the window lies on.
     """
-    obj = context.active_object
+    obj = obj if obj is not None else context.active_object
     if obj is None or obj.type != "MESH":
         raise ValueError("Select a planar mesh object to convert to a sub-surface.")
+    _forget_space_data(obj)
     p = obj.openstudio
     p.role = "SUB_SURFACE"
     p.os_name = p.os_name or obj.name
@@ -276,23 +302,28 @@ def convert_selected_to_subsurface(
             obj.matrix_world = mw
             p.space_name = space.openstudio.os_name
             break
-    materials.apply_render_mode(context, context.scene.openstudio.render_mode)
+    if repaint:
+        materials.apply_render_mode(context, context.scene.openstudio.render_mode)
     return obj
 
 
 def convert_selected_to_shading(
     context,
     shading_type: str = "Building",
+    obj=None,
+    repaint: bool = True,
 ) -> bpy.types.Object:
-    """Tag the active mesh object as an OpenStudio ShadingSurface."""
-    obj = context.active_object
+    """Tag a mesh object (default: the active one) as an OpenStudio ShadingSurface."""
+    obj = obj if obj is not None else context.active_object
     if obj is None or obj.type != "MESH":
         raise ValueError("Select a mesh object to convert to a shading surface.")
+    _forget_space_data(obj)
     p = obj.openstudio
     p.role = "SHADING_SURFACE"
     p.os_name = p.os_name or obj.name
     p.shading_type = shading_type
-    materials.apply_render_mode(context, context.scene.openstudio.render_mode)
+    if repaint:
+        materials.apply_render_mode(context, context.scene.openstudio.render_mode)
     return obj
 
 
