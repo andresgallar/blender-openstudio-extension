@@ -35,6 +35,7 @@ sm = importlib.import_module(PKG + ".core.space_mesh")
 materials_mod = importlib.import_module(PKG + ".core.materials")
 inspect_mod = importlib.import_module(PKG + ".core.inspect")
 overlay_mod = importlib.import_module(PKG + ".core.overlay")
+window_overlay_mod = importlib.import_module(PKG + ".core.window_overlay")
 geomod = importlib.import_module(PKG + ".core.geometry")
 import openstudio as osm  # noqa: E402
 
@@ -790,36 +791,33 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(len(model.getShadingSurfaces()), 6)
         self.assertEqual(len(model.getSpaces()), 1)
 
-    def test_window_display_offset_is_viewport_only(self):
+    def test_windows_drawn_on_top_of_walls(self):
         self._box()
         bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.4)
-        obj = _os_objects("SPACE")[0]  # the tool re-imports: old references are gone
         wins = _os_objects("SUB_SURFACE")
         self.assertEqual(len(wins), 4)
-        dg = bpy.context.evaluated_depsgraph_get()
-        for w in wins:
-            mod = w.modifiers.get(materials_mod.OFFSET_MODIFIER)
-            self.assertIsNotNone(mod)
-            normal = (w.matrix_world.to_3x3() @ w.data.polygons[0].normal).normalized()
-            raw = w.matrix_world @ w.data.vertices[0].co
-            ev = w.evaluated_get(dg).data
-            moved = w.matrix_world @ ev.vertices[0].co
-            out = (moved - raw).dot(normal) * (1 if mod.strength > 0 else -1)
-            self.assertAlmostEqual((moved - raw).length, 0.05, places=4)
-            # drawn away from the space, never into it
-            centre = sum((obj.matrix_world @ v.co for v in obj.data.vertices), raw * 0) / len(obj.data.vertices)
-            self.assertGreater((moved - centre).length, (raw - centre).length)
-            self.assertGreater(out, 0)
-        out = os.path.join(self.tmp, "off.osm")
-        osm_io.export_osm(bpy.context, out)
-        model = osm_io.load_model(out)
-        for sub in model.getSubSurfaces():
-            self.assertTrue(sub.surface().is_initialized())
-            plane = sub.surface().get().plane()
-            for v in sub.vertices():
-                self.assertLess(abs(plane.a() * v.x() + plane.b() * v.y() + plane.c() * v.z() + plane.d()), 1e-6)
-        bpy.context.scene.openstudio.window_display_offset = 0.0
-        self.assertTrue(all(materials_mod.OFFSET_MODIFIER not in w.modifiers for w in wins))
+        scene = bpy.context.scene
+        pos, col = window_overlay_mod.window_triangles(scene)
+        self.assertEqual(len(pos), 4 * 2 * 3)  # four quads, two triangles each
+        self.assertEqual(len(col), len(pos))
+        # drawn exactly where the windows are: on the box's walls, no offset
+        for x, y, _z in pos:
+            on_wall = min(abs(x), abs(x - 10), abs(y), abs(y - 6))
+            self.assertLess(on_wall, 1e-5)
+        win_color = tuple(wins[0].data.color_attributes["os_color"].data[0].color)
+        normal = (wins[0].matrix_world.to_3x3() @ wins[0].data.polygons[0].normal).normalized()
+        expected = window_overlay_mod.shade(win_color, normal)
+        self.assertTrue(any(all(abs(a - b) < 1e-5 for a, b in zip(c, expected)) for c in col))
+        # facades facing different ways get different shades, as walls do
+        self.assertGreater(len({tuple(round(v, 3) for v in c) for c in col}), 1)
+        wins[0].hide_set(True)
+        self.assertEqual(len(window_overlay_mod.window_triangles(scene)[0]), 3 * 2 * 3)
+        # v0.4.1 scenes: the old Displace offset is removed on the next repaint
+        wins[1].modifiers.new(materials_mod.OFFSET_MODIFIER, "DISPLACE")
+        materials_mod.apply_render_mode(bpy.context, scene.openstudio.render_mode)
+        self.assertNotIn(materials_mod.OFFSET_MODIFIER, wins[1].modifiers)
+        scene.openstudio.draw_windows_on_top = False
+        scene.openstudio.draw_windows_on_top = True
 
     def test_wwr_on_selected_walls_only(self):
         import bmesh

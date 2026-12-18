@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.4.1)
+# OpenStudio for Blender (v0.4.2)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.4.1.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.4.2.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -109,8 +109,9 @@ are filled from the imported model.
   live when you change a zone, story, space type, construction or sub-surface type, and
   when you leave Edit Mode. *Show* toggles spaces, windows & doors, shading and interior
   partitions, or shows **only one story**.
-- **Windows** are drawn 5 cm in front of their wall so they don't flicker (*Window
-  Offset* under Render By & Show; display only, export is unchanged). *Add Windows by
+- **Windows** are redrawn over their walls with a small depth bias so they don't flicker
+  at any distance (*Draw Windows on Top* under Render By & Show; display only, the
+  geometry and export are unchanged). *Add Windows by
   WWR* applies to the whole building, one story, the selected spaces, or the walls
   selected in Edit Mode.
 - **Validation**: results appear in a list; click one to select its object and face.
