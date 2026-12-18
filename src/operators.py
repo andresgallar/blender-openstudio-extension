@@ -786,6 +786,205 @@ class OS_OT_SetSpaceAttributes(bpy.types.Operator):
         return {"FINISHED"}
 
 
+# ---------------------------------------------------------------------------
+# Standards libraries (NECB, ASHRAE 90.1)
+# ---------------------------------------------------------------------------
+
+_ENUM_KEEP = {}  # Blender needs dynamic enum items kept alive by Python
+
+
+def _keep(key, items):
+    _ENUM_KEEP[key] = items or [("NONE", "(none)", "")]
+    return _ENUM_KEEP[key]
+
+
+def _lib_enum(self, context):
+    from .core import library
+
+    return _keep("lib", [(k, t, "") for k, t in library.library_items()])
+
+
+def _bt_enum(self, context):
+    from .core import library
+
+    return _keep(("bt", self.library), [(str(i), b, "") for i, b in enumerate(library.building_types(self.library))])
+
+
+def _st_list(op):
+    from .core import library
+
+    names = library.building_types(op.library)
+    try:
+        bt = names[int(op.building_type)]
+    except (ValueError, IndexError):
+        return []
+    return library.space_types(op.library, bt)
+
+
+def _st_enum(self, context):
+    items = [(str(i), it["space_type"], it["name"]) for i, it in enumerate(_st_list(self))]
+    return _keep(("st", self.library, self.building_type), items)
+
+
+def _cz_enum(self, context):
+    from .core import library
+
+    return _keep(("cz", self.library), [(c, c, "") for c in library.climate_zones(self.library)])
+
+
+def _cs_list(op):
+    from .core import library
+
+    return library.construction_sets(op.library, op.climate_zone)
+
+
+def _cs_enum(self, context):
+    items = [(str(i), it["category"], it["name"]) for i, it in enumerate(_cs_list(self))]
+    return _keep(("cs", self.library, self.climate_zone), items)
+
+
+def _reset_enum(op, prop, value="0"):
+    try:
+        setattr(op, prop, value)
+    except TypeError:  # the list is empty
+        pass
+
+
+def _lib_changed(self, context):
+    from .core import library
+
+    if "building_type" in self.bl_rna.properties:
+        _reset_enum(self, "building_type")
+        _reset_enum(self, "space_type")
+    if "climate_zone" in self.bl_rna.properties:
+        zones = library.climate_zones(self.library)
+        if zones:
+            _reset_enum(self, "climate_zone", zones[0])
+        _reset_enum(self, "construction_set")
+
+
+def _bt_changed(self, context):
+    _reset_enum(self, "space_type")
+
+
+def _cz_changed(self, context):
+    _reset_enum(self, "construction_set")
+
+
+_APPLY_TO = [
+    ("SELECTED", "Selected Spaces", "Assign to the spaces selected in Object Mode"),
+    ("BUILDING", "Building Default", "Building default: used by every space that has none"),
+]
+
+
+def _has_libraries(context) -> bool:
+    from .core import library
+
+    return context.mode == "OBJECT" and bool(library.indexes())
+
+
+class _StandardsOp:
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return _has_libraries(context)
+
+    def invoke(self, context, event):
+        self.apply_to = "SELECTED" if _selected_spaces(context) else "BUILDING"
+        return context.window_manager.invoke_props_dialog(self, width=460)
+
+    def _apply(self, context, kind, attr, building_attr, name):
+        osm_io.registry_add(context.scene, kind, name)
+        if self.apply_to == "BUILDING":
+            setattr(context.scene.openstudio, building_attr, name)
+            materials.apply_render_mode(context, context.scene.openstudio.render_mode)
+            return "the building default"
+        spaces = _selected_spaces(context)
+        if not spaces:
+            return None
+        n = operations.set_space_attributes(context, spaces, {attr: name})
+        return f"{n} space(s)"
+
+
+class OS_OT_AssignStandardSpaceType(_StandardsOp, bpy.types.Operator):
+    """Assign a standard space type (NECB, ASHRAE 90.1) with its loads and schedules"""
+
+    bl_idname = "openstudio.assign_standard_space_type"
+    bl_label = "Standard Space Type"
+
+    library: EnumProperty(name="Standard", items=_lib_enum, update=_lib_changed)
+    building_type: EnumProperty(name="Building Type", items=_bt_enum, update=_bt_changed)
+    space_type: EnumProperty(name="Space Type", items=_st_enum)
+    apply_to: EnumProperty(name="Apply To", items=_APPLY_TO)
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        layout.prop(self, "library")
+        layout.prop(self, "building_type")
+        layout.prop(self, "space_type")
+        layout.prop(self, "apply_to", expand=True)
+        if self.apply_to == "SELECTED":
+            layout.label(text=f"{len(_selected_spaces(context))} space(s) selected.")
+        layout.label(text="Loads, schedules and outdoor air are added on export.", icon="INFO")
+
+    def execute(self, context):
+        items = _st_list(self)
+        try:
+            item = items[int(self.space_type)]
+        except (ValueError, IndexError):
+            self.report({"ERROR"}, "Choose a space type.")
+            return {"CANCELLED"}
+        where = self._apply(context, "space_types", "space_type", "building_space_type", item["name"])
+        if where is None:
+            self.report({"ERROR"}, "Select spaces first, or apply to the building default.")
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Space type '{item['name']}' assigned to {where}.")
+        return {"FINISHED"}
+
+
+class OS_OT_AssignStandardConstructionSet(_StandardsOp, bpy.types.Operator):
+    """Assign a standard construction set (NECB, ASHRAE 90.1) for a climate zone"""
+
+    bl_idname = "openstudio.assign_standard_construction_set"
+    bl_label = "Standard Construction Set"
+
+    library: EnumProperty(name="Standard", items=_lib_enum, update=_lib_changed)
+    climate_zone: EnumProperty(name="Climate Zone", items=_cz_enum, update=_cz_changed)
+    construction_set: EnumProperty(name="Construction", items=_cs_enum)
+    apply_to: EnumProperty(name="Apply To", items=_APPLY_TO)
+
+    def invoke(self, context, event):
+        self.apply_to = "BUILDING"
+        return context.window_manager.invoke_props_dialog(self, width=520)
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        layout.prop(self, "library")
+        layout.prop(self, "climate_zone")
+        layout.prop(self, "construction_set")
+        layout.prop(self, "apply_to", expand=True)
+        if self.apply_to == "SELECTED":
+            layout.label(text=f"{len(_selected_spaces(context))} space(s) selected.")
+        layout.label(text="Constructions and materials are added on export.", icon="INFO")
+
+    def execute(self, context):
+        items = _cs_list(self)
+        try:
+            item = items[int(self.construction_set)]
+        except (ValueError, IndexError):
+            self.report({"ERROR"}, "Choose a construction set.")
+            return {"CANCELLED"}
+        where = self._apply(context, "construction_sets", "construction_set", "building_construction_set", item["name"])
+        if where is None:
+            self.report({"ERROR"}, "Select spaces first, or apply to the building default.")
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Construction set '{item['name']}' assigned to {where}.")
+        return {"FINISHED"}
+
+
 class OS_OT_ZonePerSpace(bpy.types.Operator):
     """Create one thermal zone for each selected space (all spaces if none selected) that has none"""
 
@@ -1173,6 +1372,8 @@ _CLASSES = (
     OS_OT_DrawWindow,
     OS_OT_SetSpaceAttributes,
     OS_OT_ZonePerSpace,
+    OS_OT_AssignStandardSpaceType,
+    OS_OT_AssignStandardConstructionSet,
     OS_OT_NewRegistryItem,
     OS_OT_SetFaceType,
     OS_OT_SetFaceBoundary,

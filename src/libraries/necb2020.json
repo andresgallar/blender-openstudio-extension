@@ -1,0 +1,3111 @@
+{
+  "id": "necb2020",
+  "template": "NECB2020",
+  "openstudio_standards": "0.8.5",
+  "source": "openstudio-standards 0.8.5 (bundled with OpenStudio 3.11.0); NECB 2020 data identical to the nrcan_nrc branch, commit 327689b",
+  "space_types": [
+    {
+      "name": "NECB 2020 - Automotive facility (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Automotive facility",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Convention centre (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Convention centre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Courthouse (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Courthouse",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining - bar lounge/leisure (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Dining - bar lounge/leisure",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining - cafeteria/fast food (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Dining - cafeteria/fast food",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining - family (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Dining - family",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dormitory (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Dormitory",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Exercise centre (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Exercise centre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Fire station (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Fire station",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Gymnasium (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Gymnasium",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care clinic (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Health care clinic",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Hospital (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Hospital",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Hotel/Motel (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Hotel/Motel",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Library (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Library",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Long-term care - dwelling units (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Long-term care - dwelling units",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Long-term care - other (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Long-term care - other",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Manufacturing facility (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Manufacturing facility",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Motion picture theatre (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Motion picture theatre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Multi-unit residential building (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Multi-unit residential building",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Museum (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Museum",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Office (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Office",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Penitentiary (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Penitentiary",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Performing arts theatre (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Performing arts theatre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Police station (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Police station",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Post office (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Post office",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Religious building (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Religious building",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Retail area (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Retail area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - School/university (whole building)",
+      "building_type": "Whole building",
+      "space_type": "School/university",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Sports arena (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Sports arena",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage garage (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Storage garage",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Town hall (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Town hall",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Transportation facility (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Transportation facility",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Warehouse (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Warehouse",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Workshop (whole building)",
+      "building_type": "Whole building",
+      "space_type": "Workshop",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-A",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-B",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-C",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-D",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-E",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-F",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-G",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-H",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-I",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-J",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height < 6m)-sch-K",
+      "building_type": "Space function",
+      "space_type": "Atrium (height < 6m)-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-A",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-B",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-C",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-D",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-E",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-F",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-G",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-H",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-I",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-J",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-K",
+      "building_type": "Space function",
+      "space_type": "Atrium (6 =< height <= 12m)-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-A",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-B",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-C",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-D",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-E",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-F",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-G",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-H",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-I",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-J",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Atrium (height > 12m)-sch-K",
+      "building_type": "Space function",
+      "space_type": "Atrium (height > 12m)-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - auditorium",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - auditorium",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - convention centre",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - convention centre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - gymnasium",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - gymnasium",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - motion picture theatre",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - motion picture theatre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - penitentiary",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - penitentiary",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - performing arts theatre",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - performing arts theatre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - religious building",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - religious building",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - sports arena",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - sports arena",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-A",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-B",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-C",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-D",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-E",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-F",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-G",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-H",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-I",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-J",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Audience seating area permanent - other-sch-K",
+      "building_type": "Space function",
+      "space_type": "Audience seating area permanent - other-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Banking activity area and offices",
+      "building_type": "Space function",
+      "space_type": "Banking activity area and offices",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Classroom/Lecture hall/Training room - Penitentary",
+      "building_type": "Space function",
+      "space_type": "Classroom/Lecture hall/Training room - Penitentary",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Classroom/Lecture hall/Training room other",
+      "building_type": "Space function",
+      "space_type": "Classroom/Lecture hall/Training room other",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-A",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-B",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-C",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-D",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-E",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-F",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-G",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-H",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-I",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-J",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Computer/Server room-sch-K",
+      "building_type": "Space function",
+      "space_type": "Computer/Server room-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Conference/Meeting/Multi-purpose room",
+      "building_type": "Space function",
+      "space_type": "Conference/Meeting/Multi-purpose room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Confinement cell",
+      "building_type": "Space function",
+      "space_type": "Confinement cell",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Copy/Print room",
+      "building_type": "Space function",
+      "space_type": "Copy/Print room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-A",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-B",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-C",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-D",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-E",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-F",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-G",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-H",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-I",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-J",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - hospital-sch-K",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - hospital-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-A",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-B",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-C",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-D",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-E",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-F",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-G",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-H",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-I",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-J",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-K",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - manufacturing facility-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-A",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-B",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-C",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-D",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-E",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-F",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-G",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-H",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-I",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-J",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-K",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-A",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-B",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-C",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-D",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-E",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-F",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-G",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-H",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-I",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-J",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Corridor/Transition area other-sch-K",
+      "building_type": "Space function",
+      "space_type": "Corridor/Transition area other-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Courtroom",
+      "building_type": "Space function",
+      "space_type": "Courtroom",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining area - bar lounge/leisure dining",
+      "building_type": "Space function",
+      "space_type": "Dining area - bar lounge/leisure dining",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining area - cafeteria/fast food dining",
+      "building_type": "Space function",
+      "space_type": "Dining area - cafeteria/fast food dining",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining area - family dining",
+      "building_type": "Space function",
+      "space_type": "Dining area - family dining",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining area - penitentiary",
+      "building_type": "Space function",
+      "space_type": "Dining area - penitentiary",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining area - space designed to ANSI/IES RP-28 (used primarily by residents)",
+      "building_type": "Space function",
+      "space_type": "Dining area - space designed to ANSI/IES RP-28 (used primarily by residents)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dining area - other",
+      "building_type": "Space function",
+      "space_type": "Dining area - other",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dressing/Fitting room - performing arts theatre",
+      "building_type": "Space function",
+      "space_type": "Dressing/Fitting room - performing arts theatre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-A",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-B",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-C",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-D",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-E",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-F",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-G",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-H",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-I",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-J",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Electrical/Mechanical room-sch-K",
+      "building_type": "Space function",
+      "space_type": "Electrical/Mechanical room-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Emergency vehicle garage",
+      "building_type": "Space function",
+      "space_type": "Emergency vehicle garage",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Food preparation area",
+      "building_type": "Space function",
+      "space_type": "Food preparation area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Guest room",
+      "building_type": "Space function",
+      "space_type": "Guest room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Laboratory - classrooms",
+      "building_type": "Space function",
+      "space_type": "Laboratory - classrooms",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Laboratory - other",
+      "building_type": "Space function",
+      "space_type": "Laboratory - other",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Laundry/Washing area",
+      "building_type": "Space function",
+      "space_type": "Laundry/Washing area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Loading dock interior",
+      "building_type": "Space function",
+      "space_type": "Loading dock interior",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lobby - elevator",
+      "building_type": "Space function",
+      "space_type": "Lobby - elevator",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lobby - hotel",
+      "building_type": "Space function",
+      "space_type": "Lobby - hotel",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lobby - motion picture theatre",
+      "building_type": "Space function",
+      "space_type": "Lobby - motion picture theatre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lobby - performing arts theatre",
+      "building_type": "Space function",
+      "space_type": "Lobby - performing arts theatre",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lobby - space designed to ANSI/IES RP-28 (used primarily by residents)",
+      "building_type": "Space function",
+      "space_type": "Lobby - space designed to ANSI/IES RP-28 (used primarily by residents)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lobby - other",
+      "building_type": "Space function",
+      "space_type": "Lobby - other",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-A",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-B",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-C",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-D",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-E",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-F",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-G",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-H",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-I",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-J",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Locker room-sch-K",
+      "building_type": "Space function",
+      "space_type": "Locker room-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lounge/Break room - health care facility",
+      "building_type": "Space function",
+      "space_type": "Lounge/Break room - health care facility",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Lounge/Break room - other",
+      "building_type": "Space function",
+      "space_type": "Lounge/Break room - other",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Office enclosed <= 25 m2",
+      "building_type": "Space function",
+      "space_type": "Office enclosed <= 25 m2",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Office enclosed > 25 m2",
+      "building_type": "Space function",
+      "space_type": "Office enclosed > 25 m2",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Office open plan",
+      "building_type": "Space function",
+      "space_type": "Office open plan",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Pharmacy area",
+      "building_type": "Space function",
+      "space_type": "Pharmacy area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Sales area",
+      "building_type": "Space function",
+      "space_type": "Sales area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-A",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-B",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-C",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-D",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-E",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-F",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-G",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-H",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-I",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-J",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Seating area general-sch-K",
+      "building_type": "Space function",
+      "space_type": "Seating area general-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-A",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-B",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-C",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-D",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-E",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-F",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-G",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-H",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-I",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-J",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Stairway/Stairwell-sch-K",
+      "building_type": "Space function",
+      "space_type": "Stairway/Stairwell-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage garage interior",
+      "building_type": "Space function",
+      "space_type": "Storage garage interior",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-A",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-B",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-C",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-D",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-E",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-F",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-G",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-H",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-I",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-J",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room < 5 m2-sch-K",
+      "building_type": "Space function",
+      "space_type": "Storage room < 5 m2-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-A",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-B",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-C",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-D",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-E",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-F",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-G",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-H",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-I",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-J",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Storage room >= 5 m2-sch-K",
+      "building_type": "Space function",
+      "space_type": "Storage room >= 5 m2-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Vehicle maintenance area",
+      "building_type": "Space function",
+      "space_type": "Vehicle maintenance area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-A",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-B",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-C",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-D",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-E",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-F",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-G",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-H",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-I",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-J",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-K",
+      "building_type": "Space function",
+      "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-A",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-A",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-B",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-B",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-C",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-C",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-D",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-D",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-E",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-E",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-F",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-F",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-G",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-G",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-H",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-H",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-I",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-I",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom - other-sch-J",
+      "building_type": "Space function",
+      "space_type": "Washroom - other-sch-J",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Washroom other-sch-K",
+      "building_type": "Space function",
+      "space_type": "Washroom other-sch-K",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Workshop",
+      "building_type": "Space function",
+      "space_type": "Workshop",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Convention centre exhibit space",
+      "building_type": "Space function",
+      "space_type": "Convention centre exhibit space",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dormitory living quarters",
+      "building_type": "Space function",
+      "space_type": "Dormitory living quarters",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dwelling units general",
+      "building_type": "Space function",
+      "space_type": "Dwelling units general",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Dwelling units long-term",
+      "building_type": "Space function",
+      "space_type": "Dwelling units long-term",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Fire station sleeping quarters",
+      "building_type": "Space function",
+      "space_type": "Fire station sleeping quarters",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Gymnasium/Fitness centre exercise area",
+      "building_type": "Space function",
+      "space_type": "Gymnasium/Fitness centre exercise area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Gymnasium/Fitness centre playing area",
+      "building_type": "Space function",
+      "space_type": "Gymnasium/Fitness centre playing area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility exam/treatment room",
+      "building_type": "Space function",
+      "space_type": "Health care facility exam/treatment room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility imaging room",
+      "building_type": "Space function",
+      "space_type": "Health care facility imaging room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility medical supply room",
+      "building_type": "Space function",
+      "space_type": "Health care facility medical supply room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility nursery",
+      "building_type": "Space function",
+      "space_type": "Health care facility nursery",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility nurses station",
+      "building_type": "Space function",
+      "space_type": "Health care facility nurses station",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility operating room",
+      "building_type": "Space function",
+      "space_type": "Health care facility operating room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility patient room",
+      "building_type": "Space function",
+      "space_type": "Health care facility patient room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility physical therapy room",
+      "building_type": "Space function",
+      "space_type": "Health care facility physical therapy room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Health care facility recovery room",
+      "building_type": "Space function",
+      "space_type": "Health care facility recovery room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Library reading area",
+      "building_type": "Space function",
+      "space_type": "Library reading area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Library stacks",
+      "building_type": "Space function",
+      "space_type": "Library stacks",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Manufacturing facility detailed manufacturing area",
+      "building_type": "Space function",
+      "space_type": "Manufacturing facility detailed manufacturing area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Manufacturing facility equipment room",
+      "building_type": "Space function",
+      "space_type": "Manufacturing facility equipment room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Manufacturing facility extra high bay area (> 15 m floor-to-ceiling height)",
+      "building_type": "Space function",
+      "space_type": "Manufacturing facility extra high bay area (> 15 m floor-to-ceiling height)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Manufacturing facility high bay area (7.5 to 15 m floor-to-ceiling height)",
+      "building_type": "Space function",
+      "space_type": "Manufacturing facility high bay area (7.5 to 15 m floor-to-ceiling height)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Manufacturing facility low bay area (< 7.5 m floor-to-ceiling height)",
+      "building_type": "Space function",
+      "space_type": "Manufacturing facility low bay area (< 7.5 m floor-to-ceiling height)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Museum general exhibition area",
+      "building_type": "Space function",
+      "space_type": "Museum general exhibition area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Museum restoration room",
+      "building_type": "Space function",
+      "space_type": "Museum restoration room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Post office sorting area",
+      "building_type": "Space function",
+      "space_type": "Post office sorting area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Religious building fellowship hall",
+      "building_type": "Space function",
+      "space_type": "Religious building fellowship hall",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Religious building worship/pulpit/choir area",
+      "building_type": "Space function",
+      "space_type": "Religious building worship/pulpit/choir area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Retail facility dressing/fitting room",
+      "building_type": "Space function",
+      "space_type": "Retail facility dressing/fitting room",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Retail facility mall concourse",
+      "building_type": "Space function",
+      "space_type": "Retail facility mall concourse",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Space designed to ANSI/IES RP-28 chapel (used primarily by residents)",
+      "building_type": "Space function",
+      "space_type": "Space designed to ANSI/IES RP-28 chapel (used primarily by residents)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Space designed to ANSI/IES RP-28 recreation room (used primarily by residents)",
+      "building_type": "Space function",
+      "space_type": "Space designed to ANSI/IES RP-28 recreation room (used primarily by residents)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Sports arena playing area class I facility(4)",
+      "building_type": "Space function",
+      "space_type": "Sports arena playing area class I facility(4)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Sports arena playing area class II facility(4)",
+      "building_type": "Space function",
+      "space_type": "Sports arena playing area class II facility(4)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Sports arena playing area class III facility(4)",
+      "building_type": "Space function",
+      "space_type": "Sports arena playing area class III facility(4)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Sports arena playing area class IV facility(4)",
+      "building_type": "Space function",
+      "space_type": "Sports arena playing area class IV facility(4)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Transportation facility airport concourse",
+      "building_type": "Space function",
+      "space_type": "Transportation facility airport concourse",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Transportation facility baggage/carousel area",
+      "building_type": "Space function",
+      "space_type": "Transportation facility baggage/carousel area",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Transportation facility terminal ticket counter",
+      "building_type": "Space function",
+      "space_type": "Transportation facility terminal ticket counter",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Warehouse storage area medium to bulky palletized items",
+      "building_type": "Space function",
+      "space_type": "Warehouse storage area medium to bulky palletized items",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "NECB 2020 - Warehouse storage area small hand-carried items(4)",
+      "building_type": "Space function",
+      "space_type": "Warehouse storage area small hand-carried items(4)",
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    }
+  ],
+  "construction_sets": [
+    {
+      "name": "NECB 2020 - Climate Zone 4 (HDD < 3000)",
+      "climate_zone": "4",
+      "category": "HDD < 3000"
+    },
+    {
+      "name": "NECB 2020 - Climate Zone 5 (HDD 3000-3999)",
+      "climate_zone": "5",
+      "category": "HDD 3000-3999"
+    },
+    {
+      "name": "NECB 2020 - Climate Zone 6 (HDD 4000-4999)",
+      "climate_zone": "6",
+      "category": "HDD 4000-4999"
+    },
+    {
+      "name": "NECB 2020 - Climate Zone 7A (HDD 5000-5999)",
+      "climate_zone": "7A",
+      "category": "HDD 5000-5999"
+    },
+    {
+      "name": "NECB 2020 - Climate Zone 7B (HDD 6000-6999)",
+      "climate_zone": "7B",
+      "category": "HDD 6000-6999"
+    },
+    {
+      "name": "NECB 2020 - Climate Zone 8 (HDD >= 7000)",
+      "climate_zone": "8",
+      "category": "HDD >= 7000"
+    }
+  ],
+  "title": "NECB 2020"
+}

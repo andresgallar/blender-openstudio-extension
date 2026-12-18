@@ -24,7 +24,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from . import geometry as geom
-from . import materials
+from . import library, materials
 from . import sdk
 from . import space_mesh as sm
 
@@ -276,6 +276,8 @@ def _import_osm(context, filepath: str, replace_existing: bool, link_file: bool)
 
     building = model.getBuilding()
     sp.building_name = building.nameString()
+    sp.building_space_type = _opt_name(building.spaceType())
+    sp.building_construction_set = _opt_name(building.defaultConstructionSet())
     north_axis = float(building.northAxis())
     sp.north_axis = north_axis
     site = model.getSite()
@@ -597,22 +599,44 @@ class _Exporter:
             space.resetBuildingStory()
 
         if p.space_type:
-            spt = m.getSpaceTypeByName(p.space_type)
-            spt = spt.get() if spt.is_initialized() else self.os.model.SpaceType(m)
-            if spt.nameString() != p.space_type:
-                spt.setName(p.space_type)
-            space.setSpaceType(spt)
+            space.setSpaceType(self.space_type(p.space_type))
         elif not space.isSpaceTypeDefaulted():
             space.resetSpaceType()
 
         if p.construction_set:
-            cs = m.getDefaultConstructionSetByName(p.construction_set)
-            if cs.is_initialized():
-                space.setDefaultConstructionSet(cs.get())
-            else:
-                self.warn(f"Space '{space.nameString()}': construction set '{p.construction_set}' not found.")
+            cs = self.construction_set(p.construction_set, f"Space '{space.nameString()}'")
+            if cs is not None:
+                space.setDefaultConstructionSet(cs)
         elif space.defaultConstructionSet().is_initialized():
             space.resetDefaultConstructionSet()
+
+    def space_type(self, name: str):
+        """The model's space type ``name``: from the model, a standards library, or new."""
+        spt = library.copy_into(self.model, "space_types", name)
+        if spt is None:
+            spt = self.os.model.SpaceType(self.model)
+            spt.setName(name)
+        return spt
+
+    def construction_set(self, name: str, owner: str):
+        cs = library.copy_into(self.model, "construction_sets", name)
+        if cs is None:
+            self.warn(f"{owner}: construction set '{name}' not found.")
+        return cs
+
+    def export_building_defaults(self) -> None:
+        sp = self.scene.openstudio
+        building = self.model.getBuilding()
+        if sp.building_space_type:
+            building.setSpaceType(self.space_type(sp.building_space_type))
+        elif building.spaceType().is_initialized():
+            building.resetSpaceType()
+        if sp.building_construction_set:
+            cs = self.construction_set(sp.building_construction_set, "Building")
+            if cs is not None:
+                building.setDefaultConstructionSet(cs)
+        elif building.defaultConstructionSet().is_initialized():
+            building.resetDefaultConstructionSet()
 
     def space_for(self, obj: bpy.types.Object) -> Tuple[object, Matrix]:
         anc = find_ancestor(obj, "SPACE")
@@ -868,6 +892,7 @@ class _Exporter:
             self.warn(f"{len(legacy)} legacy single-face Surface object(s) ignored; convert them with New Space from Mesh.")
 
         self.remove_deleted()
+        self.export_building_defaults()
         self.export_spaces()
         self.export_surfaces()
         self.export_boundaries()

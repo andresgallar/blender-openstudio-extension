@@ -1,0 +1,3278 @@
+{
+  "id": "ashrae_90_1_2019",
+  "template": "90.1-2019",
+  "openstudio_standards": "0.8.7",
+  "source": "openstudio-standards develop branch, commit 2094994",
+  "space_types": [
+    {
+      "name": "90.1-2019 - Any - Plenum",
+      "building_type": "Any",
+      "space_type": "Plenum",
+      "rgb": null
+    },
+    {
+      "name": "90.1-2019 - College - Art Classroom",
+      "building_type": "College",
+      "space_type": "Art Classroom",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Classroom",
+      "building_type": "College",
+      "space_type": "Classroom",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Conference",
+      "building_type": "College",
+      "space_type": "Conference",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Corridor",
+      "building_type": "College",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Elevator Shaft",
+      "building_type": "College",
+      "space_type": "Elevator Shaft",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Entrance Lobby",
+      "building_type": "College",
+      "space_type": "Entrance Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Laboratory",
+      "building_type": "College",
+      "space_type": "Laboratory",
+      "rgb": [
+        204,
+        120,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Lecture Hall",
+      "building_type": "College",
+      "space_type": "Lecture Hall",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Lounge",
+      "building_type": "College",
+      "space_type": "Lounge",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Media Center",
+      "building_type": "College",
+      "space_type": "Media Center",
+      "rgb": [
+        230,
+        196,
+        121
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Office",
+      "building_type": "College",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Restroom",
+      "building_type": "College",
+      "space_type": "Restroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Stairs",
+      "building_type": "College",
+      "space_type": "Stairs",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Storage",
+      "building_type": "College",
+      "space_type": "Storage",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - College - Utility",
+      "building_type": "College",
+      "space_type": "Utility",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Break Room",
+      "building_type": "Courthouse",
+      "space_type": "Break Room",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Cell",
+      "building_type": "Courthouse",
+      "space_type": "Cell",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Conference",
+      "building_type": "Courthouse",
+      "space_type": "Conference",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Corridor",
+      "building_type": "Courthouse",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Courtroom",
+      "building_type": "Courthouse",
+      "space_type": "Courtroom",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Courtroom Waiting",
+      "building_type": "Courthouse",
+      "space_type": "Courtroom Waiting",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Elevator Lobby",
+      "building_type": "Courthouse",
+      "space_type": "Elevator Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Elevator Shaft",
+      "building_type": "Courthouse",
+      "space_type": "Elevator Shaft",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Entrance Lobby",
+      "building_type": "Courthouse",
+      "space_type": "Entrance Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Judges Chamber",
+      "building_type": "Courthouse",
+      "space_type": "Judges Chamber",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Jury Assembly",
+      "building_type": "Courthouse",
+      "space_type": "Jury Assembly",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Jury Deliberation",
+      "building_type": "Courthouse",
+      "space_type": "Jury Deliberation",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Library",
+      "building_type": "Courthouse",
+      "space_type": "Library",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Office",
+      "building_type": "Courthouse",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Parking",
+      "building_type": "Courthouse",
+      "space_type": "Parking",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Plenum",
+      "building_type": "Courthouse",
+      "space_type": "Plenum",
+      "rgb": null
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Restrooms",
+      "building_type": "Courthouse",
+      "space_type": "Restrooms",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Security Screening",
+      "building_type": "Courthouse",
+      "space_type": "Security Screening",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Service Shaft",
+      "building_type": "Courthouse",
+      "space_type": "Service Shaft",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Stairs",
+      "building_type": "Courthouse",
+      "space_type": "Stairs",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Storage",
+      "building_type": "Courthouse",
+      "space_type": "Storage",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Courthouse - Utility",
+      "building_type": "Courthouse",
+      "space_type": "Utility",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - FullServiceRestaurant - Attic",
+      "building_type": "FullServiceRestaurant",
+      "space_type": "Attic",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - FullServiceRestaurant - Dining",
+      "building_type": "FullServiceRestaurant",
+      "space_type": "Dining",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - FullServiceRestaurant - Kitchen",
+      "building_type": "FullServiceRestaurant",
+      "space_type": "Kitchen",
+      "rgb": [
+        78,
+        222,
+        133
+      ]
+    },
+    {
+      "name": "90.1-2019 - HighriseApartment - Apartment",
+      "building_type": "HighriseApartment",
+      "space_type": "Apartment",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - HighriseApartment - Apartment_topfloor_NS",
+      "building_type": "HighriseApartment",
+      "space_type": "Apartment_topfloor_NS",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - HighriseApartment - Apartment_topfloor_WE",
+      "building_type": "HighriseApartment",
+      "space_type": "Apartment_topfloor_WE",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - HighriseApartment - Corridor",
+      "building_type": "HighriseApartment",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - HighriseApartment - Corridor_topfloor",
+      "building_type": "HighriseApartment",
+      "space_type": "Corridor_topfloor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - HighriseApartment - Office",
+      "building_type": "HighriseApartment",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Basement",
+      "building_type": "Hospital",
+      "space_type": "Basement",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Corridor",
+      "building_type": "Hospital",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Dining",
+      "building_type": "Hospital",
+      "space_type": "Dining",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - ER_Exam",
+      "building_type": "Hospital",
+      "space_type": "ER_Exam",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - ER_NurseStn",
+      "building_type": "Hospital",
+      "space_type": "ER_NurseStn",
+      "rgb": [
+        31,
+        162,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - ER_Trauma",
+      "building_type": "Hospital",
+      "space_type": "ER_Trauma",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - ER_Triage",
+      "building_type": "Hospital",
+      "space_type": "ER_Triage",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - HospitalOfficeFlr1",
+      "building_type": "Hospital",
+      "space_type": "HospitalOfficeFlr1",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - HospitalOfficeFlr5",
+      "building_type": "Hospital",
+      "space_type": "HospitalOfficeFlr5",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - ICU_NurseStn",
+      "building_type": "Hospital",
+      "space_type": "ICU_NurseStn",
+      "rgb": [
+        31,
+        162,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - ICU_Open",
+      "building_type": "Hospital",
+      "space_type": "ICU_Open",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - ICU_PatRm",
+      "building_type": "Hospital",
+      "space_type": "ICU_PatRm",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Kitchen",
+      "building_type": "Hospital",
+      "space_type": "Kitchen",
+      "rgb": [
+        78,
+        222,
+        133
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Lab",
+      "building_type": "Hospital",
+      "space_type": "Lab",
+      "rgb": [
+        204,
+        120,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Lobby",
+      "building_type": "Hospital",
+      "space_type": "Lobby",
+      "rgb": [
+        31,
+        162,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - NurseStn",
+      "building_type": "Hospital",
+      "space_type": "NurseStn",
+      "rgb": [
+        31,
+        162,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - OR",
+      "building_type": "Hospital",
+      "space_type": "OR",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Office",
+      "building_type": "Hospital",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - PatCorridor",
+      "building_type": "Hospital",
+      "space_type": "PatCorridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - PatRoom",
+      "building_type": "Hospital",
+      "space_type": "PatRoom",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - PhysTherapy",
+      "building_type": "Hospital",
+      "space_type": "PhysTherapy",
+      "rgb": [
+        154,
+        230,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Hospital - Radiology",
+      "building_type": "Hospital",
+      "space_type": "Radiology",
+      "rgb": [
+        136,
+        78,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - Laboratory - Equipment corridor",
+      "building_type": "Laboratory",
+      "space_type": "Equipment corridor",
+      "rgb": null
+    },
+    {
+      "name": "90.1-2019 - Laboratory - Lab with fume hood",
+      "building_type": "Laboratory",
+      "space_type": "Lab with fume hood",
+      "rgb": null
+    },
+    {
+      "name": "90.1-2019 - Laboratory - Office",
+      "building_type": "Laboratory",
+      "space_type": "Office",
+      "rgb": null
+    },
+    {
+      "name": "90.1-2019 - Laboratory - Open lab",
+      "building_type": "Laboratory",
+      "space_type": "Open lab",
+      "rgb": null
+    },
+    {
+      "name": "90.1-2019 - LargeDataCenterHighITE - StandaloneDataCenter",
+      "building_type": "LargeDataCenterHighITE",
+      "space_type": "StandaloneDataCenter",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeDataCenterLowITE - StandaloneDataCenter",
+      "building_type": "LargeDataCenterLowITE",
+      "space_type": "StandaloneDataCenter",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Banquet",
+      "building_type": "LargeHotel",
+      "space_type": "Banquet",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Basement",
+      "building_type": "LargeHotel",
+      "space_type": "Basement",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Cafe",
+      "building_type": "LargeHotel",
+      "space_type": "Cafe",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Corridor",
+      "building_type": "LargeHotel",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Corridor2",
+      "building_type": "LargeHotel",
+      "space_type": "Corridor2",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom2",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom2",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom3",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom3",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom4",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom4",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom5",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom5",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom6",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom6",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom7",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom7",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - GuestRoom8",
+      "building_type": "LargeHotel",
+      "space_type": "GuestRoom8",
+      "rgb": null
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Kitchen",
+      "building_type": "LargeHotel",
+      "space_type": "Kitchen",
+      "rgb": [
+        78,
+        222,
+        133
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Laundry",
+      "building_type": "LargeHotel",
+      "space_type": "Laundry",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Lobby",
+      "building_type": "LargeHotel",
+      "space_type": "Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Mechanical",
+      "building_type": "LargeHotel",
+      "space_type": "Mechanical",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Retail",
+      "building_type": "LargeHotel",
+      "space_type": "Retail",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Retail2",
+      "building_type": "LargeHotel",
+      "space_type": "Retail2",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - LargeHotel - Storage",
+      "building_type": "LargeHotel",
+      "space_type": "Storage",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - MidriseApartment - Apartment",
+      "building_type": "MidriseApartment",
+      "space_type": "Apartment",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - MidriseApartment - Apartment_topfloor_NS",
+      "building_type": "MidriseApartment",
+      "space_type": "Apartment_topfloor_NS",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - MidriseApartment - Apartment_topfloor_WE",
+      "building_type": "MidriseApartment",
+      "space_type": "Apartment_topfloor_WE",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - MidriseApartment - Corridor",
+      "building_type": "MidriseApartment",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - MidriseApartment - Corridor_topfloor",
+      "building_type": "MidriseApartment",
+      "space_type": "Corridor_topfloor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - MidriseApartment - Office",
+      "building_type": "MidriseApartment",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Attic",
+      "building_type": "Office",
+      "space_type": "Attic",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - BreakRoom",
+      "building_type": "Office",
+      "space_type": "BreakRoom",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Classroom",
+      "building_type": "Office",
+      "space_type": "Classroom",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - ClosedOffice",
+      "building_type": "Office",
+      "space_type": "ClosedOffice",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Conference",
+      "building_type": "Office",
+      "space_type": "Conference",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Corridor",
+      "building_type": "Office",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Dining",
+      "building_type": "Office",
+      "space_type": "Dining",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Elec/MechRoom",
+      "building_type": "Office",
+      "space_type": "Elec/MechRoom",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Elevator Lobby",
+      "building_type": "Office",
+      "space_type": "Elevator Lobby",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Elevator Machine Room",
+      "building_type": "Office",
+      "space_type": "Elevator Machine Room",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Elevator Shaft",
+      "building_type": "Office",
+      "space_type": "Elevator Shaft",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - IT_Room",
+      "building_type": "Office",
+      "space_type": "IT_Room",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Lobby",
+      "building_type": "Office",
+      "space_type": "Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Main Electrical",
+      "building_type": "Office",
+      "space_type": "Main Electrical",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Main Mechanical",
+      "building_type": "Office",
+      "space_type": "Main Mechanical",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Breakroom",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Breakroom",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Classroom",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Classroom",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - ClosedOffice",
+      "building_type": "Office",
+      "space_type": "MediumOffice - ClosedOffice",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Conference",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Conference",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Corridor",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Dining",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Dining",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Elec/MechRoom",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Elec/MechRoom",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Lobby",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - OpenOffice",
+      "building_type": "Office",
+      "space_type": "MediumOffice - OpenOffice",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Restroom",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Restroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Stair",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Stair",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - MediumOffice - Storage",
+      "building_type": "Office",
+      "space_type": "MediumOffice - Storage",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - OfficeLarge Data Center",
+      "building_type": "Office",
+      "space_type": "OfficeLarge Data Center",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - OfficeLarge Main Data Center",
+      "building_type": "Office",
+      "space_type": "OfficeLarge Main Data Center",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - OpenOffice",
+      "building_type": "Office",
+      "space_type": "OpenOffice",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - PrintRoom",
+      "building_type": "Office",
+      "space_type": "PrintRoom",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Restroom",
+      "building_type": "Office",
+      "space_type": "Restroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Breakroom",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Breakroom",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Classroom",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Classroom",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - ClosedOffice",
+      "building_type": "Office",
+      "space_type": "SmallOffice - ClosedOffice",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Conference",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Conference",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Corridor",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Dining",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Dining",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Elec/MechRoom",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Elec/MechRoom",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Lobby",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - OpenOffice",
+      "building_type": "Office",
+      "space_type": "SmallOffice - OpenOffice",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Restroom",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Restroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Stair",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Stair",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - SmallOffice - Storage",
+      "building_type": "Office",
+      "space_type": "SmallOffice - Storage",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Stair",
+      "building_type": "Office",
+      "space_type": "Stair",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Storage",
+      "building_type": "Office",
+      "space_type": "Storage",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - Vending",
+      "building_type": "Office",
+      "space_type": "Vending",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - WholeBuilding - Lg Office",
+      "building_type": "Office",
+      "space_type": "WholeBuilding - Lg Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - WholeBuilding - Lg Office-basement",
+      "building_type": "Office",
+      "space_type": "WholeBuilding - Lg Office-basement",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - WholeBuilding - Lg Office-others",
+      "building_type": "Office",
+      "space_type": "WholeBuilding - Lg Office-others",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - WholeBuilding - Md Office",
+      "building_type": "Office",
+      "space_type": "WholeBuilding - Md Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Office - WholeBuilding - Sm Office",
+      "building_type": "Office",
+      "space_type": "WholeBuilding - Sm Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Anesthesia",
+      "building_type": "Outpatient",
+      "space_type": "Anesthesia",
+      "rgb": [
+        204,
+        120,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - BioHazard",
+      "building_type": "Outpatient",
+      "space_type": "BioHazard",
+      "rgb": [
+        204,
+        120,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Cafe",
+      "building_type": "Outpatient",
+      "space_type": "Cafe",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - CleanWork",
+      "building_type": "Outpatient",
+      "space_type": "CleanWork",
+      "rgb": [
+        204,
+        120,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Conference",
+      "building_type": "Outpatient",
+      "space_type": "Conference",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - DressingRoom",
+      "building_type": "Outpatient",
+      "space_type": "DressingRoom",
+      "rgb": [
+        136,
+        78,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Elec/MechRoom",
+      "building_type": "Outpatient",
+      "space_type": "Elec/MechRoom",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - ElevatorPumpRoom",
+      "building_type": "Outpatient",
+      "space_type": "ElevatorPumpRoom",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Exam",
+      "building_type": "Outpatient",
+      "space_type": "Exam",
+      "rgb": [
+        136,
+        78,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Hall",
+      "building_type": "Outpatient",
+      "space_type": "Hall",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Hall_infil",
+      "building_type": "Outpatient",
+      "space_type": "Hall_infil",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - IT_Room",
+      "building_type": "Outpatient",
+      "space_type": "IT_Room",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Janitor",
+      "building_type": "Outpatient",
+      "space_type": "Janitor",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Lobby",
+      "building_type": "Outpatient",
+      "space_type": "Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - LockerRoom",
+      "building_type": "Outpatient",
+      "space_type": "LockerRoom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Lounge",
+      "building_type": "Outpatient",
+      "space_type": "Lounge",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - MRI",
+      "building_type": "Outpatient",
+      "space_type": "MRI",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - MRI_Control",
+      "building_type": "Outpatient",
+      "space_type": "MRI_Control",
+      "rgb": [
+        136,
+        78,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - MedGas",
+      "building_type": "Outpatient",
+      "space_type": "MedGas",
+      "rgb": [
+        204,
+        120,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - NurseStation",
+      "building_type": "Outpatient",
+      "space_type": "NurseStation",
+      "rgb": [
+        31,
+        162,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - OR",
+      "building_type": "Outpatient",
+      "space_type": "OR",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Office",
+      "building_type": "Outpatient",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - OutpatientFloor2Work",
+      "building_type": "Outpatient",
+      "space_type": "OutpatientFloor2Work",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - PACU",
+      "building_type": "Outpatient",
+      "space_type": "PACU",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - PhysicalTherapy",
+      "building_type": "Outpatient",
+      "space_type": "PhysicalTherapy",
+      "rgb": [
+        154,
+        230,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - PreOp",
+      "building_type": "Outpatient",
+      "space_type": "PreOp",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - ProcedureRoom",
+      "building_type": "Outpatient",
+      "space_type": "ProcedureRoom",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Reception",
+      "building_type": "Outpatient",
+      "space_type": "Reception",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Soil Work",
+      "building_type": "Outpatient",
+      "space_type": "Soil Work",
+      "rgb": [
+        204,
+        120,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Stair",
+      "building_type": "Outpatient",
+      "space_type": "Stair",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Toilet",
+      "building_type": "Outpatient",
+      "space_type": "Toilet",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Undeveloped",
+      "building_type": "Outpatient",
+      "space_type": "Undeveloped",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Outpatient - Xray",
+      "building_type": "Outpatient",
+      "space_type": "Xray",
+      "rgb": [
+        169,
+        31,
+        159
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Cafeteria",
+      "building_type": "PrimarySchool",
+      "space_type": "Cafeteria",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Classroom",
+      "building_type": "PrimarySchool",
+      "space_type": "Classroom",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - ComputerRoom",
+      "building_type": "PrimarySchool",
+      "space_type": "ComputerRoom",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Corridor",
+      "building_type": "PrimarySchool",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Gym",
+      "building_type": "PrimarySchool",
+      "space_type": "Gym",
+      "rgb": [
+        154,
+        230,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Kitchen",
+      "building_type": "PrimarySchool",
+      "space_type": "Kitchen",
+      "rgb": [
+        78,
+        222,
+        133
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Library",
+      "building_type": "PrimarySchool",
+      "space_type": "Library",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Lobby",
+      "building_type": "PrimarySchool",
+      "space_type": "Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Mechanical",
+      "building_type": "PrimarySchool",
+      "space_type": "Mechanical",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Office",
+      "building_type": "PrimarySchool",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - PrimarySchool - Restroom",
+      "building_type": "PrimarySchool",
+      "space_type": "Restroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - QuickServiceRestaurant - Attic",
+      "building_type": "QuickServiceRestaurant",
+      "space_type": "Attic",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - QuickServiceRestaurant - Dining",
+      "building_type": "QuickServiceRestaurant",
+      "space_type": "Dining",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - QuickServiceRestaurant - Kitchen",
+      "building_type": "QuickServiceRestaurant",
+      "space_type": "Kitchen",
+      "rgb": [
+        78,
+        222,
+        133
+      ]
+    },
+    {
+      "name": "90.1-2019 - Retail - Back_Space",
+      "building_type": "Retail",
+      "space_type": "Back_Space",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Retail - Core_Retail",
+      "building_type": "Retail",
+      "space_type": "Core_Retail",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - Retail - Entry",
+      "building_type": "Retail",
+      "space_type": "Entry",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Retail - Front_Retail",
+      "building_type": "Retail",
+      "space_type": "Front_Retail",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - Retail - Point_of_Sale",
+      "building_type": "Retail",
+      "space_type": "Point_of_Sale",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - Retail - Retail",
+      "building_type": "Retail",
+      "space_type": "Retail",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Auditorium",
+      "building_type": "SecondarySchool",
+      "space_type": "Auditorium",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Cafeteria",
+      "building_type": "SecondarySchool",
+      "space_type": "Cafeteria",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Classroom",
+      "building_type": "SecondarySchool",
+      "space_type": "Classroom",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - ComputerRoom",
+      "building_type": "SecondarySchool",
+      "space_type": "ComputerRoom",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Corridor",
+      "building_type": "SecondarySchool",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Gym",
+      "building_type": "SecondarySchool",
+      "space_type": "Gym",
+      "rgb": [
+        154,
+        230,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Kitchen",
+      "building_type": "SecondarySchool",
+      "space_type": "Kitchen",
+      "rgb": [
+        78,
+        222,
+        133
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Library",
+      "building_type": "SecondarySchool",
+      "space_type": "Library",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Lobby",
+      "building_type": "SecondarySchool",
+      "space_type": "Lobby",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Mechanical",
+      "building_type": "SecondarySchool",
+      "space_type": "Mechanical",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Office",
+      "building_type": "SecondarySchool",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - SecondarySchool - Restroom",
+      "building_type": "SecondarySchool",
+      "space_type": "Restroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallDataCenterHighITE - ComputerRoom",
+      "building_type": "SmallDataCenterHighITE",
+      "space_type": "ComputerRoom",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallDataCenterLowITE - ComputerRoom",
+      "building_type": "SmallDataCenterLowITE",
+      "space_type": "ComputerRoom",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Corridor",
+      "building_type": "SmallHotel",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Corridor4",
+      "building_type": "SmallHotel",
+      "space_type": "Corridor4",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Elec/MechRoom",
+      "building_type": "SmallHotel",
+      "space_type": "Elec/MechRoom",
+      "rgb": [
+        41,
+        31,
+        175
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - ElevatorCore",
+      "building_type": "SmallHotel",
+      "space_type": "ElevatorCore",
+      "rgb": [
+        41,
+        31,
+        175
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - ElevatorCore4",
+      "building_type": "SmallHotel",
+      "space_type": "ElevatorCore4",
+      "rgb": [
+        41,
+        31,
+        175
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Exercise",
+      "building_type": "SmallHotel",
+      "space_type": "Exercise",
+      "rgb": [
+        154,
+        230,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - GuestLounge",
+      "building_type": "SmallHotel",
+      "space_type": "GuestLounge",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - GuestRoom",
+      "building_type": "SmallHotel",
+      "space_type": "GuestRoom",
+      "rgb": [
+        31,
+        162,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - GuestRoom123Occ",
+      "building_type": "SmallHotel",
+      "space_type": "GuestRoom123Occ",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - GuestRoom123Vac",
+      "building_type": "SmallHotel",
+      "space_type": "GuestRoom123Vac",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - GuestRoom4Occ",
+      "building_type": "SmallHotel",
+      "space_type": "GuestRoom4Occ",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - GuestRoom4Vac",
+      "building_type": "SmallHotel",
+      "space_type": "GuestRoom4Vac",
+      "rgb": [
+        78,
+        167,
+        222
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Laundry",
+      "building_type": "SmallHotel",
+      "space_type": "Laundry",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Mechanical",
+      "building_type": "SmallHotel",
+      "space_type": "Mechanical",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Meeting",
+      "building_type": "SmallHotel",
+      "space_type": "Meeting",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Office",
+      "building_type": "SmallHotel",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - PublicRestroom",
+      "building_type": "SmallHotel",
+      "space_type": "PublicRestroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - StaffLounge",
+      "building_type": "SmallHotel",
+      "space_type": "StaffLounge",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Stair",
+      "building_type": "SmallHotel",
+      "space_type": "Stair",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Stair4",
+      "building_type": "SmallHotel",
+      "space_type": "Stair4",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Storage",
+      "building_type": "SmallHotel",
+      "space_type": "Storage",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Storage4Front",
+      "building_type": "SmallHotel",
+      "space_type": "Storage4Front",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - SmallHotel - Storage4Rear",
+      "building_type": "SmallHotel",
+      "space_type": "Storage4Rear",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - StripMall - Strip mall - type 0A",
+      "building_type": "StripMall",
+      "space_type": "Strip mall - type 0A",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - StripMall - Strip mall - type 0B",
+      "building_type": "StripMall",
+      "space_type": "Strip mall - type 0B",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - StripMall - Strip mall - type 1",
+      "building_type": "StripMall",
+      "space_type": "Strip mall - type 1",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - StripMall - Strip mall - type 2",
+      "building_type": "StripMall",
+      "space_type": "Strip mall - type 2",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - StripMall - Strip mall - type 3",
+      "building_type": "StripMall",
+      "space_type": "Strip mall - type 3",
+      "rgb": [
+        171,
+        222,
+        78
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Bakery",
+      "building_type": "SuperMarket",
+      "space_type": "Bakery",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Corridor",
+      "building_type": "SuperMarket",
+      "space_type": "Corridor",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Deli",
+      "building_type": "SuperMarket",
+      "space_type": "Deli",
+      "rgb": [
+        31,
+        169,
+        34
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Dining",
+      "building_type": "SuperMarket",
+      "space_type": "Dining",
+      "rgb": [
+        230,
+        157,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - DryStorage",
+      "building_type": "SuperMarket",
+      "space_type": "DryStorage",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Elec/MechRoom",
+      "building_type": "SuperMarket",
+      "space_type": "Elec/MechRoom",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Meeting",
+      "building_type": "SuperMarket",
+      "space_type": "Meeting",
+      "rgb": [
+        230,
+        196,
+        120
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Office",
+      "building_type": "SuperMarket",
+      "space_type": "Office",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Produce",
+      "building_type": "SuperMarket",
+      "space_type": "Produce",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Restroom",
+      "building_type": "SuperMarket",
+      "space_type": "Restroom",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Sales",
+      "building_type": "SuperMarket",
+      "space_type": "Sales",
+      "rgb": [
+        169,
+        169,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - SuperMarket - Vestibule",
+      "building_type": "SuperMarket",
+      "space_type": "Vestibule",
+      "rgb": [
+        169,
+        31,
+        31
+      ]
+    },
+    {
+      "name": "90.1-2019 - Warehouse - Bulk",
+      "building_type": "Warehouse",
+      "space_type": "Bulk",
+      "rgb": [
+        41,
+        31,
+        169
+      ]
+    },
+    {
+      "name": "90.1-2019 - Warehouse - Fine",
+      "building_type": "Warehouse",
+      "space_type": "Fine",
+      "rgb": [
+        120,
+        149,
+        230
+      ]
+    },
+    {
+      "name": "90.1-2019 - Warehouse - Office",
+      "building_type": "Warehouse",
+      "space_type": "Office",
+      "rgb": [
+        120,
+        230,
+        199
+      ]
+    }
+  ],
+  "construction_sets": [
+    {
+      "name": "90.1-2019 - CZ 0A - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "0A",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0A - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "0A",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0A - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "0A",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 0A - Nonresidential - Metal building",
+      "climate_zone": "0A",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 0A - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "0A",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0A - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "0A",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0A - Semiheated - Metal building",
+      "climate_zone": "0A",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 0B - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "0B",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0B - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "0B",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0B - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "0B",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 0B - Nonresidential - Metal building",
+      "climate_zone": "0B",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 0B - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "0B",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0B - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "0B",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 0B - Semiheated - Metal building",
+      "climate_zone": "0B",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 1A - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "1A",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1A - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "1A",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1A - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "1A",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 1A - Nonresidential - Metal building",
+      "climate_zone": "1A",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 1A - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "1A",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1A - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "1A",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1A - Semiheated - Metal building",
+      "climate_zone": "1A",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 1B - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "1B",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1B - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "1B",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1B - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "1B",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 1B - Nonresidential - Metal building",
+      "climate_zone": "1B",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 1B - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "1B",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1B - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "1B",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 1B - Semiheated - Metal building",
+      "climate_zone": "1B",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 2A - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "2A",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2A - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "2A",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2A - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "2A",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 2A - Nonresidential - Metal building",
+      "climate_zone": "2A",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 2A - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "2A",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2A - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "2A",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2A - Semiheated - Metal building",
+      "climate_zone": "2A",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 2B - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "2B",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2B - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "2B",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2B - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "2B",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 2B - Nonresidential - Metal building",
+      "climate_zone": "2B",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 2B - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "2B",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2B - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "2B",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 2B - Semiheated - Metal building",
+      "climate_zone": "2B",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 3A - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "3A",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3A - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "3A",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3A - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "3A",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 3A - Nonresidential - Metal building",
+      "climate_zone": "3A",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 3A - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "3A",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3A - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "3A",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3A - Semiheated - Metal building",
+      "climate_zone": "3A",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 3B - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "3B",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3B - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "3B",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3B - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "3B",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 3B - Nonresidential - Metal building",
+      "climate_zone": "3B",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 3B - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "3B",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3B - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "3B",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3B - Semiheated - Metal building",
+      "climate_zone": "3B",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 3C - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "3C",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3C - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "3C",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3C - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "3C",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 3C - Nonresidential - Metal building",
+      "climate_zone": "3C",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 3C - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "3C",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3C - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "3C",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 3C - Semiheated - Metal building",
+      "climate_zone": "3C",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 4A - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "4A",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4A - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "4A",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4A - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "4A",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 4A - Nonresidential - Metal building",
+      "climate_zone": "4A",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 4A - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "4A",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4A - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "4A",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4A - Semiheated - Metal building",
+      "climate_zone": "4A",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 4B - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "4B",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4B - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "4B",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4B - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "4B",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 4B - Nonresidential - Metal building",
+      "climate_zone": "4B",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 4B - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "4B",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4B - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "4B",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4B - Semiheated - Metal building",
+      "climate_zone": "4B",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 4C - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "4C",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4C - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "4C",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4C - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "4C",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 4C - Nonresidential - Metal building",
+      "climate_zone": "4C",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 4C - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "4C",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4C - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "4C",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 4C - Semiheated - Metal building",
+      "climate_zone": "4C",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 5A - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "5A",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5A - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "5A",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5A - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "5A",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 5A - Nonresidential - Metal building",
+      "climate_zone": "5A",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 5A - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "5A",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5A - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "5A",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5A - Semiheated - Metal building",
+      "climate_zone": "5A",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 5B - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "5B",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5B - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "5B",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5B - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "5B",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 5B - Nonresidential - Metal building",
+      "climate_zone": "5B",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 5B - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "5B",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5B - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "5B",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5B - Semiheated - Metal building",
+      "climate_zone": "5B",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 5C - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "5C",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5C - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "5C",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5C - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "5C",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 5C - Nonresidential - Metal building",
+      "climate_zone": "5C",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 5C - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "5C",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5C - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "5C",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 5C - Semiheated - Metal building",
+      "climate_zone": "5C",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 6A - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "6A",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6A - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "6A",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6A - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "6A",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 6A - Nonresidential - Metal building",
+      "climate_zone": "6A",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 6A - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "6A",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6A - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "6A",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6A - Semiheated - Metal building",
+      "climate_zone": "6A",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 6B - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "6B",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6B - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "6B",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6B - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "6B",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 6B - Nonresidential - Metal building",
+      "climate_zone": "6B",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 6B - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "6B",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6B - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "6B",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 6B - Semiheated - Metal building",
+      "climate_zone": "6B",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 7 - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "7",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 7 - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "7",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 7 - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "7",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 7 - Nonresidential - Metal building",
+      "climate_zone": "7",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 7 - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "7",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 7 - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "7",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 7 - Semiheated - Metal building",
+      "climate_zone": "7",
+      "category": "Semiheated - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 8 - Nonresidential - Mass walls, insulated roof deck",
+      "climate_zone": "8",
+      "category": "Nonresidential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 8 - Nonresidential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "8",
+      "category": "Nonresidential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 8 - Nonresidential - Wood-framed walls, attic roof",
+      "climate_zone": "8",
+      "category": "Nonresidential - Wood-framed walls, attic roof"
+    },
+    {
+      "name": "90.1-2019 - CZ 8 - Nonresidential - Metal building",
+      "climate_zone": "8",
+      "category": "Nonresidential - Metal building"
+    },
+    {
+      "name": "90.1-2019 - CZ 8 - Residential - Mass walls, insulated roof deck",
+      "climate_zone": "8",
+      "category": "Residential - Mass walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 8 - Residential - Steel-framed walls, insulated roof deck",
+      "climate_zone": "8",
+      "category": "Residential - Steel-framed walls, insulated roof deck"
+    },
+    {
+      "name": "90.1-2019 - CZ 8 - Semiheated - Metal building",
+      "climate_zone": "8",
+      "category": "Semiheated - Metal building"
+    }
+  ],
+  "title": "ASHRAE 90.1-2019"
+}

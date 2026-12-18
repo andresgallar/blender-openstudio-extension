@@ -38,6 +38,7 @@ overlay_mod = importlib.import_module(PKG + ".core.overlay")
 window_overlay_mod = importlib.import_module(PKG + ".core.window_overlay")
 geomod = importlib.import_module(PKG + ".core.geometry")
 wt = importlib.import_module(PKG + ".core.window_tool")
+library = importlib.import_module(PKG + ".core.library")
 import openstudio as osm  # noqa: E402
 
 
@@ -867,6 +868,90 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(
             bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.3, scope="STORY", story="Nope"), {"CANCELLED"}
         )
+
+    def _pick(self, values, wanted):
+        return str(values.index(wanted))
+
+    def test_standard_space_types_and_construction_sets(self):
+        idx = library.indexes()
+        self.assertEqual(set(idx), {"necb2020", "ashrae_90_1_2019"})
+        self.assertEqual(len(idx["necb2020"]["space_types"]), 307)
+        self.assertEqual(len(idx["ashrae_90_1_2019"]["construction_sets"]), 7 * 19)
+        a, b = self._box(floors=2)
+        sp = bpy.context.scene.openstudio
+
+        def select(obj):
+            for o in bpy.context.selected_objects:
+                o.select_set(False)
+            obj.select_set(True)
+            bpy.context.view_layer.objects.active = obj
+
+        bts = library.building_types("necb2020")
+        bt = self._pick(bts, "Space function")
+        names = [i["space_type"] for i in library.space_types("necb2020", "Space function")]
+        select(a)
+        ok = bpy.ops.openstudio.assign_standard_space_type(
+            "EXEC_DEFAULT", library="necb2020", building_type=bt,
+            space_type=self._pick(names, "Office open plan"), apply_to="SELECTED",
+        )
+        self.assertEqual(ok, {"FINISHED"})
+        self.assertEqual(a.openstudio.space_type, "NECB 2020 - Office open plan")
+        self.assertIn("NECB 2020 - Office open plan", sp.space_types)
+        # building default: a 90.1 space type, inherited by space b
+        bts = library.building_types("ashrae_90_1_2019")
+        office = [i["space_type"] for i in library.space_types("ashrae_90_1_2019", "Office")]
+        bpy.ops.openstudio.assign_standard_space_type(
+            "EXEC_DEFAULT", library="ashrae_90_1_2019", building_type=self._pick(bts, "Office"),
+            space_type=self._pick(office, "WholeBuilding - Md Office"), apply_to="BUILDING",
+        )
+        self.assertEqual(sp.building_space_type, "90.1-2019 - Office - WholeBuilding - Md Office")
+        cats = [i["category"] for i in library.construction_sets("necb2020", "6")]
+        bpy.ops.openstudio.assign_standard_construction_set(
+            "EXEC_DEFAULT", library="necb2020", climate_zone="6", construction_set="0", apply_to="BUILDING",
+        )
+        self.assertEqual(sp.building_construction_set, "NECB 2020 - Climate Zone 6 (HDD 4000-4999)")
+        self.assertEqual(len(cats), 1)
+        select(b)
+        bpy.ops.openstudio.assign_standard_construction_set(
+            "EXEC_DEFAULT", library="ashrae_90_1_2019", climate_zone="4A", construction_set="1", apply_to="SELECTED",
+        )
+        self.assertEqual(b.openstudio.construction_set,
+                         "90.1-2019 - CZ 4A - Nonresidential - Steel-framed walls, insulated roof deck")
+        # Render By Space Type: the standard's colour, and b shows the building's
+        sp.render_mode = "SPACE_TYPE"
+        self.assertEqual(materials_mod.space_face_keys(b, bpy.context.scene, "SPACE_TYPE")[0], sp.building_space_type)
+        self.assertIsNone(library.rgb("NECB 2020 - Office open plan"), "NECB's all-white colour is skipped")
+        md = "90.1-2019 - Office - WholeBuilding - Md Office"
+        rgb = library.rgb(md)
+        self.assertIsNotNone(rgb)
+        lin = materials_mod.default_color("SPACE_TYPE", md)
+        self.assertAlmostEqual(lin[0], materials_mod._srgb_to_linear(rgb)[0], places=6)
+
+        out = os.path.join(self.tmp, "standards.osm")
+        for _ in range(2):  # the second export updates the first in place: nothing duplicated
+            osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)  # keep alive: SWIG objects die with their model
+        self.assertEqual(sorted(s.nameString() for s in model.getSpaceTypes()),
+                         ["90.1-2019 - Office - WholeBuilding - Md Office", "NECB 2020 - Office open plan"])
+        st = model.getSpaceTypeByName("NECB 2020 - Office open plan").get()
+        self.assertAlmostEqual(st.lightingPowerPerFloorArea().get(), 6.6, places=1)
+        self.assertTrue(st.designSpecificationOutdoorAir().is_initialized())
+        self.assertEqual(len(st.people()), 1)
+        bldg = model.getBuilding()
+        self.assertEqual(bldg.spaceType().get().nameString(), sp.building_space_type)
+        self.assertEqual(bldg.defaultConstructionSet().get().nameString(), sp.building_construction_set)
+        spaces = {s.nameString(): s for s in model.getSpaces()}
+        sa, sb = spaces[a.openstudio.os_name], spaces[b.openstudio.os_name]
+        self.assertEqual(sa.spaceType().get().nameString(), "NECB 2020 - Office open plan")
+        self.assertTrue(sb.isSpaceTypeDefaulted())
+        self.assertEqual(sb.spaceType().get().nameString(), sp.building_space_type)
+        self.assertEqual(sb.defaultConstructionSet().get().nameString(), b.openstudio.construction_set)
+        names = [s.nameString() for s in model.getScheduleRulesets()]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertFalse([n for n in names if n.endswith(" 1")], "schedules copied twice")
+        # walls get their construction from the sets: NECB zone 6 wall U = 0.240 W/m2-K
+        wall = next(s for s in sa.surfaces() if s.surfaceType() == "Wall" and s.outsideBoundaryCondition() == "Outdoors")
+        self.assertEqual(wall.construction().get().nameString(), "BTAP-Ext-Wall-Mass:U-0.24")
 
     def _face(self, space, pick):
         faces = sm.world_faces(space)

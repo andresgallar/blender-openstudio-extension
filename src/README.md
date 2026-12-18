@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.4.3)
+# OpenStudio for Blender (v0.4.4)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.4.3.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.4.4.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -103,6 +103,31 @@ and position in the *Draw Window* panel at the bottom left of the viewport), **S
 Spaces**, **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
 stories, space types, construction sets and constructions are picked from dropdowns that
 are filled from the imported model.
+
+## Standard space types and construction sets (v0.4.4)
+
+*Space Attributes ▸ Standard Space Type* and *Standard Construction Set* assign items from
+two bundled libraries, generated from [openstudio-standards](https://github.com/NatLabRockies/openstudio-standards):
+
+| Library | Space types | Construction sets |
+| --- | --- | --- |
+| **NECB 2020** | 307: 34 whole-building types and 273 space functions | 6, one per NECB climate zone (4, 5, 6, 7A, 7B, 8), U-values from NECB 2020 Table 3.2.2.x by HDD |
+| **ASHRAE 90.1-2019** | 263, by prototype building type | 133: 19 climate zones (0A-8) × 7 wall/roof/category combinations |
+
+Pick the standard, then a building type and space type (or a climate zone and
+construction), and apply it to the **selected spaces** or as the **building default**
+(used by every space that has none). The building defaults are also under *Building Name*
+in the main panel. Space types carry people, lighting, equipment, outdoor air, schedules
+and the standard's rendering colour (90.1; NECB has none). Nothing is copied into the
+model until export: then only the items used are cloned in, with their schedules,
+constructions and materials, shared rather than duplicated.
+
+Sources: 90.1-2019 from the `develop` branch (openstudio-standards 0.8.7, commit 2094994);
+NECB 2020 from openstudio-standards 0.8.5 bundled with OpenStudio 3.11.0, whose NECB 2020
+data is identical to the `nrcan_nrc` branch (commit 327689b). 90.1-2019 is the newest 90.1
+in openstudio-standards. NECB construction names carry a U-value label one decimal off
+(e.g. `U=0.190` for 1.90 W/m²K); the values themselves are correct. Regenerate with
+`tools/build_standards_library.rb` (see its header).
 
 ## Inspecting the model (v0.4)
 

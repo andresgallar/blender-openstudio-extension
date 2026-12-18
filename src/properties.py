@@ -125,6 +125,12 @@ def _render_mode_update(self, context):
     materials.apply_render_mode(context, self.render_mode)
 
 
+def _repaint_update(self, context):
+    from .core import materials
+
+    materials.apply_render_mode(context, self.render_mode)
+
+
 def _live_color(self, context):
     from .core import materials
 
@@ -277,6 +283,17 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     building_name: StringProperty(
         name="Building Name",
         default="Building 1",
+    )
+    building_space_type: StringProperty(
+        name="Building Space Type",
+        description="Default space type of the building: used by spaces that have none",
+        default="",
+        update=_repaint_update,
+    )
+    building_construction_set: StringProperty(
+        name="Building Construction Set",
+        description="Default construction set of the building: used by spaces and surfaces that have none",
+        default="",
     )
     north_axis: FloatProperty(
         name="North Axis (°)",

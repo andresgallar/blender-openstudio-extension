@@ -204,6 +204,12 @@ change *Shading Type* to *Site* in the **Inspector**.
 - **One surface's type, boundary or construction:** `Tab` into the space, select faces,
   and use the **Inspector** panel.
 
+**Standard space types and constructions.** *Space Attributes ▸ Standard Space Type*:
+choose *NECB 2020* or *ASHRAE 90.1-2019*, a building type and a space type, then *Selected
+Spaces* (click them in Object Mode first) or *Building Default*. *Standard Construction
+Set* works the same way with a climate zone; set it once as the building default. Loads,
+schedules and constructions are written into the `.osm` on export.
+
 ## 10. Checking the model
 
 - **Render By & Show:** colour by surface type, boundary, zone, story and more. The

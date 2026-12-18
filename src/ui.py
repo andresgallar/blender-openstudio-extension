@@ -30,6 +30,8 @@ class OS_PT_MainPanel(bpy.types.Panel):
 
         box = layout.box()
         box.prop(s_props, "building_name")
+        box.prop_search(s_props, "building_space_type", s_props, "space_types", text="Space Type")
+        box.prop_search(s_props, "building_construction_set", s_props, "construction_sets", text="Construction Set")
         box.prop(s_props, "site_name")
         box.prop(s_props, "tolerance")
         box.prop(s_props, "ground_level")
@@ -75,6 +77,9 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         box.label(text="Space Attributes", icon="PROPERTIES")
         col = box.column(align=True)
         col.operator("openstudio.set_space_attributes", icon="PRESET")
+        row = col.row(align=True)
+        row.operator("openstudio.assign_standard_space_type", icon="ASSET_MANAGER")
+        row.operator("openstudio.assign_standard_construction_set", icon="MOD_BUILD")
         col.operator("openstudio.zone_per_space", icon="OUTLINER_COLLECTION")
         row = col.row(align=True)
         for kind, label in (("thermal_zones", "Zone"), ("building_stories", "Story"), ("space_types", "Space Type")):

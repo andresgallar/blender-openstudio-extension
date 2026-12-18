@@ -85,7 +85,17 @@ def default_color(mode: str, key: str):
         return SURFACE_TYPE_COLORS.get(key, _color_from_key(key))
     if mode == "BOUNDARY_CONDITION":
         return BOUNDARY_COLORS.get(key) or SURFACE_TYPE_COLORS.get(key) or _color_from_key(key)
+    if mode == "SPACE_TYPE":
+        from . import library  # standard space types keep their openstudio-standards colour
+
+        rgb = library.rgb(key)
+        if rgb is not None:
+            return (*_srgb_to_linear(rgb), 1.0)
     return _color_from_key(key)
+
+
+def _srgb_to_linear(rgb):
+    return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb)
 
 
 def override_key(mode: str, key: str) -> str:
@@ -135,7 +145,14 @@ def object_key(obj, scene, mode: str) -> str:
     if p.role == "SHADING_SURFACE" and p.shading_type != "Space":
         return f"({p.shading_type} shading)"
     space = space_of(obj, scene)
-    return _name_key(getattr(space.openstudio, _SPACE_ATTR[mode])) if space else UNASSIGNED_KEY
+    return _space_key(space, scene, mode) if space else UNASSIGNED_KEY
+
+
+def _space_key(space, scene, mode: str) -> str:
+    value = getattr(space.openstudio, _SPACE_ATTR[mode])
+    if not value and mode == "SPACE_TYPE":  # spaces without one use the building's
+        value = scene.openstudio.building_space_type
+    return _name_key(value)
 
 
 def space_face_keys(obj, scene, mode: str) -> List[str]:
@@ -143,7 +160,7 @@ def space_face_keys(obj, scene, mode: str) -> List[str]:
 
     n = len(obj.data.polygons)
     if mode in NAME_MODES:
-        return [_name_key(getattr(obj.openstudio, _SPACE_ATTR[mode]))] * n
+        return [_space_key(obj, scene, mode)] * n
     if mode == "CONSTRUCTION":
         return [r.construction or INHERITED_KEY for r in sm.ensure_face_records(obj)]
     infos = sm.face_infos(obj, scene)
