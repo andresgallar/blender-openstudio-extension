@@ -143,7 +143,22 @@ window per exterior wall. Floors, roofs and interior walls are ignored. With *Re
 Existing Windows* on, a wall's old windows are removed first. Walls that have a door
 are skipped.
 
-**By hand.**
+**Draw Window.** Click **Draw Window**, then in the viewport:
+
+- **Drag** a rectangle on a wall. The wall under the mouse is outlined in yellow and the
+  window is previewed in blue. Release to place it.
+- Or **click** once for a standard window: 1.2 × 1.5 m with a 0.9 m sill, centred on the
+  click.
+- `Esc` or right-click cancels. You can still orbit, pan and zoom while drawing.
+
+The window is created, tagged and attached to the wall. To set exact sizes, open the
+**Draw Window** panel at the bottom left of the viewport (it appears after drawing):
+*Type* (window, door, skylight...), *Width*, *Height*, *Sill Height* (from the bottom of
+the wall) and *From Left Edge* (seen from outside). Choose *Door* there and set the sill to
+0 for a door. A window on a roof becomes a skylight. Windows are kept inside the wall,
+and floors are refused. Click **Draw Window** again for the next one.
+
+**By hand.** Any flat face works, for example one copied from the wall:
 1. Edit the space (`Tab`), face mode (`3`), and click the wall.
 2. `Shift+D`, then right-click to drop the copy in place.
 3. `P ▸ Selection`: the copy becomes its own object. `Tab` out.

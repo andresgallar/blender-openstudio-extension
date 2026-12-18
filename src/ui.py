@@ -67,6 +67,7 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         box.label(text="Windows, Doors & Shading", icon="MOD_BOOLEAN")
         col = box.column(align=True)
         col.operator("openstudio.add_windows_wwr", icon="MESH_GRID")
+        col.operator("openstudio.draw_window", icon="GREASEPENCIL")
         col.operator("openstudio.tag_subsurface", icon="MESH_PLANE")
         col.operator("openstudio.tag_shading", icon="LIGHT_SUN")
 

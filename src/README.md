@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.4.2)
+# OpenStudio for Blender (v0.4.3)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.4.2.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.4.3.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -97,7 +97,9 @@ as usual (extrude, knife, loop cut, inset): new faces become new surfaces on exp
 
 Modeling tools: **Create Spaces from Diagram** (extrude flat faces by floor height and
 number of floors, with stories, optional zone per space and matching), **Add Windows by
-WWR** (OpenStudio `setWindowToWallRatio`, with sill height), **Set Attributes for Selected
+WWR** (OpenStudio `setWindowToWallRatio`, with sill height), **Draw Window** (drag a
+rectangle on a wall or roof, or click for a standard size; then set width, height, sill
+and position in the *Draw Window* panel at the bottom left of the viewport), **Set Attributes for Selected
 Spaces**, **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
 stories, space types, construction sets and constructions are picked from dropdowns that
 are filled from the imported model.

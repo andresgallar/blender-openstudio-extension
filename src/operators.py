@@ -194,6 +194,234 @@ class OS_OT_TagSubSurface(bpy.types.Operator):
         return {"FINISHED"}
 
 
+def _view3d_window(context, event):
+    """The 3D viewport region under the mouse (in the operator's area) and its region data."""
+    area = context.area
+    if area is None or area.type != "VIEW_3D":
+        return None, None
+    for region in area.regions:
+        if region.type == "WINDOW" and (
+            region.x <= event.mouse_x < region.x + region.width
+            and region.y <= event.mouse_y < region.y + region.height
+        ):
+            return region, area.spaces.active.region_3d
+    return None, None
+
+
+def _mouse_ray(region, rv3d, event):
+    from bpy_extras import view3d_utils
+
+    co = (event.mouse_x - region.x, event.mouse_y - region.y)
+    origin = view3d_utils.region_2d_to_origin_3d(region, rv3d, co)
+    direction = view3d_utils.region_2d_to_vector_3d(region, rv3d, co)
+    return origin, direction
+
+
+def _hit_space_face(context, origin, direction):
+    """(space, face index) nearest along the ray, ignoring windows and shading."""
+    best = (None, -1, float("inf"))
+    for obj in context.visible_objects:
+        if not sm.is_space_mesh(obj) or obj.mode == "EDIT":
+            continue
+        inv = obj.matrix_world.inverted()
+        o_local = inv @ origin
+        d_local = (inv.to_3x3() @ direction).normalized()
+        ok, loc, _n, idx = obj.ray_cast(o_local, d_local)
+        if ok:
+            dist = (obj.matrix_world @ loc - origin).length
+            if dist < best[2]:
+                best = (obj, idx, dist)
+    return best[0], best[1]
+
+
+def _plane_point(origin, direction, frame):
+    from mathutils.geometry import intersect_line_plane
+
+    p = intersect_line_plane(origin, origin + direction, frame.to_3d(0.0, 0.0), frame.normal)
+    return None if p is None else frame.to_2d(p)
+
+
+class OS_OT_DrawWindow(bpy.types.Operator):
+    """Draw a window, door or skylight on a wall or roof: drag a rectangle, or click for a standard size"""
+
+    bl_idname = "openstudio.draw_window"
+    bl_label = "Draw Window"
+    bl_options = {"REGISTER", "UNDO"}
+
+    space: StringProperty(name="Space", options={"HIDDEN", "SKIP_SAVE"})
+    face_index: IntProperty(name="Face", default=-1, options={"HIDDEN", "SKIP_SAVE"})
+    sub_surface_type: EnumProperty(name="Type", items=SUB_SURFACE_TYPE_ITEMS, default="FixedWindow")
+    width: FloatProperty(name="Width", default=1.2, min=0.05, unit="LENGTH", subtype="DISTANCE")
+    height: FloatProperty(name="Height", default=1.5, min=0.05, unit="LENGTH", subtype="DISTANCE")
+    sill: FloatProperty(name="Sill Height", default=0.9, min=0.0, unit="LENGTH", subtype="DISTANCE",
+                        description="From the bottom of the wall to the bottom of the window")
+    offset: FloatProperty(name="From Left Edge", default=0.0, min=0.0, unit="LENGTH", subtype="DISTANCE",
+                          description="From the left edge of the wall (seen from outside) to the window")
+
+    @classmethod
+    def poll(cls, context):
+        return any(sm.is_space_mesh(o) for o in context.scene.objects)
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        for name in ("sub_surface_type", "width", "height", "sill", "offset"):
+            layout.prop(self, name)
+
+    # -- placing -----------------------------------------------------------------------
+
+    def execute(self, context):
+        from .core import window_tool as wt
+
+        space = context.scene.objects.get(self.space)
+        if space is None or not sm.is_space_mesh(space):
+            self.report({"ERROR"}, "Draw Window: click on a wall of a space in the viewport.")
+            return {"CANCELLED"}
+        if context.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        try:
+            obj = wt.add_window(
+                context, space, self.face_index, self.offset, self.sill, self.width, self.height,
+                self.sub_surface_type,
+            )
+        except ValueError as exc:
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
+        for o in context.selected_objects:
+            o.select_set(False)
+        obj.select_set(True)
+        context.view_layer.objects.active = obj
+        self.report({"INFO"}, f"Added {self.sub_surface_type} '{obj.name}' on space '{space.openstudio.os_name}'. "
+                              "Adjust its size in the Draw Window panel (bottom left).")
+        return {"FINISHED"}
+
+    # -- interactive -------------------------------------------------------------------
+
+    def invoke(self, context, event):
+        if context.area is None or context.area.type != "VIEW_3D":
+            self.report({"ERROR"}, "Draw Window runs from the 3D Viewport.")
+            return {"CANCELLED"}
+        if context.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        self._hover = None  # (space, face index, frame)
+        self._start = None  # 2D drag start on the face
+        self._now = None
+        self._handle = bpy.types.SpaceView3D.draw_handler_add(self._draw_preview, (), "WINDOW", "POST_VIEW")
+        context.window.cursor_modal_set("CROSSHAIR")
+        self._status(context)
+        context.window_manager.modal_handler_add(self)
+        return {"RUNNING_MODAL"}
+
+    def _status(self, context):
+        if self._start is None:
+            text = "Draw Window: drag on a wall to draw a window · click for a standard size · Esc to cancel"
+        else:
+            text = "Draw Window: release to place the window · Esc to cancel"
+        context.area.header_text_set(text)
+
+    def _finish(self, context):
+        if getattr(self, "_handle", None) is not None:
+            bpy.types.SpaceView3D.draw_handler_remove(self._handle, "WINDOW")
+            self._handle = None
+        context.window.cursor_modal_restore()
+        if context.area:
+            context.area.header_text_set(None)
+            context.area.tag_redraw()
+
+    def _update_hover(self, context, event):
+        from .core import window_tool as wt
+
+        region, rv3d = _view3d_window(context, event)
+        if region is None:
+            return False
+        origin, direction = _mouse_ray(region, rv3d, event)
+        if self._start is None:
+            space, idx = _hit_space_face(context, origin, direction)
+            frame = wt.space_face_frame(space, idx) if space is not None else None
+            self._hover = (space, idx, frame) if frame is not None else None
+        if self._hover is not None:
+            self._now = _plane_point(origin, direction, self._hover[2])
+        return True
+
+    def modal(self, context, event):
+        from .core import window_tool as wt
+
+        context.area.tag_redraw()
+        if event.type in {"ESC", "RIGHTMOUSE"} and event.value == "PRESS":
+            self._finish(context)
+            return {"CANCELLED"}
+        if event.type in {"MIDDLEMOUSE", "WHEELUPMOUSE", "WHEELDOWNMOUSE", "TRACKPADPAN", "TRACKPADZOOM"} or (
+            event.type.startswith("NDOF")
+        ):
+            return {"PASS_THROUGH"}
+        if event.type == "MOUSEMOVE":
+            self._update_hover(context, event)
+            return {"RUNNING_MODAL"}
+        if event.type != "LEFTMOUSE":
+            return {"RUNNING_MODAL"}
+
+        if event.value == "PRESS":
+            if not self._update_hover(context, event):
+                return {"RUNNING_MODAL"}
+            if self._hover is None or self._now is None:
+                self.report({"WARNING"}, "Click on a wall or roof of a space.")
+                return {"RUNNING_MODAL"}
+            if self._hover[2].kind == "floor":
+                self.report({"WARNING"}, "Windows can't go on floors. Click on a wall or roof.")
+                return {"RUNNING_MODAL"}
+            self._start = self._now
+            self._status(context)
+            return {"RUNNING_MODAL"}
+
+        if event.value == "RELEASE" and self._start is not None:
+            self._update_hover(context, event)
+            space, idx, frame = self._hover
+            end = self._now or self._start
+            stype = wt.default_type_for(frame, self.sub_surface_type)
+            rect = wt.rect_from_drag(self._start, end)
+            if rect[2] < wt.MIN_SIZE or rect[3] < wt.MIN_SIZE:
+                rect = wt.rect_from_click(frame, self._start, stype)
+            rect = wt.fit_inside(frame, *rect)
+            self._finish(context)
+            self.space, self.face_index, self.sub_surface_type = space.name, idx, stype
+            self.offset, self.sill, self.width, self.height = rect
+            return self.execute(context)
+        return {"RUNNING_MODAL"}
+
+    def _draw_preview(self):
+        import gpu
+        from gpu_extras.batch import batch_for_shader
+
+        from .core import window_tool as wt
+
+        if self._hover is None:
+            return
+        _space, _idx, frame = self._hover
+        lift = frame.normal * 0.002
+        shader = gpu.shader.from_builtin("UNIFORM_COLOR")
+        gpu.state.blend_set("ALPHA")
+        gpu.state.depth_test_set("NONE")
+        gpu.state.line_width_set(2.0)
+        outline = [tuple(p + lift) for p in frame.pts]
+        edges = [(outline[i], outline[(i + 1) % len(outline)]) for i in range(len(outline))]
+        ok = frame.kind != "floor"
+        batch = batch_for_shader(shader, "LINES", {"pos": [p for e in edges for p in e]})
+        shader.uniform_float("color", (1.0, 0.8, 0.1, 0.9) if ok else (0.9, 0.2, 0.2, 0.9))
+        batch.draw(shader)
+        if self._start is not None and self._now is not None:
+            rect = wt.fit_inside(frame, *wt.rect_from_drag(self._start, self._now))
+            c = [tuple(p + lift * 2) for p in wt.rect_corners(frame, *rect)]
+            fill = batch_for_shader(shader, "TRIS", {"pos": [c[0], c[1], c[2], c[0], c[2], c[3]]})
+            shader.uniform_float("color", (0.35, 0.7, 1.0, 0.45))
+            fill.draw(shader)
+            line = batch_for_shader(shader, "LINES", {"pos": [c[0], c[1], c[1], c[2], c[2], c[3], c[3], c[0]]})
+            shader.uniform_float("color", (0.2, 0.55, 1.0, 1.0))
+            line.draw(shader)
+        gpu.state.line_width_set(1.0)
+        gpu.state.depth_test_set("NONE")
+        gpu.state.blend_set("NONE")
+
+
 class OS_OT_TagShading(bpy.types.Operator):
     """Tag the active mesh as an OpenStudio Shading Surface"""
 
@@ -942,6 +1170,7 @@ _CLASSES = (
     OS_OT_FlipNormals,
     OS_OT_SpacesFromDiagram,
     OS_OT_AddWindowsWWR,
+    OS_OT_DrawWindow,
     OS_OT_SetSpaceAttributes,
     OS_OT_ZonePerSpace,
     OS_OT_NewRegistryItem,

@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "openstudio_blender"
-version = "0.4.2"
+version = "0.4.3"
 name = "OpenStudio for Blender"
 tagline = "Build and edit OpenStudio (.osm) building energy models"
 maintainer = "OpenStudio Blender Contributors"

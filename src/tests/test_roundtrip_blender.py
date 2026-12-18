@@ -37,6 +37,7 @@ inspect_mod = importlib.import_module(PKG + ".core.inspect")
 overlay_mod = importlib.import_module(PKG + ".core.overlay")
 window_overlay_mod = importlib.import_module(PKG + ".core.window_overlay")
 geomod = importlib.import_module(PKG + ".core.geometry")
+wt = importlib.import_module(PKG + ".core.window_tool")
 import openstudio as osm  # noqa: E402
 
 
@@ -866,6 +867,60 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(
             bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.3, scope="STORY", story="Nope"), {"CANCELLED"}
         )
+
+    def _face(self, space, pick):
+        faces = sm.world_faces(space)
+        return max(range(len(faces)), key=lambda i: pick(wt.FaceFrame(faces[i]).normal))
+
+    def test_draw_window_on_wall_and_roof(self):
+        space = self._box()[0]
+        south = self._face(space, lambda n: -n.y)
+        frame = wt.space_face_frame(space, south)
+        self.assertEqual(frame.kind, "wall")
+        self.assertAlmostEqual(frame.width, 10.0, places=4)
+        self.assertAlmostEqual(frame.height, 3.0, places=4)
+        self.assertAlmostEqual(frame.right.x, 1.0, places=6)  # seen from the south: x runs east
+        x, y = frame.to_2d(frame.to_3d(2.5, 1.0))
+        self.assertAlmostEqual(x, 2.5, places=5)
+        self.assertAlmostEqual(y, 1.0, places=5)
+        self.assertEqual(wt.rect_from_drag((4, 2), (1, 0.5)), (1, 0.5, 3, 1.5))
+        # click: standard 1.2 x 1.5 window centred on the click, 0.9 m sill
+        self.assertEqual(wt.rect_from_click(frame, (5.0, 1.0), "FixedWindow"), (4.4, 0.9, 1.2, 1.5))
+
+        ok = bpy.ops.openstudio.draw_window(
+            "EXEC_DEFAULT", space=space.name, face_index=south, offset=2.0, sill=0.9, width=3.0, height=1.5
+        )
+        self.assertEqual(ok, {"FINISHED"})
+        win = bpy.context.active_object
+        self.assertEqual(win.openstudio.role, "SUB_SURFACE")
+        self.assertIs(win.parent, space)
+        # too big and outside the wall: clamped inside it
+        bpy.ops.openstudio.draw_window(
+            "EXEC_DEFAULT", space=space.name, face_index=south, offset=8.0, sill=2.0, width=4.0, height=5.0
+        )
+        roof = self._face(space, lambda n: n.z)
+        bpy.ops.openstudio.draw_window(
+            "EXEC_DEFAULT", space=space.name, face_index=roof, offset=4.0, sill=2.0, width=1.0, height=1.0,
+            sub_surface_type="Skylight",
+        )
+        floor = self._face(space, lambda n: -n.z)
+        with self.assertRaisesRegex(RuntimeError, "floors"):  # bpy.ops raises on an ERROR report
+            bpy.ops.openstudio.draw_window("EXEC_DEFAULT", space=space.name, face_index=floor)
+
+        out = os.path.join(self.tmp, "drawn.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)  # keep alive: SWIG objects die with their model
+        subs = sorted(model.getSubSurfaces(), key=lambda s: s.grossArea())
+        self.assertEqual([s.subSurfaceType() for s in subs], ["Skylight", "FixedWindow", "FixedWindow"])
+        self.assertAlmostEqual(subs[1].grossArea(), 4.5, places=3)
+        self.assertAlmostEqual(subs[2].grossArea(), 4.0 * (3.0 - 0.04), places=3)
+        for s in subs[1:]:
+            self.assertLess(s.surface().get().outwardNormal().y(), -0.99)
+            self.assertGreater(s.outwardNormal().dot(s.surface().get().outwardNormal()), 0.99)
+        self.assertGreater(subs[0].surface().get().outwardNormal().z(), 0.99)
+        xs = sorted(p[0] for p in _pt_list(_abs_points(subs[1], subs[1].space().get().transformation())))
+        self.assertAlmostEqual(xs[0], 2.0, places=3)
+        self.assertAlmostEqual(xs[-1], 5.0, places=3)
 
     def test_workflow_file(self):
         import json
