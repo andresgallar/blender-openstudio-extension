@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.4.6)
+# OpenStudio for Blender (v0.5.0)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -6,14 +6,14 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 
 - **Blender**: 5.3.1 (or 5.2 LTS / 4.2+; Python 3.13 on Blender 5.1+)
 - **OpenStudio Python SDK**: `openstudio==3.11.0`
-- **Optional**: OpenStudio Application / CLI (`openstudio` executable) for running EnergyPlus simulations from the **Simulation (CLI)** panel
+- **Optional**: the [OpenStudio Application](https://openstudiocoalition.org/) (1.11 for OpenStudio 3.11), for **Open in OpenStudio**
 
 ## Installation
 
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.4.6.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.5.0.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -45,8 +45,10 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
      ```
      Then in Blender: **Edit → Preferences → Get Extensions → OpenStudio for Blender → Extra Python Site-Packages**, point it to `~/openstudio-venv/lib/python3.13/site-packages` (or `Lib\site-packages` on Windows).
 
-3. **Optional: Configure OpenStudio CLI**
-   - Set **OpenStudio CLI Path** in Extension Preferences if `openstudio` is not already on your system `PATH`.
+3. **Optional: OpenStudio Application**
+   - **Open in OpenStudio** finds the newest installed OpenStudio Application by itself
+     (e.g. `C:\openstudioapplication-1.11.1\bin\OpenStudioApp.exe`). If yours is somewhere
+     else, set **OpenStudio Application** in Extension Preferences.
 
 ## Running Tests
 
@@ -131,7 +133,16 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
 (e.g. `U=0.190` for 1.90 W/m²K); the values themselves are correct. Regenerate with
 `tools/build_standards_library.rb` (see its header).
 
-## Inspecting the model (v0.4)
+## Inspecting the model (v0.4, v0.5)
+
+- **Isolate Selected Spaces** (Render By & Show): shows only the selected spaces, with
+  their windows and shading; select a window to isolate its space. **Show All** brings
+  everything back.
+- **Editing a Space** (*View* box): while a space is in Edit Mode (`Tab`), the rest of the
+  model is shown as **Wireframe** (default; you can still snap to it), **Hidden**, or as
+  usual (**Show**). It comes back when you leave Edit Mode, also after saving in Edit Mode.
+- **X-Ray** (*View* box, or `Alt+Z`): see through walls, and select faces behind them in
+  Edit Mode. *Alpha* sets how see-through.
 
 - **Render By & Show**: the legend lists every colour key with its face count. Click a
   swatch to change a colour (saved per mode; *Reset Colours* undoes it). Colours update
@@ -169,5 +180,5 @@ Untick **Keep Model Data** in the export dialog to write geometry into a brand-n
 - **Viewport Render By** modes: Surface Type, Boundary Condition, Thermal Zone, Space Type, Building Story, Construction, Face Orientation
 - **Authoring Tools**: New Space from Mesh (welds vertices, merges coplanar/triangulated faces, outward normals for concave shapes, Ground/Outdoors from the scene **Ground Level**), Tag as Sub-Surface, Tag as Shading Surface, Flip Normals
 - **Geometry QA**: Planarity, duplicate vertex, and degenerate face validation; interior surface matching; SDK-backed `intersectSurfaces` + `matchSurfaces`
-- **Simulation (CLI)**: Writes a `workflow.osw` next to the model (`<model>_sim/`) and runs
-  `openstudio run -w` in the background; **Open Results** opens the HTML report
+- **Open in OpenStudio**: saves the model to its linked `.osm` (asking for a file the
+  first time) and opens it in the OpenStudio Application, for loads, HVAC and simulation

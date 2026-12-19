@@ -27,6 +27,7 @@ class OS_PT_MainPanel(bpy.types.Panel):
         col = layout.column(align=True)
         col.operator("openstudio.import_osm", icon="IMPORT")
         col.operator("openstudio.export_osm", icon="EXPORT")
+        col.operator("openstudio.open_in_openstudio", icon="WINDOW")
 
         box = layout.box()
         box.prop(s_props, "building_name")
@@ -223,8 +224,26 @@ class OS_PT_RenderPanel(bpy.types.Panel):
         grid.prop(sp, "show_shading")
         grid.prop(sp, "show_partitions")
         box.prop_search(sp, "story_filter", sp, "building_stories", text="Only Story")
+        row = box.row(align=True)
+        row.operator("openstudio.isolate_spaces", icon="SELECT_SET")
+        row.operator("openstudio.show_all", icon="HIDE_OFF")
+        if sp.isolated_spaces:
+            n = len(sp.isolated_spaces.split("\n"))
+            box.label(text=f"Isolated: {n} space(s)", icon="FILTER")
+
+        box = layout.box()
+        box.label(text="View", icon="VIEW3D")
+        shading = getattr(context.space_data, "shading", None)
+        if shading is not None:
+            row = box.row(align=True)
+            if shading.type == "WIREFRAME":
+                row.prop(shading, "show_xray_wireframe", text="X-Ray (Alt+Z)", toggle=True)
+                row.prop(shading, "xray_alpha_wireframe", text="Alpha")
+            else:
+                row.prop(shading, "show_xray", text="X-Ray (Alt+Z)", toggle=True)
+                row.prop(shading, "xray_alpha", text="Alpha")
+        box.prop(sp, "edit_context", text="Editing a Space")
         box.prop(sp, "draw_windows_on_top")
-        box.operator("openstudio.show_all", icon="HIDE_OFF")
 
 
 class OS_UL_Issues(bpy.types.UIList):
@@ -319,6 +338,7 @@ class OS_PT_SitePanel(bpy.types.Panel):
         col.prop(sp, "longitude")
         col.prop(sp, "time_zone")
         col.prop(sp, "elevation")
+        layout.prop(sp, "epw_filepath")
         layout.operator("openstudio.site_from_epw", icon="WORLD")
         layout.prop(sp, "north_axis")
         row = layout.row(align=True)
@@ -326,27 +346,6 @@ class OS_PT_SitePanel(bpy.types.Panel):
         sub = row.row()
         sub.enabled = sp.show_north_arrow
         sub.prop(sp, "north_arrow_size", text="")
-
-
-class OS_PT_SimulationPanel(bpy.types.Panel):
-    bl_label = "Simulation (CLI)"
-    bl_idname = "OS_PT_simulation_panel"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "OpenStudio"
-    bl_parent_id = "OS_PT_main_panel"
-    bl_options = {"DEFAULT_CLOSED"}
-
-    def draw(self, context):
-        layout = self.layout
-        s_props = context.scene.openstudio
-        layout.prop(s_props, "osm_filepath")
-        layout.prop(s_props, "epw_filepath")
-        layout.prop(s_props, "export_before_run")
-        row = layout.row(align=True)
-        row.operator("openstudio.run_cli", icon="PLAY")
-        row.operator("openstudio.stop_simulation", icon="CANCEL", text="")
-        layout.operator("openstudio.open_results", icon="URL")
 
 
 def menu_func_import(self, context):
@@ -366,7 +365,6 @@ _CLASSES = (
     OS_PT_ValidationPanel,
     OS_PT_SummaryPanel,
     OS_PT_SitePanel,
-    OS_PT_SimulationPanel,
 )
 
 

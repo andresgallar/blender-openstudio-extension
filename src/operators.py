@@ -93,6 +93,57 @@ class OS_OT_ExportOSM(bpy.types.Operator, ExportHelper):
             return {"CANCELLED"}
 
 
+class OS_OT_OpenInOpenStudio(bpy.types.Operator, ExportHelper):
+    """Save the model to its linked .osm (asking for a file the first time) and open it in the OpenStudio Application"""
+
+    bl_idname = "openstudio.open_in_openstudio"
+    bl_label = "Open in OpenStudio"
+    bl_options = {"REGISTER"}
+
+    filename_ext = ".osm"
+    filter_glob: StringProperty(default="*.osm", options={"HIDDEN"})
+
+    def invoke(self, context, event):
+        linked = context.scene.openstudio.osm_filepath
+        if linked:
+            self.filepath = bpy.path.abspath(linked)
+            return self.execute(context)
+        return super().invoke(context, event)
+
+    def execute(self, context):
+        from .core import osapp
+
+        if not sdk.is_available():
+            self.report({"ERROR"}, "OpenStudio SDK not installed. See Extension Preferences.")
+            return {"CANCELLED"}
+        prefs = sdk._get_addon_prefs()
+        app = osapp.find_app(prefs.openstudio_app_path if prefs else "")
+        if not app:
+            self.report(
+                {"ERROR"},
+                "OpenStudio Application not found. Install it from openstudiocoalition.org, "
+                "or set its path in Extension Preferences.",
+            )
+            return {"CANCELLED"}
+        path = bpy.path.abspath(self.filepath)
+        try:
+            counts = osm_io.export_osm(context, path)
+        except Exception as exc:
+            self.report({"ERROR"}, f"Export failed: {exc}")
+            return {"CANCELLED"}
+        for msg in counts["warnings"]:
+            print(f"[OpenStudio export] {msg}")
+        try:
+            osapp.launch(app, path)
+        except OSError as exc:
+            self.report({"ERROR"}, f"Could not start {app}: {exc}")
+            return {"CANCELLED"}
+        msg = f"Saved {os.path.basename(path)} and opened it in the OpenStudio Application."
+        context.scene.openstudio.last_status = msg
+        self.report({"INFO"}, msg + " Save there before exporting from Blender again.")
+        return {"FINISHED"}
+
+
 def _active_mesh(context) -> bool:
     obj = context.active_object
     return obj is not None and obj.type == "MESH"
@@ -1361,113 +1412,30 @@ class OS_OT_ShowAll(bpy.types.Operator):
         with materials.suspended():
             sp.show_spaces = sp.show_sub_surfaces = sp.show_shading = sp.show_partitions = True
             sp.story_filter = ""
+            sp.isolated_spaces = ""
         inspect.apply_filters(context)
         return {"FINISHED"}
 
 
-_SIM = {"proc": None, "osw": "", "log": ""}
+class OS_OT_IsolateSpaces(bpy.types.Operator):
+    """Show only the selected spaces, with their windows and shading; Show All brings the rest back"""
 
-
-class OS_OT_RunCLI(bpy.types.Operator):
-    """Export the model and run it with the OpenStudio CLI in the background"""
-
-    bl_idname = "openstudio.run_cli"
-    bl_label = "Run OpenStudio Simulation"
-    bl_options = {"REGISTER"}
-
-    _timer = None
+    bl_idname = "openstudio.isolate_spaces"
+    bl_label = "Isolate Selected Spaces"
+    bl_options = {"REGISTER", "UNDO"}
 
     @classmethod
     def poll(cls, context):
-        return _SIM["proc"] is None
+        return any(materials.space_of(o, context.scene) for o in context.selected_objects)
 
     def execute(self, context):
-        s_props = context.scene.openstudio
-        if not s_props.osm_filepath:
-            self.report({"ERROR"}, "Export the model to an .osm file first.")
-            return {"CANCELLED"}
-        osm_path = bpy.path.abspath(s_props.osm_filepath)
-        epw_path = bpy.path.abspath(s_props.epw_filepath) if s_props.epw_filepath else ""
-        try:
-            if s_props.export_before_run:
-                if not sdk.is_available():
-                    self.report({"ERROR"}, "OpenStudio SDK not installed.")
-                    return {"CANCELLED"}
-                osm_io.export_osm(context, osm_path)
-            proc, osw, log = operations.start_simulation(osm_path, epw_path)
-        except Exception as exc:
-            self.report({"ERROR"}, str(exc))
-            return {"CANCELLED"}
-
-        _SIM.update(proc=proc, osw=osw, log=log)
-        s_props.last_osw_path = osw
-        s_props.last_status = "Simulation running..."
-        wm = context.window_manager
-        self._timer = wm.event_timer_add(1.0, window=context.window)
-        wm.modal_handler_add(self)
-        self.report({"INFO"}, f"Simulation started. Log: {log}")
-        return {"RUNNING_MODAL"}
-
-    def modal(self, context, event):
-        if event.type != "TIMER":
-            return {"PASS_THROUGH"}
-        proc = _SIM["proc"]
-        if proc is None or proc.poll() is None:
-            return {"PASS_THROUGH"}
-
-        context.window_manager.event_timer_remove(self._timer)
-        handle = getattr(proc, "_os_log_handle", None)
-        if handle:
-            handle.close()
-        code = proc.returncode
-        _SIM["proc"] = None
-        s_props = context.scene.openstudio
-        if code == 0:
-            s_props.last_status = "Simulation completed successfully"
-            self.report({"INFO"}, "OpenStudio simulation completed.")
-        else:
-            s_props.last_status = f"Simulation failed (exit {code}); see cli.log"
-            self.report({"ERROR"}, f"OpenStudio CLI failed (exit {code}). Log: {_SIM['log']}")
-        for area in context.screen.areas if context.screen else ():
-            area.tag_redraw()
-        return {"FINISHED"}
-
-
-class OS_OT_StopSimulation(bpy.types.Operator):
-    """Stop the running OpenStudio simulation"""
-
-    bl_idname = "openstudio.stop_simulation"
-    bl_label = "Stop Simulation"
-
-    @classmethod
-    def poll(cls, context):
-        return _SIM["proc"] is not None
-
-    def execute(self, context):
-        proc = _SIM["proc"]
-        if proc is not None and proc.poll() is None:
-            proc.terminate()
-        return {"FINISHED"}
-
-
-class OS_OT_OpenResults(bpy.types.Operator):
-    """Open the HTML results report of the last simulation"""
-
-    bl_idname = "openstudio.open_results"
-    bl_label = "Open Results"
-
-    @classmethod
-    def poll(cls, context):
-        return bool(context.scene.openstudio.last_osw_path)
-
-    def execute(self, context):
-        osw = bpy.path.abspath(context.scene.openstudio.last_osw_path)
-        report = operations.find_results_report(osw)
-        target = report or os.path.dirname(osw)
-        if not os.path.exists(target):
-            self.report({"ERROR"}, "No results found. Run a simulation first.")
-            return {"CANCELLED"}
-        bpy.ops.wm.url_open(url="file:///" + target.replace("\\", "/"))
+        scene = context.scene
+        names = sorted({s.name for s in (materials.space_of(o, scene) for o in context.selected_objects) if s})
+        scene.openstudio.isolated_spaces = "\n".join(names)
+        shown, hidden = inspect.apply_filters(context)
+        msg = f"Isolated {len(names)} space(s); {hidden} object(s) hidden. Show All brings them back."
+        scene.openstudio.last_status = msg
+        self.report({"INFO"}, msg)
         return {"FINISHED"}
 
 
@@ -1475,6 +1443,7 @@ _CLASSES = (
     OS_OT_RecheckSDK,
     OS_OT_ImportOSM,
     OS_OT_ExportOSM,
+    OS_OT_OpenInOpenStudio,
     OS_OT_CreateSpaceFromMesh,
     OS_OT_FacesFromPlan,
     OS_OT_TagSubSurface,
@@ -1500,9 +1469,7 @@ _CLASSES = (
     OS_OT_SiteFromEPW,
     OS_OT_ResetColors,
     OS_OT_ShowAll,
-    OS_OT_RunCLI,
-    OS_OT_StopSimulation,
-    OS_OT_OpenResults,
+    OS_OT_IsolateSpaces,
 )
 
 

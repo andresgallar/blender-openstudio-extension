@@ -3,7 +3,7 @@
 from . import properties
 from . import operators
 from . import ui
-from .core import materials, overlay, window_overlay
+from .core import edit_context, materials, overlay, window_overlay
 
 
 def register():
@@ -11,9 +11,11 @@ def register():
         module.register()
     materials.register()
     window_overlay.register()
+    edit_context.register()
 
 
 def unregister():
+    edit_context.unregister()
     window_overlay.unregister()
     overlay.unregister()
     materials.unregister()

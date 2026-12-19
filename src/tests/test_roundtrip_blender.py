@@ -39,6 +39,8 @@ window_overlay_mod = importlib.import_module(PKG + ".core.window_overlay")
 geomod = importlib.import_module(PKG + ".core.geometry")
 wt = importlib.import_module(PKG + ".core.window_tool")
 library = importlib.import_module(PKG + ".core.library")
+edit_ctx = importlib.import_module(PKG + ".core.edit_context")
+osapp = importlib.import_module(PKG + ".core.osapp")
 import openstudio as osm  # noqa: E402
 
 
@@ -978,6 +980,62 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(bpy.ops.openstudio.spaces_from_diagram(floor_height=3.0, num_floors=1), {"FINISHED"})
         self.assertIn("Created 3 space(s)", bpy.context.scene.openstudio.last_status)
 
+    def test_isolate_and_edit_context(self):
+        a = self._box("A")[0]
+        b = self._box("B", x0=20)[0]
+        south = self._face(b, lambda n: -n.y)
+        bpy.ops.openstudio.draw_window("EXEC_DEFAULT", space=b.name, face_index=south, offset=2.0, sill=0.9, width=3.0, height=1.5)
+        win = bpy.context.active_object
+        sp = bpy.context.scene.openstudio
+        # Isolate: selecting the window isolates its space
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        win.select_set(True)
+        self.assertEqual(bpy.ops.openstudio.isolate_spaces(), {"FINISHED"})
+        self.assertEqual(sp.isolated_spaces, b.name)
+        self.assertTrue(a.hide_get())
+        self.assertFalse(b.hide_get() or win.hide_get())
+        bpy.ops.openstudio.show_all()
+        self.assertFalse(a.hide_get())
+        self.assertEqual(sp.isolated_spaces, "")
+        # Edit Mode on A: B and its window become wireframe, and come back afterwards
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        a.select_set(True)
+        bpy.context.view_layer.objects.active = a
+        sp.edit_context = "WIRE"
+        bpy.ops.object.mode_set(mode="EDIT")
+        edit_ctx.sync(bpy.context)
+        self.assertEqual((a.display_type, b.display_type, win.display_type), ("TEXTURED", "WIRE", "WIRE"))
+        tris, _ = window_overlay_mod.window_triangles(bpy.context.scene)
+        self.assertEqual(tris, [], "ghosted windows are not drawn on top")
+        sp.edit_context = "HIDE"  # switching the option while editing
+        self.assertEqual(b.display_type, "TEXTURED")
+        self.assertTrue(b.hide_get() and win.hide_get())
+        bpy.ops.object.mode_set(mode="OBJECT")
+        edit_ctx.sync(bpy.context)
+        self.assertFalse(b.hide_get() or win.hide_get())
+        self.assertNotIn(edit_ctx.TAG, b)
+
+    def test_open_in_openstudio(self):
+        self._box("A")
+        calls = []
+        old = osapp.find_app, osapp.launch
+        osapp.find_app = lambda configured="": "C:/fake/OpenStudioApp.exe"
+        osapp.launch = lambda app, path: calls.append((app, path))
+        try:
+            path = os.path.join(self.tmp, "app.osm")
+            self.assertEqual(bpy.ops.openstudio.open_in_openstudio("EXEC_DEFAULT", filepath=path), {"FINISHED"})
+            self.assertTrue(os.path.isfile(path))
+            self.assertEqual(calls, [("C:/fake/OpenStudioApp.exe", path)])
+            self.assertEqual(bpy.path.abspath(bpy.context.scene.openstudio.osm_filepath), path)
+            osapp.find_app = lambda configured="": None
+            with self.assertRaisesRegex(RuntimeError, "not found"):
+                bpy.ops.openstudio.open_in_openstudio("EXEC_DEFAULT", filepath=path)
+        finally:
+            osapp.find_app, osapp.launch = old
+        self.assertEqual(osapp.launch_command("C:/x/OpenStudioApp.exe", "C:/m.osm"), ["C:/x/OpenStudioApp.exe", "C:/m.osm"])
+
     def _face(self, space, pick):
         faces = sm.world_faces(space)
         return max(range(len(faces)), key=lambda i: pick(wt.FaceFrame(faces[i]).normal))
@@ -1032,14 +1090,6 @@ class RoundTripTests(unittest.TestCase):
         self.assertAlmostEqual(xs[0], 2.0, places=3)
         self.assertAlmostEqual(xs[-1], 5.0, places=3)
 
-    def test_workflow_file(self):
-        import json
-
-        osw = operations.write_workflow(self.src, "C:/weather/x.epw" if os.name == "nt" else "/tmp/x.epw")
-        with open(osw, encoding="utf-8") as fh:
-            data = json.load(fh)
-        self.assertEqual(os.path.normcase(data["seed_file"]), os.path.normcase(os.path.abspath(self.src)))
-        self.assertTrue(data["weather_file"].endswith("x.epw"))
 
 
 if __name__ == "__main__":

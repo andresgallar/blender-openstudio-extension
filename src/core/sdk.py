@@ -1,7 +1,6 @@
 """Lazy loader and compatibility wrapper for the OpenStudio Python SDK."""
 
 import os
-import shutil
 import sys
 from typing import Optional
 
@@ -94,13 +93,3 @@ def get_version() -> str:
     if not _VERSION:
         _VERSION = str(get_openstudio().openStudioVersion())
     return _VERSION
-
-
-def find_cli() -> Optional[str]:
-    """Locate the `openstudio` CLI binary."""
-    prefs = _get_addon_prefs()
-    if prefs and prefs.openstudio_cli_path:
-        candidate = os.path.abspath(os.path.expanduser(prefs.openstudio_cli_path))
-        if os.path.isfile(candidate):
-            return candidate
-    return shutil.which("openstudio")

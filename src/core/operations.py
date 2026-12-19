@@ -1,9 +1,7 @@
 """High-level modeling, validation, surface matching, and CLI simulation operations."""
 
-import json
 import math
 import os
-import subprocess
 from typing import Dict, List, Tuple
 
 import bmesh
@@ -557,67 +555,3 @@ def flip_selected_normals(context) -> int:
         obj.data.update()
         flipped += 1
     return flipped
-
-
-def write_workflow(osm_path: str, epw_path: str = "", run_dir: str = "") -> str:
-    """Write an OpenStudio Workflow (.osw) for ``osm_path`` and return its path.
-
-    The OSW goes in ``run_dir`` (default: ``<osm folder>/<osm name>_sim``); the CLI
-    writes ``run/`` and ``reports/`` next to it.
-    """
-    osm_path = os.path.abspath(osm_path)
-    if not run_dir:
-        stem = os.path.splitext(os.path.basename(osm_path))[0]
-        run_dir = os.path.join(os.path.dirname(osm_path), f"{stem}_sim")
-    os.makedirs(run_dir, exist_ok=True)
-    workflow = {"seed_file": osm_path, "steps": []}
-    if epw_path:
-        workflow["weather_file"] = os.path.abspath(epw_path)
-    osw_path = os.path.join(run_dir, "workflow.osw")
-    with open(osw_path, "w", encoding="utf-8") as fh:
-        json.dump(workflow, fh, indent=2)
-    return osw_path
-
-
-def start_simulation(osm_path: str, epw_path: str = "") -> Tuple[subprocess.Popen, str, str]:
-    """Start ``openstudio run -w workflow.osw`` in the background.
-
-    Returns (process, osw_path, log_path). Output is streamed to ``cli.log`` next to
-    the OSW so Blender never blocks on the pipe.
-    """
-    cli = sdk.find_cli()
-    if not cli:
-        raise FileNotFoundError("OpenStudio CLI executable not found. Configure it in Extension Preferences.")
-    if not os.path.isfile(osm_path):
-        raise FileNotFoundError(f"OSM file does not exist: {osm_path}")
-    if epw_path and not os.path.isfile(epw_path):
-        raise FileNotFoundError(f"Weather file does not exist: {epw_path}")
-
-    osw_path = write_workflow(osm_path, epw_path)
-    run_dir = os.path.dirname(osw_path)
-    log_path = os.path.join(run_dir, "cli.log")
-    log = open(log_path, "w", encoding="utf-8")
-    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    proc = subprocess.Popen(
-        [cli, "run", "-w", osw_path],
-        cwd=run_dir,
-        stdout=log,
-        stderr=subprocess.STDOUT,
-        creationflags=creationflags,
-    )
-    proc._os_log_handle = log  # closed by the caller when the process ends
-    return proc, osw_path, log_path
-
-
-def find_results_report(osw_path: str) -> str:
-    """Return the best HTML results report produced by a finished run, or ''."""
-    run_dir = os.path.dirname(osw_path)
-    for rel in (
-        os.path.join("reports", "eplustbl.html"),
-        os.path.join("run", "eplustbl.htm"),
-        os.path.join("run", "eplustbl.html"),
-    ):
-        candidate = os.path.join(run_dir, rel)
-        if os.path.isfile(candidate):
-            return candidate
-    return ""

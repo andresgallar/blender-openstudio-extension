@@ -73,11 +73,11 @@ class OS_Preferences(bpy.types.AddonPreferences):
         subtype="DIR_PATH",
         default="",
     )
-    openstudio_cli_path: StringProperty(
-        name="OpenStudio CLI Path",
+    openstudio_app_path: StringProperty(
+        name="OpenStudio Application",
         description=(
-            "Optional path to the `openstudio` CLI executable for running "
-            "EnergyPlus simulations directly from Blender"
+            "Path to OpenStudioApp.exe (OpenStudio.app on macOS), used by Open in OpenStudio. "
+            "Leave empty to find the newest installed version automatically"
         ),
         subtype="FILE_PATH",
         default="",
@@ -93,9 +93,9 @@ class OS_Preferences(bpy.types.AddonPreferences):
 
     def draw(self, context):
         layout = self.layout
-        layout.label(text="OpenStudio SDK & CLI Configuration", icon="PREFERENCES")
+        layout.label(text="OpenStudio SDK & Application", icon="PREFERENCES")
         layout.prop(self, "extra_site_packages")
-        layout.prop(self, "openstudio_cli_path")
+        layout.prop(self, "openstudio_app_path")
         layout.prop(self, "default_tolerance")
 
         from .core import sdk
@@ -147,6 +147,12 @@ def _filters_update(self, context):
     from .core import inspect
 
     inspect.apply_filters(context)
+
+
+def _edit_context_update(self, context):
+    from .core import edit_context
+
+    edit_context.sync(context)
 
 
 def _issue_index_update(self, context):
@@ -235,6 +241,24 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
         default="",
         update=_filters_update,
     )
+    isolated_spaces: StringProperty(
+        name="Isolated Spaces",
+        description="Names of the spaces shown by Isolate Selected Spaces, one per line (empty = all)",
+        default="",
+        options={"HIDDEN"},
+        update=_filters_update,
+    )
+    edit_context: EnumProperty(
+        name="Rest of Model in Edit Mode",
+        description="How the other spaces are shown while you edit a space (Tab)",
+        items=[
+            ("SHOW", "Show", "Show the rest of the model as usual"),
+            ("WIRE", "Wireframe", "Show the rest of the model as wireframe; you can still snap to it"),
+            ("HIDE", "Hide", "Hide the rest of the model"),
+        ],
+        default="WIRE",
+        update=_edit_context_update,
+    )
 
     # Validation results
     issues: CollectionProperty(type=OS_Issue)
@@ -309,7 +333,7 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     )
     epw_filepath: StringProperty(
         name="Weather File (.epw)",
-        description="Optional EnergyPlus Weather (.epw) file for simulation",
+        description="EnergyPlus Weather (.epw) file used by Site from EPW to set the location",
         subtype="FILE_PATH",
         default="",
     )
@@ -339,17 +363,6 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     last_status: StringProperty(
         name="Last Status",
         default="Ready",
-    )
-    export_before_run: BoolProperty(
-        name="Export Before Run",
-        description="Save the scene to the linked .osm before starting the simulation",
-        default=True,
-    )
-    last_osw_path: StringProperty(
-        name="Last Workflow",
-        description="Workflow (.osw) of the last simulation run",
-        subtype="FILE_PATH",
-        default="",
     )
     last_validation_issues: IntProperty(
         name="Validation Issues",

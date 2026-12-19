@@ -215,6 +215,14 @@ schedules and constructions are written into the `.osm` on export.
 - **Render By & Show:** colour by surface type, boundary, zone, story and more. The
   legend counts faces, and you can change any colour. *Show* hides categories or shows
   one story only.
+- **Look inside:** **X-Ray** (`Alt+Z`, or the *View* box) makes walls see-through. Select
+  one or more spaces (or a window) and click **Isolate Selected Spaces** to see only
+  those; **Show All** brings the rest back. `H` hides the selected objects and `Alt+H`
+  shows them again; `Alt+B` and drag a box clips the view to that box (`Alt+B` again
+  to undo), handy for looking into one floor.
+- **Editing a space:** when you `Tab` into a space, the rest of the model turns to
+  wireframe so it doesn't get in the way, but you can still snap to it. Change this
+  under *View ▸ Editing a Space* (Wireframe, Hide or Show).
 - **Validation ▸ Validate Geometry:** lists non-flat faces, open meshes, tiny faces and
   windows not on a wall. Click an issue to select it.
 - **Surface Search:** e.g. all south-facing exterior walls, or every surface using one
@@ -261,3 +269,8 @@ with the `N` panel open), then trace the footprint plane over it (section 4).
 - **Export:** *File ▸ Export ▸ OpenStudio Model (.osm)*, or *Export* in the
   **OpenStudio Model** panel. If the scene came from an imported `.osm`, export updates
   that model in place and keeps everything that isn't geometry: schedules, loads, HVAC.
+- **Open in OpenStudio:** under *Export*. It saves the model (asking for a file the first
+  time) and opens it in the OpenStudio Application, where you add loads, HVAC and run the
+  simulation. Save in the Application before you export from Blender again: Blender
+  writes geometry into the same file, keeping what you added there, so re-import it
+  (*Import*) if you changed geometry in the Application.

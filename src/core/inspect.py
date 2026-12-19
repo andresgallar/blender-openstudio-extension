@@ -35,6 +35,10 @@ def is_visible_by_filters(obj, scene) -> bool:
         return True
     if not getattr(sp, flag):
         return False
+    if sp.isolated_spaces:
+        space = materials.space_of(obj, scene)
+        if space is None or space.name not in sp.isolated_spaces.split("\n"):
+            return False
     if sp.story_filter:
         p = obj.openstudio
         if p.role in ("SHADING_SURFACE", "SHADING_GROUP") and p.shading_type != "Space":

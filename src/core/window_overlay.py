@@ -51,6 +51,8 @@ def window_triangles(scene, view3d=None) -> Tuple[List[tuple], List[tuple]]:
     for obj in scene.objects:
         if obj.type != "MESH" or obj.openstudio.role != "SUB_SURFACE" or obj.mode == "EDIT":
             continue
+        if obj.display_type in {"WIRE", "BOUNDS"}:  # ghosted while another space is edited
+            continue
         try:
             visible = obj.visible_get(view_layer=view_layer, viewport=view3d) if view3d else obj.visible_get()
         except (RuntimeError, TypeError):
