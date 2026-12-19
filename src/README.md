@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.4.5)
+# OpenStudio for Blender (v0.4.6)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.4.5.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.4.6.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -27,8 +27,9 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
      ```powershell
      & "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" -m pip install --target "$env:USERPROFILE\openstudio-sdk" openstudio==3.11.0
      ```
-     Then in Blender: **Edit → Preferences → Add-ons → OpenStudio for Blender →
-     Extra Python Site-Packages**, enter `C:\Users\<you>\openstudio-sdk`, and click
+     The extension finds this folder by itself (v0.4.6+), also after you remove and
+     reinstall it. Only if you installed somewhere else: **Edit → Preferences → Add-ons →
+     OpenStudio for Blender → Extra Python Site-Packages**, enter that folder, and click
      **Re-check OpenStudio SDK**.
 
      In PowerShell, a quoted program path needs `&` in front of it. On Windows,

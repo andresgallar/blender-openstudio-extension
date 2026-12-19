@@ -28,12 +28,16 @@ def _get_addon_prefs():
         return None
 
 
+# Where the README tells users to `pip install --target` the SDK. Used when the
+# preference is empty, e.g. after the extension was removed and installed again
+# (Blender deletes an add-on's preferences when it is removed).
+DEFAULT_SITE_PACKAGES = os.path.join("~", "openstudio-sdk")
+
+
 def _ensure_extra_path():
     prefs = _get_addon_prefs()
-    if not (prefs and prefs.extra_site_packages):
-        return
-    raw = os.path.expanduser(prefs.extra_site_packages.strip())
-    path = os.path.abspath(raw)
+    raw = prefs.extra_site_packages.strip() if (prefs and prefs.extra_site_packages) else DEFAULT_SITE_PACKAGES
+    path = os.path.abspath(os.path.expanduser(raw))
     if not os.path.isdir(path):
         return
     if path not in sys.path:
