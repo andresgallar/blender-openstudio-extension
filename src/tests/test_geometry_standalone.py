@@ -14,6 +14,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from core import geometry as geom  # noqa: E402
+from core import plan_faces  # noqa: E402
 
 
 class TestGeometryHelpers(unittest.TestCase):
@@ -133,6 +134,42 @@ class TestGeometryHelpers(unittest.TestCase):
         square = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
         self.assertTrue(geom.is_point_inside_polygon_2d((5.0, 5.0), square))
         self.assertFalse(geom.is_point_inside_polygon_2d((12.0, 5.0), square))
+
+
+class TestPlanFaces(unittest.TestCase):
+    def test_loose_lines_become_rooms(self):
+        # outline + interior walls that end on other walls (T-junctions), a wall drawn in
+        # two pieces, a door leaf and a door-swing arc
+        import math
+        segs = [((0, 0), (6, 0)), ((6, 0), (10, 0)), ((10, 0), (10, 8)), ((10, 8), (0, 8)), ((0, 8), (0, 0)),
+                ((5, 0), (5, 8)), ((0, 4), (5, 4)), ((5, 6), (10, 6)), ((2, 4), (2, 4.9))]
+        arc = [(2 + 0.9 * math.cos(a / 8 * math.pi / 2), 4 + 0.9 * math.sin(a / 8 * math.pi / 2)) for a in range(9)]
+        segs += list(zip(arc, arc[1:]))
+        rooms, stats = plan_faces.room_polygons(segs, tol=0.01)
+        areas = sorted(round(plan_faces.signed_area(r), 3) for r in rooms)
+        self.assertEqual(len(rooms), 4)
+        self.assertAlmostEqual(sum(areas), 80.0, places=3)
+        self.assertEqual(stats["merged"], 1)  # the door swing joins its room
+        self.assertEqual(stats["small"], 0)
+        self.assertTrue(all(plan_faces.signed_area(r) > 0 for r in rooms))
+
+    def test_overlapping_room_rectangles_and_thick_walls(self):
+        rects = [(0, 0, 5, 4), (5, 0, 10, 6), (0, 4, 5, 8), (5, 6, 10, 8)]
+        segs = []
+        for x0, y0, x1, y1 in rects:
+            p = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+            segs += [(p[i], p[(i + 1) % 4]) for i in range(4)]
+        rooms, _ = plan_faces.room_polygons(segs)
+        self.assertEqual(sorted(round(plan_faces.signed_area(r), 3) for r in rooms), [10.0, 20.0, 20.0, 30.0])
+        # the 5,0-5,6 wall keeps the vertex where the 0,4-5,4 wall meets it, so walls can match
+        big = next(r for r in rooms if round(plan_faces.signed_area(r)) == 30)
+        self.assertIn((5.0, 4.0), [(round(x, 6), round(y, 6)) for x, y in big])
+        # a 0.3 m wall drawn as two long lines is skipped as too thin
+        segs = [((0, 0), (20, 0)), ((20, 0), (20, 4)), ((20, 4), (0, 4)), ((0, 4), (0, 0)),
+                ((9.85, 0), (9.85, 4)), ((10.15, 0), (10.15, 4))]
+        rooms, stats = plan_faces.room_polygons(segs, min_area=1.0, min_width=0.6)
+        self.assertEqual(len(rooms), 2)
+        self.assertEqual(stats["thin"], 1)
 
 
 if __name__ == "__main__":

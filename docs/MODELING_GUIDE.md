@@ -227,9 +227,31 @@ schedules and constructions are written into the `.osm` on export.
 
 ## 11. Tracing a drawing
 
-Drag a floor-plan image (PNG/JPG) into the viewport in top view (numpad `7`): it becomes
-a reference image. Scale it so a known dimension matches (`S`, with the `N` panel open),
-then trace the footprint plane over it (section 4).
+**From a DXF floor plan (v0.4.5).** No tracing needed:
+
+1. Import the plan with the *Import AutoCAD DXF* extension (`File ▸ Import ▸ AutoCAD DXF`).
+   Each DXF layer becomes an object named `<layer>_curve_`.
+2. Hide the layers that are not walls (text, dimensions, furniture, hatching): click their
+   eye icons in the Outliner. Door swings and door leaves can stay.
+3. In the Outliner, click the wall layer(s) so only they are selected.
+4. Click **Tools & Render By ▸ Room Faces from Plan**. Pick the **Drawing Units** (most
+   architectural DXFs are in millimetres) and click OK.
+5. You get a new object `<layer> Rooms` with one flat face per enclosed room; the drawing is
+   hidden. Check the faces, then click **Create Spaces from Diagram** (section 4).
+
+The tool joins line ends that almost touch (*Gap Tolerance*), splits lines where walls
+meet or cross, ignores open lines, merges areas smaller than *Minimum Room Area* (door
+swings) into their room and skips strips narrower than *Minimum Room Width* (the gap
+between the two lines of a thick wall). A room whose walls do not close, for example at a
+door opening drawn without a line across it, joins the room next to it: draw a line
+across the opening, or split the face afterwards with `K`.
+
+Walls drawn as two lines leave a gap between neighbouring rooms, so their walls are not
+matched. Draw the plan on wall centre lines, or expect those walls to be exterior.
+
+**From an image.** Drag a floor-plan image (PNG/JPG) into the viewport in top view
+(numpad `7`): it becomes a reference image. Scale it so a known dimension matches (`S`,
+with the `N` panel open), then trace the footprint plane over it (section 4).
 
 ## 12. Site and export
 

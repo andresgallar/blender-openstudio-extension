@@ -953,6 +953,31 @@ class RoundTripTests(unittest.TestCase):
         wall = next(s for s in sa.surfaces() if s.surfaceType() == "Wall" and s.outsideBoundaryCondition() == "Outdoors")
         self.assertEqual(wall.construction().get().nameString(), "BTAP-Ext-Wall-Mass:U-0.24")
 
+    def test_faces_from_plan(self):
+        # an outline with loose interior lines in millimetres, as a DXF import gives them
+        lines = [((0, 0), (10, 0)), ((10, 0), (10, 8)), ((10, 8), (0, 8)), ((0, 8), (0, 0)),
+                 ((5, 0), (5, 8)), ((0, 4), (5, 4))]
+        verts, edges = [], []
+        for a, b in lines:
+            edges.append((len(verts), len(verts) + 1))
+            verts += [(a[0] * 1000, a[1] * 1000, 0), (b[0] * 1000, b[1] * 1000, 0)]
+        me = bpy.data.meshes.new("PLAN")
+        me.from_pydata(verts, edges, [])
+        src = bpy.data.objects.new("PLAN_curve_", me)
+        bpy.context.collection.objects.link(src)
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        src.select_set(True)
+        bpy.context.view_layer.objects.active = src
+        self.assertEqual(bpy.ops.openstudio.faces_from_plan(units="0.001"), {"FINISHED"})
+        rooms = bpy.context.view_layer.objects.active
+        self.assertEqual(rooms.name, "PLAN Rooms")
+        self.assertEqual(sorted(round(p.area, 3) for p in rooms.data.polygons), [20.0, 20.0, 40.0])
+        self.assertTrue(all(p.normal.z > 0.99 for p in rooms.data.polygons))
+        self.assertTrue(src.hide_get())
+        self.assertEqual(bpy.ops.openstudio.spaces_from_diagram(floor_height=3.0, num_floors=1), {"FINISHED"})
+        self.assertIn("Created 3 space(s)", bpy.context.scene.openstudio.last_status)
+
     def _face(self, space, pick):
         faces = sm.world_faces(space)
         return max(range(len(faces)), key=lambda i: pick(wt.FaceFrame(faces[i]).normal))

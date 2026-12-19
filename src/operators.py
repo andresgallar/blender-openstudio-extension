@@ -580,6 +580,122 @@ def _sdk_check(op) -> bool:
     return True
 
 
+_PLAN_UNITS = [
+    ("1", "As Drawn", "Use the drawing's coordinates as they are"),
+    ("0.001", "Millimetres", "The drawing was made in millimetres: scale by 0.001"),
+    ("0.01", "Centimetres", "The drawing was made in centimetres: scale by 0.01"),
+    ("0.3048", "Feet", "The drawing was made in feet: scale by 0.3048"),
+    ("0.0254", "Inches", "The drawing was made in inches: scale by 0.0254"),
+]
+
+
+def _plan_segments(context, objects):
+    """World-space 2D segments of the edges of the given mesh/curve objects, and their lowest Z."""
+    dg = context.evaluated_depsgraph_get()
+    segs, zs = [], []
+    for obj in objects:
+        ev = obj.evaluated_get(dg)
+        try:
+            me = ev.to_mesh()
+        except RuntimeError:
+            continue
+        if me is None:
+            continue
+        mw = obj.matrix_world
+        co = [mw @ v.co for v in me.vertices]
+        for e in me.edges:
+            a, b = co[e.vertices[0]], co[e.vertices[1]]
+            segs.append(((a.x, a.y), (b.x, b.y)))
+            zs.extend((a.z, b.z))
+        ev.to_mesh_clear()
+    return segs, (min(zs) if zs else 0.0)
+
+
+class OS_OT_FacesFromPlan(bpy.types.Operator):
+    """Make one flat face per room from the lines of the selected floor plan (e.g. an imported DXF), ready for Create Spaces from Diagram"""
+
+    bl_idname = "openstudio.faces_from_plan"
+    bl_label = "Room Faces from Plan"
+    bl_options = {"REGISTER", "UNDO"}
+
+    units: EnumProperty(name="Drawing Units", items=_PLAN_UNITS, default="1")
+    tolerance: FloatProperty(
+        name="Gap Tolerance",
+        description="Line ends closer than this are joined",
+        default=0.02, min=0.0001, max=1.0, unit="LENGTH", precision=3,
+    )
+    min_area: FloatProperty(
+        name="Minimum Room Area",
+        description="Smaller enclosed areas (door swings, wall cavities, hatching) are skipped",
+        default=1.0, min=0.0, max=1000.0, unit="AREA",
+    )
+    min_width: FloatProperty(
+        name="Minimum Room Width",
+        description="Narrower enclosed areas (the strip between the two lines of a thick wall) are skipped",
+        default=0.6, min=0.0, max=100.0, unit="LENGTH",
+    )
+    hide_source: BoolProperty(name="Hide the Drawing", description="Hide the selected plan objects afterwards", default=True)
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == "OBJECT" and any(
+            o.type in {"MESH", "CURVE"} and o.openstudio.role == "NONE" for o in context.selected_objects
+        )
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=360)
+
+    def execute(self, context):
+        from .core import plan_faces
+
+        sources = [o for o in context.selected_objects if o.type in {"MESH", "CURVE"} and o.openstudio.role == "NONE"]
+        segs, z = _plan_segments(context, sources)
+        if not segs:
+            self.report({"ERROR"}, "The selected objects have no lines.")
+            return {"CANCELLED"}
+        k = float(self.units)
+        segs = [((a[0] * k, a[1] * k), (b[0] * k, b[1] * k)) for a, b in segs]
+        rooms, stats = plan_faces.room_polygons(segs, self.tolerance, self.min_area, self.min_width)
+        xs = [p[0] for s in segs for p in s]
+        ys = [p[1] for s in segs for p in s]
+        size = max(max(xs) - min(xs), max(ys) - min(ys))
+        if not rooms:
+            hint = ""
+            if size > 1000:
+                hint = f" The drawing is {size:,.0f} m across: set Drawing Units (millimetres?)."
+            self.report({"ERROR"}, "No enclosed rooms found." + hint)
+            return {"CANCELLED"}
+
+        verts, faces = [], []
+        for poly in rooms:
+            faces.append(list(range(len(verts), len(verts) + len(poly))))
+            verts.extend((x, y, z * k) for x, y in poly)
+        name = (sources[0].name.split("_curve")[0] or "Plan") + " Rooms"
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(verts, [], faces)
+        me.validate()
+        me.update()
+        obj = bpy.data.objects.new(name, me)
+        context.collection.objects.link(obj)
+        for o in context.selected_objects:
+            o.select_set(False)
+        if self.hide_source:
+            for o in sources:
+                o.hide_set(True)
+        obj.select_set(True)
+        context.view_layer.objects.active = obj
+
+        msg = f"Found {len(rooms)} room(s) in '{obj.name}'. Check them, then click Create Spaces from Diagram."
+        skipped = stats["small"] + stats["thin"]
+        if skipped:
+            msg += f" Skipped {skipped} small or thin area(s)."
+        if size > 1000:
+            self.report({"WARNING"}, f"The plan is {size:,.0f} m across: was it drawn in millimetres? Undo and set Drawing Units.")
+        context.scene.openstudio.last_status = msg
+        self.report({"INFO"}, msg)
+        return {"FINISHED"}
+
+
 class OS_OT_SpacesFromDiagram(bpy.types.Operator):
     """Extrude the flat faces of the selected meshes into spaces, one per face per floor"""
 
@@ -1360,6 +1476,7 @@ _CLASSES = (
     OS_OT_ImportOSM,
     OS_OT_ExportOSM,
     OS_OT_CreateSpaceFromMesh,
+    OS_OT_FacesFromPlan,
     OS_OT_TagSubSurface,
     OS_OT_TagShading,
     OS_OT_ApplyRenderMode,

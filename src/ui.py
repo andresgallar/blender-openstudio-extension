@@ -62,6 +62,7 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         box = layout.box()
         box.label(text="Create Spaces", icon="MESH_CUBE")
         col = box.column(align=True)
+        col.operator("openstudio.faces_from_plan", icon="MOD_TRIANGULATE")
         col.operator("openstudio.spaces_from_diagram", icon="MOD_SOLIDIFY")
         col.operator("openstudio.create_space_from_mesh", icon="ADD")
 
