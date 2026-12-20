@@ -220,6 +220,14 @@ schedules and constructions are written into the `.osm` on export.
   those; **Show All** brings the rest back. `H` hides the selected objects and `Alt+H`
   shows them again; `Alt+B` and drag a box clips the view to that box (`Alt+B` again
   to undo), handy for looking into one floor.
+- **Hide roofs, ceilings, floors or walls:** *Render By & Show ▸ Surfaces*. Turn off
+  Roofs and Ceilings to look into every floor from above. Display only: export is
+  unchanged, and a space you `Tab` into shows all its faces again.
+- **Matched surfaces:** `Tab` into a space and click a wall, floor or ceiling. The
+  Inspector shows *Matched to:* the surface on the other side, or *Not matched*.
+  **Select Matched Surface** selects that partner as well. **Validate Geometry** lists
+  interior surfaces that are not matched, and says whether *Match Surfaces* or
+  *Intersect & Match (SDK)* fixes them.
 - **Editing a space:** when you `Tab` into a space, the rest of the model turns to
   wireframe so it doesn't get in the way, but you can still snap to it. Change this
   under *View ▸ Editing a Space* (Wireframe, Hide or Show).
@@ -254,8 +262,17 @@ between the two lines of a thick wall). A room whose walls do not close, for exa
 door opening drawn without a line across it, joins the room next to it: draw a line
 across the opening, or split the face afterwards with `K`.
 
-Walls drawn as two lines leave a gap between neighbouring rooms, so their walls are not
-matched. Draw the plan on wall centre lines, or expect those walls to be exterior.
+**Walls drawn as two lines** (the plan shows wall thickness): tick *Walls Drawn as Two
+Lines*. Each room is moved out to the centre line of its walls, so neighbouring rooms
+touch and their walls are matched. Parallel lines up to *Thickest Wall* apart count as
+one wall. *Exterior Walls At* puts the outside walls on their centre line, outside face
+(gross area) or inside face (net area). Without the option, rooms stop at the wall faces
+and the walls between them stay unmatched.
+
+A large area that surrounds other rooms without touching them, such as a corridor drawn
+around a core, is skipped with a warning (a floor can't have a hole in it): draw a line
+from the core to the outer wall to split the corridor. A small closed shape inside a
+room, such as a column, is ignored.
 
 **From an image.** Drag a floor-plan image (PNG/JPG) into the viewport in top view
 (numpad `7`): it becomes a reference image. Scale it so a known dimension matches (`S`,

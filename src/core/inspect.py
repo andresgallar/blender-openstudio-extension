@@ -35,6 +35,10 @@ def is_visible_by_filters(obj, scene) -> bool:
         return True
     if not getattr(sp, flag):
         return False
+    if obj.openstudio.role == "SUB_SURFACE":
+        on_roof = obj.openstudio.sub_surface_type in SKYLIGHT_TYPES
+        if not (sp.show_roofs if on_roof else sp.show_ext_walls):
+            return False
     if sp.isolated_spaces:
         space = materials.space_of(obj, scene)
         if space is None or space.name not in sp.isolated_spaces.split("\n"):
@@ -81,7 +85,7 @@ def record_issues(scene, issues: List[Tuple[str, str, int]]) -> None:
         item.object_name = name
         item.name = msg
         item.face = face
-        item.severity = "WARNING" if "Non-planar" in msg else "ERROR"
+        item.severity = "WARNING" if ("Non-planar" in msg or "match" in msg.lower()) else "ERROR"
 
 
 def select_issue(context, index: int) -> bool:

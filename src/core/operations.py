@@ -371,6 +371,9 @@ def validate_scene_geometry(context) -> List[Tuple[str, str, int]]:
             pts = [tuple(v) for v in osm_io.object_world_points(obj)]
             if len(pts) >= 3 and geom.find_parent_face(pts, all_faces, max(tol, 1e-3))[0] < 0:
                 issues.append((obj.name, "Sub-surface is not on any space face.", -1))
+    from . import matching
+
+    issues.extend(matching.check(context.scene))
     sp.last_validation_issues = len(issues)
     return issues
 

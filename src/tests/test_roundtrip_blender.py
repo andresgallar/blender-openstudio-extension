@@ -41,6 +41,8 @@ wt = importlib.import_module(PKG + ".core.window_tool")
 library = importlib.import_module(PKG + ".core.library")
 edit_ctx = importlib.import_module(PKG + ".core.edit_context")
 osapp = importlib.import_module(PKG + ".core.osapp")
+surface_filter = importlib.import_module(PKG + ".core.surface_filter")
+matching = importlib.import_module(PKG + ".core.matching")
 import openstudio as osm  # noqa: E402
 
 
@@ -1035,6 +1037,103 @@ class RoundTripTests(unittest.TestCase):
         finally:
             osapp.find_app, osapp.launch = old
         self.assertEqual(osapp.launch_command("C:/x/OpenStudioApp.exe", "C:/m.osm"), ["C:/x/OpenStudioApp.exe", "C:/m.osm"])
+
+    def _shown_faces(self, obj):
+        dg = bpy.context.evaluated_depsgraph_get()
+        return len(obj.evaluated_get(dg).data.polygons)
+
+    def test_hide_surfaces_by_kind(self):
+        low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
+        sp = bpy.context.scene.openstudio
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (6, 6))
+        sp.show_roofs = False
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (6, 5))
+        self.assertIsNone(low.modifiers.get(surface_filter.MODIFIER))
+        sp.show_ceilings = False
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (5, 5))
+        sp.show_ext_walls = False
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (1, 1))  # only the floors
+        # the mesh data and the export are untouched
+        self.assertEqual(len(top.data.polygons), 6)
+        # ray casts hit the displayed mesh: map its face indices back
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = top.evaluated_get(dg).data
+        ev_sid = ev.attributes[sm.ATTR_SID].data[0].value
+        orig = surface_filter.original_face_index(top, 0)
+        self.assertEqual(top.data.attributes[sm.ATTR_SID].data[orig].value, ev_sid)
+        out = os.path.join(self.tmp, "hidden.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm.model.Model.load(out).get()
+        self.assertEqual(len(model.getSurfaces()), 12)
+        bpy.ops.openstudio.show_all()
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (6, 6))
+        self.assertIsNone(top.modifiers.get(surface_filter.MODIFIER))
+        self.assertIsNone(top.data.attributes.get(surface_filter.ATTR))
+
+    def test_matched_partner_and_matching_check(self):
+        low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
+        scene = bpy.context.scene
+        ceiling = max(range(6), key=lambda i: sm.world_faces(low)[i][0][2] + sum(p[2] for p in sm.world_faces(low)[i]))
+        floor = min(range(6), key=lambda i: sum(p[2] for p in sm.world_faces(top)[i]))
+        self.assertEqual(matching.partner(scene, low, ceiling), (top, floor))
+        self.assertEqual(matching.partner(scene, top, floor), (low, ceiling))
+        self.assertTrue(matching.describe(scene, low, ceiling))
+        self.assertEqual(matching.check(scene), [])
+        # Select Matched Surface: from the ceiling, the floor above gets selected too
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        low.select_set(True)
+        bpy.context.view_layer.objects.active = low
+        bpy.ops.object.mode_set(mode="EDIT")
+        import bmesh
+
+        bm = bmesh.from_edit_mesh(low.data)
+        bm.faces.ensure_lookup_table()
+        for f in bm.faces:
+            f.select_set(f.index == ceiling)
+        bmesh.update_edit_mesh(low.data)
+        self.assertEqual(bpy.ops.openstudio.select_matched(), {"FINISHED"})
+        self.assertEqual(top.mode, "EDIT")
+        sel = [f.index for f in bmesh.from_edit_mesh(top.data).faces if f.select]
+        self.assertEqual(sel, [floor])
+        bpy.ops.object.mode_set(mode="OBJECT")
+        # a neighbour that touches the east wall exactly, and one that touches only part of it
+        _plane("Next", [(10, 0, 0), (20, 0, 0), (20, 6, 0), (10, 6, 0)])
+        operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Next"]], 3.0, 1, match=False)
+        _plane("Part", [(-4, 0, 0), (0, 0, 0), (0, 3, 0), (-4, 3, 0)])
+        operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Part"]], 3.0, 1, match=False)
+        msgs = [m for _o, m, _f in matching.check(scene)]
+        self.assertEqual(sum("are not matched; run Match Surfaces" in m for m in msgs), 1, msgs)
+        self.assertEqual(sum("partly touches" in m for m in msgs), 1, msgs)
+        # a Surface boundary that lost its partner
+        sids = matching.face_sids(top)
+        sm.records_by_sid(top)[sids[floor]].adjacent = ""
+        msgs = [m for _o, m, _f in matching.check(scene)]
+        self.assertTrue(any("not matched to any surface" in m for m in msgs), msgs)
+        issues = operations.validate_scene_geometry(bpy.context)
+        self.assertTrue(any("partly touches" in m for _o, m, _f in issues))
+
+    def test_faces_from_plan_double_walls(self):
+        lines = [((0, 0), (12.3, 0)), ((12.3, 0), (12.3, 8.3)), ((12.3, 8.3), (0, 8.3)), ((0, 8.3), (0, 0)),
+                 ((0.3, 0.3), (12, 0.3)), ((12, 0.3), (12, 8)), ((12, 8), (0.3, 8)), ((0.3, 8), (0.3, 0.3)),
+                 ((6.05, 0.3), (6.05, 8)), ((6.25, 0.3), (6.25, 8))]
+        verts, edges = [], []
+        for a, b in lines:
+            edges.append((len(verts), len(verts) + 1))
+            verts += [(a[0], a[1], 0), (b[0], b[1], 0)]
+        me = bpy.data.meshes.new("WALLS")
+        me.from_pydata(verts, edges, [])
+        src = bpy.data.objects.new("WALLS_curve_", me)
+        bpy.context.collection.objects.link(src)
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        src.select_set(True)
+        bpy.context.view_layer.objects.active = src
+        self.assertEqual(bpy.ops.openstudio.faces_from_plan(double_walls=True, exterior="OUTSIDE"), {"FINISHED"})
+        rooms = bpy.context.view_layer.objects.active
+        self.assertEqual(sorted(round(p.area, 3) for p in rooms.data.polygons), [51.045, 51.045])
+        bpy.ops.openstudio.spaces_from_diagram(floor_height=3.0, num_floors=1)
+        self.assertIn("matched 1 surface pair", bpy.context.scene.openstudio.last_status)
 
     def _face(self, space, pick):
         faces = sm.world_faces(space)

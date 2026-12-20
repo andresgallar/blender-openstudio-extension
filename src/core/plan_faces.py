@@ -191,6 +191,7 @@ def _trace_faces(pts, adj):
         order[v] = sorted(nbrs, key=lambda w: math.atan2(pts[w][1] - py, pts[w][0] - px))
     used = set()
     faces = []
+    outers = []
     owner = {}
     for v0, nbrs in order.items():
         for w0 in nbrs:
@@ -209,19 +210,65 @@ def _trace_faces(pts, adj):
                 if len(cycle) > len(pts) + 1:
                     ok = False
                     break
-            if not ok or len(cycle) < 3 or signed_area([pts[i] for i in cycle]) <= 0:
-                continue  # outer boundary of a connected group of lines
+            if not ok or len(cycle) < 3:
+                continue
+            if signed_area([pts[i] for i in cycle]) <= 0:
+                outers.append(cycle)  # outer boundary of a connected group of lines
+                continue
             for d in darts:
                 owner[d] = len(faces)
             faces.append(cycle)
-    return faces, owner
+    return faces, owner, outers
+
+
+def _holes(pts, faces, outers):
+    """For each face, (area, perimeter) of the line groups lying directly inside it."""
+    out = [[] for _ in faces]
+    if not outers or len(outers) < 2:
+        return out
+    polys = [[pts[i] for i in c] for c in faces]
+    boxes = [(min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)) for q in polys]
+    groups = []
+    for c in outers:
+        poly = [pts[i] for i in c]
+        groups.append((set(c), poly[0], -signed_area(poly), perimeter(poly)))
+    for fi, cycle in enumerate(faces):
+        own = set(cycle)
+        bx0, by0, bx1, by1 = boxes[fi]
+        inside = []
+        for gi, (verts, rep, area, per) in enumerate(groups):
+            if verts & own or not (bx0 <= rep[0] <= bx1 and by0 <= rep[1] <= by1):
+                continue
+            if _point_in_poly(rep, polys[fi]):
+                inside.append(gi)
+        # keep only groups not nested inside a face of another group in this face
+        direct = []
+        for gi in inside:
+            rep = groups[gi][1]
+            nested = False
+            for gj in inside:
+                if gj == gi:
+                    continue
+                for fj, cyc in enumerate(faces):
+                    if set(cyc) <= groups[gj][0] and _point_in_poly(rep, polys[fj]):
+                        nested = True
+                        break
+                if nested:
+                    break
+            if not nested:
+                direct.append((groups[gi][2], groups[gi][3]))
+        out[fi] = direct
+    return out
 
 
 def room_polygons(
     segments: Sequence[Segment],
     tol: float = 0.01,
     min_area: float = 1.0,
-    min_width: float = 0.6,
+    min_width: float = 0.5,
+    double_walls: bool = False,
+    max_wall: float = 0.5,
+    exterior: str = "CENTRE",
 ):
     """Return (rooms, stats): CCW room polygons found in ``segments``.
 
@@ -239,13 +286,13 @@ def room_polygons(
         area = signed_area(poly)
         if area < min_area:
             return "small"
-        if 4.0 * area / perimeter(poly) < min_width:
+        if 2.0 * area / perimeter(poly) < min_width:
             return "thin"
         return "room"
 
     merged = 0
     for _ in range(50):
-        faces, owner = _trace_faces(pts, adj)
+        faces, owner, outers = _trace_faces(pts, adj)
         kinds = [kind(c) for c in faces]
         cut = set()
         for fi, cycle in enumerate(faces):
@@ -268,15 +315,190 @@ def room_polygons(
             adj[v].discard(u)
         adj = _prune_dangling([(u, v) for u in adj for v in adj[u] if u < v])
 
+    # Groups of lines drawn inside a face without touching it (rooms inside an outer
+    # wall line, a column in a room) are holes in that face.
+    holes = _holes(pts, faces, outers)
     rooms: List[List[Point]] = []
-    small = thin = 0
-    for cycle, k in zip(faces, kinds):
+    small = thin = surround = 0
+    for fi, (cycle, k) in enumerate(zip(faces, kinds)):
+        if holes[fi] and k == "room":
+            poly = [pts[i] for i in cycle]
+            area = signed_area(poly) - sum(a for a, _p in holes[fi])
+            per = perimeter(poly) + sum(p for _a, p in holes[fi])
+            if area < min_area:
+                k = "small"
+            elif 2.0 * area / per < min_width:
+                k = "thin"
+            elif sum(a for a, _p in holes[fi]) <= max(2.0 * min_area, 0.05 * signed_area(poly)):
+                pass  # e.g. a column inside a room: keep the room, ignore the column
+            else:
+                k = "surround"
         if k == "small":
             small += 1
         elif k == "thin":
             thin += 1
+        elif k == "surround":
+            surround += 1
         else:
             rooms.append([pts[i] for i in _drop_collinear(cycle, pts, adj, tol)])
+    stats = {"lines": len(segments), "edges": len(edges), "small": small, "thin": thin, "merged": merged, "surround": surround}
+    if double_walls and rooms:
+        rooms, stats["walls"] = to_centre_lines(rooms, [(pts[i], pts[j]) for i, j in edges], tol, max_wall, exterior)
     rooms.sort(key=lambda p: (-round(max(q[1] for q in p), 3), round(min(q[0] for q in p), 3)))
-    stats = {"lines": len(segments), "edges": len(edges), "small": small, "thin": thin, "merged": merged}
     return rooms, stats
+
+
+# ---------------------------------------------------------------------------
+# Double wall lines -> centre lines
+# ---------------------------------------------------------------------------
+
+
+def _point_in_poly(p: Point, poly: Sequence[Point]) -> bool:
+    x, y = p
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def _wall_offsets(room, lines, grid, cell, rooms, boxes, tol, max_wall, exterior):
+    """Outward offset of each edge of ``room`` and the wall thickness found behind it."""
+    out = []
+    n = len(room)
+    for k in range(n):
+        a, b = room[k], room[(k + 1) % n]
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 1e-9:
+            out.append((0.0, None))
+            continue
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        nx, ny = uy, -ux  # outward for a counter-clockwise room
+        cands = set()
+        x0, x1 = min(a[0], b[0]) - max_wall, max(a[0], b[0]) + max_wall
+        y0, y1 = min(a[1], b[1]) - max_wall, max(a[1], b[1]) + max_wall
+        for cx in range(int(math.floor(x0 / cell)), int(math.floor(x1 / cell)) + 1):
+            for cy in range(int(math.floor(y0 / cell)), int(math.floor(y1 / cell)) + 1):
+                cands.update(grid.get((cx, cy), ()))
+        best = None
+        for li in cands:
+            c, d = lines[li]
+            ll = math.hypot(d[0] - c[0], d[1] - c[1])
+            if ll < 1e-9 or abs(ux * (d[1] - c[1]) / ll - uy * (d[0] - c[0]) / ll) > 0.02:
+                continue
+            sc = (c[0] - a[0]) * nx + (c[1] - a[1]) * ny
+            sd = (d[0] - a[0]) * nx + (d[1] - a[1]) * ny
+            dist = (sc + sd) / 2
+            if not (2 * tol < dist <= max_wall + tol) or abs(sc - sd) > tol:
+                continue
+            tc = (c[0] - a[0]) * ux + (c[1] - a[1]) * uy
+            td = (d[0] - a[0]) * ux + (d[1] - a[1]) * uy
+            lo, hi = max(0.0, min(tc, td)), min(L, max(tc, td))
+            if hi - lo < min(0.25 * L, 1.0):
+                continue
+            if best is None or dist < best[0] - tol:
+                best = (dist, (lo + hi) / 2)
+        if best is None:
+            out.append((0.0, None))  # single line, or nothing behind this edge
+            continue
+        dist, t = best
+        probe = (a[0] + ux * t + nx * (dist + 3 * tol), a[1] + uy * t + ny * (dist + 3 * tol))
+        neighbour = any(
+            r is not room and bx0 <= probe[0] <= bx1 and by0 <= probe[1] <= by1 and _point_in_poly(probe, r)
+            for r, (bx0, by0, bx1, by1) in zip(rooms, boxes)
+        )
+        if neighbour:
+            off = dist / 2
+        else:
+            off = {"INSIDE": 0.0, "CENTRE": dist / 2, "OUTSIDE": dist}.get(exterior, dist / 2)
+        out.append((off, dist))
+    return out
+
+
+def _offset_polygon(room, offsets, tol):
+    n = len(room)
+    pts = []
+    for k in range(n):
+        p = room[k]
+        a0, b0 = room[k - 1], p
+        a1, b1 = p, room[(k + 1) % n]
+        o0, o1 = offsets[k - 1], offsets[k]
+        u0 = (b0[0] - a0[0], b0[1] - a0[1])
+        u1 = (b1[0] - a1[0], b1[1] - a1[1])
+        l0, l1 = math.hypot(*u0) or 1.0, math.hypot(*u1) or 1.0
+        u0, u1 = (u0[0] / l0, u0[1] / l0), (u1[0] / l1, u1[1] / l1)
+        n0, n1 = (u0[1], -u0[0]), (u1[1], -u1[0])
+        q0 = (p[0] + n0[0] * o0, p[1] + n0[1] * o0)
+        q1 = (p[0] + n1[0] * o1, p[1] + n1[1] * o1)
+        cross = u0[0] * u1[1] - u0[1] * u1[0]
+        if abs(cross) < 1e-6:
+            pts.append(q0)
+            if math.hypot(q1[0] - q0[0], q1[1] - q0[1]) > tol:
+                pts.append(q1)  # a step where the wall thickness changes
+            continue
+        # intersect q0 + s*u0 with q1 + t*u1
+        s = ((q1[0] - q0[0]) * u1[1] - (q1[1] - q0[1]) * u1[0]) / cross
+        x = (q0[0] + s * u0[0], q0[1] + s * u0[1])
+        if math.hypot(x[0] - p[0], x[1] - p[1]) > 4 * max(o0, o1, tol):
+            pts.extend([q0, q1])  # very sharp corner: bevel instead of a long spike
+        else:
+            pts.append(x)
+    return pts
+
+
+def to_centre_lines(rooms, lines, tol=0.01, max_wall=0.5, exterior="CENTRE"):
+    """Move each room out to the centre line of the double wall lines around it.
+
+    Returns (rooms, wall thicknesses found).
+    """
+    cell = max(max_wall * 2, tol * 10)
+    grid: Dict[Tuple[int, int], List[int]] = defaultdict(list)
+    for li, (c, d) in enumerate(lines):
+        for cx in range(int(math.floor(min(c[0], d[0]) / cell)), int(math.floor(max(c[0], d[0]) / cell)) + 1):
+            for cy in range(int(math.floor(min(c[1], d[1]) / cell)), int(math.floor(max(c[1], d[1]) / cell)) + 1):
+                grid[(cx, cy)].append(li)
+    boxes = [(min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r)) for r in rooms]
+    walls = []
+    moved = []
+    for room in rooms:
+        offs = _wall_offsets(room, lines, grid, cell, rooms, boxes, tol, max_wall, exterior)
+        walls += [d for _o, d in offs if d is not None]
+        moved.append(_offset_polygon(room, [o for o, _d in offs], tol))
+
+    # Snap corners that now meet, and add a vertex wherever another room's corner
+    # lies on an edge, so shared walls match face to face.
+    pool = _Verts(tol * 2)
+    ids = [[pool.add(p) for p in r] for r in moved]
+    vpts = pool.pts
+    vgrid: Dict[Tuple[int, int], List[int]] = defaultdict(list)
+    for vi, p in enumerate(vpts):
+        vgrid[(int(math.floor(p[0] / cell)), int(math.floor(p[1] / cell)))].append(vi)
+    out = []
+    for r in ids:
+        ring = [v for k, v in enumerate(r) if v != r[k - 1]]
+        poly = []
+        for k in range(len(ring)):
+            i, j = ring[k], ring[(k + 1) % len(ring)]
+            a, b = vpts[i], vpts[j]
+            poly.append(i)
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if L < 1e-9:
+                continue
+            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            extra = []
+            for cx in range(int(math.floor(min(a[0], b[0]) / cell)) - 1, int(math.floor(max(a[0], b[0]) / cell)) + 2):
+                for cy in range(int(math.floor(min(a[1], b[1]) / cell)) - 1, int(math.floor(max(a[1], b[1]) / cell)) + 2):
+                    for vi in vgrid.get((cx, cy), ()):
+                        if vi in (i, j):
+                            continue
+                        q = vpts[vi]
+                        t = (q[0] - a[0]) * ux + (q[1] - a[1]) * uy
+                        if tol < t < L - tol and abs((q[0] - a[0]) * uy - (q[1] - a[1]) * ux) <= tol:
+                            extra.append((t, vi))
+            poly += [vi for _t, vi in sorted(set(extra))]
+        out.append([vpts[v] for v in poly])
+    return out, walls

@@ -93,6 +93,7 @@ class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
         col = box.column(align=True)
         col.operator("openstudio.surface_search", icon="VIEWZOOM")
         col.operator("openstudio.match_surfaces", icon="SNAP_ON")
+        col.operator("openstudio.select_matched", icon="LINKED")
         col.operator("openstudio.intersect_match_sdk", icon="MOD_REMESH")
         col.operator("openstudio.flip_normals", icon="NORMALS_FACE")
 
@@ -131,12 +132,21 @@ def _draw_active_face(layout, context, obj):
         col.label(text=f"Active: {rec.name if rec and rec.name else '(new surface)'}")
         col.label(text=f"Type: {st}" + (" (auto)" if t_val == 0 else ""))
         col.label(text=f"Boundary: {bc}" + (" (auto)" if not (bc_l and face[bc_l]) else ""))
+        if bc == "Surface":
+            from .core import matching
+
+            try:
+                partner = matching.describe(context.scene, obj, face.index)
+            except Exception:
+                partner = ""
+            col.label(text=f"Matched to: {partner}" if partner else "Not matched to any surface", icon="LINKED" if partner else "ERROR")
         col.label(text=f"Construction: {rec.construction if rec and rec.construction else '(inherited)'}")
         col.label(text=f"Area: {geom.polygon_area(pts):.2f} m²")
     col = box.column(align=True)
     col.operator_menu_enum("openstudio.set_face_type", "surface_type", text="Set Surface Type")
     col.operator_menu_enum("openstudio.set_face_boundary", "boundary", text="Set Boundary Condition")
     col.operator("openstudio.set_face_construction")
+    col.operator("openstudio.select_matched", icon="LINKED")
     col.operator("openstudio.flip_normals", text="Flip Selected Faces")
 
 
@@ -223,6 +233,10 @@ class OS_PT_RenderPanel(bpy.types.Panel):
         grid.prop(sp, "show_sub_surfaces")
         grid.prop(sp, "show_shading")
         grid.prop(sp, "show_partitions")
+        box.label(text="Surfaces:")
+        grid = box.grid_flow(columns=3, align=True)
+        for prop in ("show_roofs", "show_ceilings", "show_floors", "show_ext_walls", "show_int_walls"):
+            grid.prop(sp, prop, toggle=True)
         box.prop_search(sp, "story_filter", sp, "building_stories", text="Only Story")
         row = box.row(align=True)
         row.operator("openstudio.isolate_spaces", icon="SELECT_SET")

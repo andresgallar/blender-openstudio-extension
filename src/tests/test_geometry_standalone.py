@@ -171,6 +171,47 @@ class TestPlanFaces(unittest.TestCase):
         self.assertEqual(len(rooms), 2)
         self.assertEqual(stats["thin"], 1)
 
+    def test_double_wall_lines_to_centre_lines(self):
+        def rect(x0, y0, x1, y1):
+            p = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+            return [(p[i], p[(i + 1) % 4]) for i in range(4)]
+
+        # 0.3 m exterior walls, 0.2 m interior walls; interior lines run into the exterior ones
+        segs = rect(0, 0, 12.3, 8.3) + rect(0.3, 0.3, 12, 8) + [
+            ((6.05, 0.3), (6.05, 8)), ((6.25, 0.3), (6.25, 8)),
+            ((6.25, 4.05), (12, 4.05)), ((6.25, 4.25), (12, 4.25)),
+        ]
+        rooms, _ = plan_faces.room_polygons(segs)
+        self.assertEqual(sorted(round(plan_faces.signed_area(r), 1) for r in rooms), [21.6, 21.6, 44.3])
+        area = lambda rs: sorted(round(plan_faces.signed_area(r), 2) for r in rs)  # noqa: E731
+        rooms, stats = plan_faces.room_polygons(segs, double_walls=True, exterior="OUTSIDE")
+        self.assertEqual(area(rooms), [25.52, 25.52, 51.05])  # 12.3 x 8.3 split on centre lines
+        self.assertAlmostEqual(sum(plan_faces.signed_area(r) for r in rooms), 12.3 * 8.3, places=6)
+        self.assertEqual(sorted({round(w, 2) for w in stats["walls"]}), [0.2, 0.3])
+        rooms, _ = plan_faces.room_polygons(segs, double_walls=True, exterior="CENTRE")
+        self.assertEqual(area(rooms), [24.0, 24.0, 48.0])
+        # the big room gets a vertex where the two others meet, so the walls match face to face
+        big = max(rooms, key=plan_faces.signed_area)
+        self.assertIn((6.15, 4.15), [(round(x, 6), round(y, 6)) for x, y in big])
+        # same when the rooms are drawn as loops that do not touch the outer wall line
+        segs = rect(0, 0, 12.3, 8.3) + rect(0.3, 0.3, 6.05, 8.0) + rect(6.25, 0.3, 12.0, 4.05) + rect(6.25, 4.25, 12.0, 8.0)
+        self.assertEqual(area(plan_faces.room_polygons(segs, double_walls=True)[0]), [24.0, 24.0, 48.0])
+        # a single-line plan is unchanged by the option
+        single = [((0, 0), (10, 0)), ((10, 0), (10, 8)), ((10, 8), (0, 8)), ((0, 8), (0, 0)), ((5, 0), (5, 8))]
+        self.assertEqual(plan_faces.room_polygons(single, double_walls=True)[0], plan_faces.room_polygons(single)[0])
+
+    def test_enclosed_line_groups(self):
+        def rect(x0, y0, x1, y1):
+            p = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+            return [(p[i], p[(i + 1) % 4]) for i in range(4)]
+
+        # a column inside a room is ignored; a corridor around a core is reported, not kept
+        rooms, _ = plan_faces.room_polygons(rect(0, 0, 10, 10) + rect(4, 4, 4.4, 4.4))
+        self.assertEqual([round(plan_faces.signed_area(r), 1) for r in rooms], [100.0])
+        rooms, stats = plan_faces.room_polygons(rect(0, 0, 20, 20) + rect(5, 5, 15, 15))
+        self.assertEqual([round(plan_faces.signed_area(r), 1) for r in rooms], [100.0])
+        self.assertEqual(stats["surround"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

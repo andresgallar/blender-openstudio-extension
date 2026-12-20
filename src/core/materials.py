@@ -253,6 +253,9 @@ def apply_render_mode(context, mode: str) -> int:
     _update_legend(scene, mode, counts)
     _set_viewport(context, mode)
     update_window_offsets(scene)
+    from . import surface_filter
+
+    surface_filter.refresh(scene)
     return updated
 
 
@@ -285,6 +288,9 @@ def recolor(context, objs) -> None:
     if is_suspended():
         return
     scene = context.scene
+    from . import surface_filter
+
+    surface_filter.refresh(scene, objs)
     mode = scene.openstudio.render_mode
     if mode == "NORMAL_ORIENTATION":
         return

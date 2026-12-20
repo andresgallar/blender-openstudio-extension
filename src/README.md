@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.5.0)
+# OpenStudio for Blender (v0.6.0)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.5.0.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.6.0.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -99,7 +99,8 @@ as usual (extrude, knife, loop cut, inset): new faces become new surfaces on exp
   your own materials are not touched.
 
 Modeling tools: **Room Faces from Plan** (one flat face per enclosed room from the lines
-of a floor plan, e.g. an imported DXF; see the modeling guide, section 11), **Create Spaces from Diagram** (extrude flat faces by floor height and
+of a floor plan, e.g. an imported DXF; with *Walls Drawn as Two Lines*, rooms are moved
+to the wall centre lines so neighbours touch; see the modeling guide, section 11), **Create Spaces from Diagram** (extrude flat faces by floor height and
 number of floors, with stories, optional zone per space and matching), **Add Windows by
 WWR** (OpenStudio `setWindowToWallRatio`, with sill height), **Draw Window** (drag a
 rectangle on a wall or roof, or click for a standard size; then set width, height, sill
@@ -133,7 +134,20 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
 (e.g. `U=0.190` for 1.90 W/m²K); the values themselves are correct. Regenerate with
 `tools/build_standards_library.rb` (see its header).
 
-## Inspecting the model (v0.4, v0.5)
+## Inspecting the model (v0.4 to v0.6)
+
+- **Hide surfaces by kind** (Render By & Show ▸ *Surfaces*): Roofs, Ceilings, Floors,
+  Exterior Walls and Interior Walls toggles. Hiding roofs and ceilings lets you look into
+  the spaces from above. Display only (a viewport-only Geometry Nodes modifier, *OS Hide
+  Surfaces*): the mesh and the export are unchanged, and a space shows all its faces
+  again while it is in Edit Mode. Hiding exterior walls also hides windows and doors;
+  hiding roofs hides skylights.
+- **Matched surfaces**: in Edit Mode the Inspector shows what a Surface-boundary face is
+  matched to. **Select Matched Surface** (Inspector or Geometry QA) opens the matched
+  space too and selects the partner faces. **Validate Geometry** now also lists faces
+  whose Surface boundary has no partner, faces that touch another space but are not
+  matched (run *Match Surfaces*), and faces that only partly touch (run *Intersect &
+  Match (SDK)*).
 
 - **Isolate Selected Spaces** (Render By & Show): shows only the selected spaces, with
   their windows and shading; select a window to isolate its space. **Show All** brings

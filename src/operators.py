@@ -8,7 +8,7 @@ from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, St
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 
 from .core import geometry as geom
-from .core import inspect, materials, operations, osm_io, sdk
+from .core import inspect, materials, operations, osm_io, sdk, surface_filter
 from .core import space_mesh as sm
 from .properties import SUB_SURFACE_TYPE_ITEMS
 
@@ -279,6 +279,7 @@ def _hit_space_face(context, origin, direction):
         d_local = (inv.to_3x3() @ direction).normalized()
         ok, loc, _n, idx = obj.ray_cast(o_local, d_local)
         if ok:
+            idx = surface_filter.original_face_index(obj, idx)
             dist = (obj.matrix_world @ loc - origin).length
             if dist < best[2]:
                 best = (obj, idx, dist)
@@ -682,10 +683,46 @@ class OS_OT_FacesFromPlan(bpy.types.Operator):
     )
     min_width: FloatProperty(
         name="Minimum Room Width",
-        description="Narrower enclosed areas (the strip between the two lines of a thick wall) are skipped",
-        default=0.6, min=0.0, max=100.0, unit="LENGTH",
+        description=(
+            "Narrower enclosed areas (the strip between the two lines of a wall) are skipped. "
+            "Measured as 2 x area / perimeter: the width of a long strip, half the side of a square"
+        ),
+        default=0.5, min=0.0, max=100.0, unit="LENGTH",
+    )
+    double_walls: BoolProperty(
+        name="Walls Drawn as Two Lines",
+        description=(
+            "The plan shows wall thickness (two lines per wall). Rooms are moved out to the "
+            "centre line of their walls so neighbouring rooms touch and their walls match"
+        ),
+        default=False,
+    )
+    max_wall: FloatProperty(
+        name="Thickest Wall",
+        description="Parallel lines up to this far apart are taken as the two faces of one wall",
+        default=0.5, min=0.01, max=3.0, unit="LENGTH",
+    )
+    exterior: EnumProperty(
+        name="Exterior Walls At",
+        items=[
+            ("CENTRE", "Centre Line", "Exterior walls on their centre line, like the interior walls"),
+            ("OUTSIDE", "Outside Face", "Exterior walls on their outside face (gross floor area)"),
+            ("INSIDE", "Inside Face", "Exterior walls on their inside face (net floor area)"),
+        ],
+        default="CENTRE",
     )
     hide_source: BoolProperty(name="Hide the Drawing", description="Hide the selected plan objects afterwards", default=True)
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        for prop in ("units", "tolerance", "min_area", "min_width", "double_walls"):
+            layout.prop(self, prop)
+        col = layout.column()
+        col.enabled = self.double_walls
+        col.prop(self, "max_wall")
+        col.prop(self, "exterior")
+        layout.prop(self, "hide_source")
 
     @classmethod
     def poll(cls, context):
@@ -706,7 +743,10 @@ class OS_OT_FacesFromPlan(bpy.types.Operator):
             return {"CANCELLED"}
         k = float(self.units)
         segs = [((a[0] * k, a[1] * k), (b[0] * k, b[1] * k)) for a, b in segs]
-        rooms, stats = plan_faces.room_polygons(segs, self.tolerance, self.min_area, self.min_width)
+        rooms, stats = plan_faces.room_polygons(
+            segs, self.tolerance, self.min_area, self.min_width,
+            double_walls=self.double_walls, max_wall=self.max_wall, exterior=self.exterior,
+        )
         xs = [p[0] for s in segs for p in s]
         ys = [p[1] for s in segs for p in s]
         size = max(max(xs) - min(xs), max(ys) - min(ys))
@@ -740,6 +780,15 @@ class OS_OT_FacesFromPlan(bpy.types.Operator):
         skipped = stats["small"] + stats["thin"]
         if skipped:
             msg += f" Skipped {skipped} small or thin area(s)."
+        if stats.get("walls"):
+            ws = sorted(stats["walls"])
+            msg += f" Found walls {ws[0]:.2f}-{ws[-1]:.2f} m thick."
+        if stats.get("surround"):
+            self.report(
+                {"WARNING"},
+                f"{stats['surround']} area(s) surround other rooms without touching them (e.g. a corridor "
+                "around a core) and were skipped: draw a line connecting them to the outer walls.",
+            )
         if size > 1000:
             self.report({"WARNING"}, f"The plan is {size:,.0f} m across: was it drawn in millimetres? Undo and set Drawing Units.")
         context.scene.openstudio.last_status = msg
@@ -1411,9 +1460,79 @@ class OS_OT_ShowAll(bpy.types.Operator):
         sp = context.scene.openstudio
         with materials.suspended():
             sp.show_spaces = sp.show_sub_surfaces = sp.show_shading = sp.show_partitions = True
+            for prop in surface_filter.FLAGS:
+                if not getattr(sp, prop):
+                    setattr(sp, prop, True)
             sp.story_filter = ""
             sp.isolated_spaces = ""
+        surface_filter.refresh(context.scene)
         inspect.apply_filters(context)
+        return {"FINISHED"}
+
+
+class OS_OT_SelectMatched(bpy.types.Operator):
+    """Also select the surfaces matched to the selected faces, opening their spaces in Edit Mode"""
+
+    bl_idname = "openstudio.select_matched"
+    bl_label = "Select Matched Surface"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == "EDIT_MESH" and any(sm.is_space_mesh(o) for o in context.objects_in_mode)
+
+    def execute(self, context):
+        import bmesh
+
+        from .core import matching
+
+        scene = context.scene
+        picked = {}
+        for obj in context.objects_in_mode:
+            if sm.is_space_mesh(obj):
+                bm = bmesh.from_edit_mesh(obj.data)
+                picked[obj.name] = [f.index for f in bm.faces if f.select]
+        active = context.view_layer.objects.active
+        bpy.ops.object.mode_set(mode="OBJECT")
+        targets = {}
+        missing = 0
+        for name, idxs in picked.items():
+            obj = scene.objects[name]
+            for fi in idxs:
+                hit = matching.partner(scene, obj, fi)
+                if hit is None:
+                    missing += 1
+                else:
+                    targets.setdefault(hit[0].name, set()).add(hit[1])
+        for name in targets:
+            o = scene.objects[name]
+            o.hide_set(False)
+            o.select_set(True)
+        for name in picked:
+            scene.objects[name].select_set(True)
+        context.view_layer.objects.active = active
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_mode(type="FACE")
+        for name, idxs in list(picked.items()) + [(n, sorted(v)) for n, v in targets.items()]:
+            obj = scene.objects[name]
+            bm = bmesh.from_edit_mesh(obj.data)
+            bm.faces.ensure_lookup_table()
+            if name not in picked:  # a space just opened: start from an empty selection
+                for elem in (*bm.verts, *bm.edges, *bm.faces):
+                    elem.select = False
+            for fi in idxs:
+                if fi < len(bm.faces):
+                    bm.faces[fi].select_set(True)
+            bmesh.update_edit_mesh(obj.data)
+        found = sum(len(v) for v in targets.values())
+        if not found:
+            self.report({"WARNING"}, "The selected faces are not matched to any surface.")
+            return {"FINISHED"}
+        msg = f"Selected {found} matched surface(s) in {', '.join(sorted(targets))}."
+        if missing:
+            msg += f" {missing} selected face(s) are not matched."
+        scene.openstudio.last_status = msg
+        self.report({"INFO"}, msg)
         return {"FINISHED"}
 
 
@@ -1470,6 +1589,7 @@ _CLASSES = (
     OS_OT_ResetColors,
     OS_OT_ShowAll,
     OS_OT_IsolateSpaces,
+    OS_OT_SelectMatched,
 )
 
 

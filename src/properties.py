@@ -149,6 +149,13 @@ def _filters_update(self, context):
     inspect.apply_filters(context)
 
 
+def _surface_filter_update(self, context):
+    from .core import inspect, surface_filter
+
+    surface_filter.refresh(context.scene)
+    inspect.apply_filters(context)
+
+
 def _edit_context_update(self, context):
     from .core import edit_context
 
@@ -235,6 +242,20 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     show_sub_surfaces: BoolProperty(name="Windows & Doors", default=True, update=_filters_update)
     show_shading: BoolProperty(name="Shading", default=True, update=_filters_update)
     show_partitions: BoolProperty(name="Interior Partitions", default=True, update=_filters_update)
+    show_roofs: BoolProperty(name="Roofs", description="Show exterior roofs", default=True, update=_surface_filter_update)
+    show_ceilings: BoolProperty(
+        name="Ceilings", description="Show interior ceilings (Roof/Ceiling with a Surface or Adiabatic boundary)",
+        default=True, update=_surface_filter_update,
+    )
+    show_floors: BoolProperty(name="Floors", description="Show floors", default=True, update=_surface_filter_update)
+    show_ext_walls: BoolProperty(
+        name="Exterior Walls", description="Show exterior walls, and the windows and doors (not skylights)",
+        default=True, update=_surface_filter_update,
+    )
+    show_int_walls: BoolProperty(
+        name="Interior Walls", description="Show interior walls (Surface or Adiabatic boundary)",
+        default=True, update=_surface_filter_update,
+    )
     story_filter: StringProperty(
         name="Story",
         description="Show only spaces on this building story (empty = all stories)",
