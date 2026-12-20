@@ -179,7 +179,10 @@ class OS_OT_CreateSpaceFromMesh(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return _active_mesh(context) and context.active_object.openstudio.role == "NONE"
+        ok = bool(_active_mesh(context) and context.active_object.openstudio.role == "NONE")
+        if not ok:
+            cls.poll_message_set("Select a closed mesh that is not part of the model yet")
+        return ok
 
     def execute(self, context):
         obj = context.active_object
@@ -225,7 +228,10 @@ class OS_OT_TagSubSurface(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return _active_mesh(context) and context.mode == "OBJECT"
+        ok = bool(_active_mesh(context) and context.mode == "OBJECT")
+        if not ok:
+            cls.poll_message_set("In Object Mode, select a flat mesh lying on a wall or roof")
+        return ok
 
     def execute(self, context):
         objs = _tag_targets(context)
@@ -312,7 +318,10 @@ class OS_OT_DrawWindow(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return any(sm.is_space_mesh(o) for o in context.scene.objects)
+        ok = bool(any(sm.is_space_mesh(o) for o in context.scene.objects))
+        if not ok:
+            cls.poll_message_set("Create a space first (step 2)")
+        return ok
 
     def draw(self, context):
         layout = self.layout
@@ -483,7 +492,10 @@ class OS_OT_TagShading(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return _active_mesh(context)
+        ok = bool(_active_mesh(context))
+        if not ok:
+            cls.poll_message_set("Select a flat mesh")
+        return ok
 
     def execute(self, context):
         objs = _tag_targets(context)
@@ -729,9 +741,12 @@ class OS_OT_FacesFromPlan(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT" and any(
+        ok = bool(context.mode == "OBJECT" and any(
             o.type in {"MESH", "CURVE"} and o.openstudio.role == "NONE" for o in context.selected_objects
-        )
+        ))
+        if not ok:
+            cls.poll_message_set("In Object Mode, select the plan's lines or curves (e.g. an imported DXF)")
+        return ok
 
     def invoke(self, context, event):
         return context.window_manager.invoke_props_dialog(self, width=360)
@@ -814,9 +829,12 @@ class OS_OT_SpacesFromDiagram(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT" and any(
+        ok = bool(context.mode == "OBJECT" and any(
             o.type == "MESH" and o.openstudio.role == "NONE" for o in context.selected_objects
-        )
+        ))
+        if not ok:
+            cls.poll_message_set("In Object Mode, select flat faces (e.g. made by Room Faces from Plan)")
+        return ok
 
     def invoke(self, context, event):
         return context.window_manager.invoke_props_dialog(self)
@@ -1125,7 +1143,10 @@ class OS_OT_SetSpaceAttributes(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "OBJECT" and bool(_selected_spaces(context))
+        ok = bool(context.mode == "OBJECT" and bool(_selected_spaces(context)))
+        if not ok:
+            cls.poll_message_set("In Object Mode, select one or more spaces first")
+        return ok
 
     def invoke(self, context, event):
         # Start from the active space's values, so the dialog shows what is set now
@@ -1288,7 +1309,10 @@ class _StandardsOp:
 
     @classmethod
     def poll(cls, context):
-        return _has_libraries(context)
+        ok = bool(_has_libraries(context))
+        if not ok:
+            cls.poll_message_set("Works in Object Mode (Tab out of Edit Mode)")
+        return ok
 
     def invoke(self, context, event):
         self.apply_to = "SELECTED" if _selected_spaces(context) else "BUILDING"
@@ -1451,7 +1475,10 @@ class OS_OT_SetFaceType(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return _space_edit_poll(context)
+        ok = bool(_space_edit_poll(context))
+        if not ok:
+            cls.poll_message_set("Tab into a space and select faces")
+        return ok
 
     def execute(self, context):
         n = operations.set_face_values(context, context.active_object, surface_type=self.surface_type)
@@ -1470,7 +1497,10 @@ class OS_OT_SetFaceBoundary(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return _space_edit_poll(context)
+        ok = bool(_space_edit_poll(context))
+        if not ok:
+            cls.poll_message_set("Tab into a space and select faces")
+        return ok
 
     def execute(self, context):
         n = operations.set_face_values(context, context.active_object, boundary=self.boundary)
@@ -1489,7 +1519,10 @@ class OS_OT_SetFaceConstruction(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return _space_edit_poll(context)
+        ok = bool(_space_edit_poll(context))
+        if not ok:
+            cls.poll_message_set("Tab into a space and select faces")
+        return ok
 
     def invoke(self, context, event):
         return context.window_manager.invoke_props_dialog(self, width=360)
@@ -1508,6 +1541,90 @@ class OS_OT_SetFaceConstruction(bpy.types.Operator):
 # ---------------------------------------------------------------------------
 
 _ANY = [("ANY", "Any", "")]
+
+
+def _named_items(scene):
+    """[(name, description, object, face sid or None)] of named surfaces, windows, ..."""
+    out = []
+    for obj in scene.objects:
+        p = obj.openstudio
+        if sm.is_space_mesh(obj):
+            label = p.os_name or obj.name
+            for r in p.surfaces:
+                if r.name:
+                    out.append((r.name, f"Surface of {label}", obj, r.sid))
+        elif p.role in {"SUB_SURFACE", "SHADING_SURFACE", "INTERIOR_PARTITION"} and obj.type == "MESH":
+            out.append((p.os_name or obj.name, p.role.replace("_", " ").title(), obj, None))
+    return out
+
+
+def _surface_name_search(self, context, edit_text):
+    text = edit_text.lower().strip()
+    items = [(n, d) for n, d, _o, _s in _named_items(context.scene) if text in n.lower()]
+    items.sort(key=lambda it: (len(it[0]), it[0]))  # "Surface 2" before "Surface 21"
+    return items[:500]
+
+
+def _view_selected(context):
+    area = next((a for a in context.screen.areas if a.type == "VIEW_3D"), None) if context.screen else None
+    if area is None:
+        return
+    region = next(r for r in area.regions if r.type == "WINDOW")
+    with context.temp_override(area=area, region=region):
+        bpy.ops.view3d.view_selected()
+
+
+class OS_OT_FindSurface(bpy.types.Operator):
+    """Find a surface, window, door, shading surface or partition by its OpenStudio name"""
+
+    bl_idname = "openstudio.find_surface"
+    bl_label = "Find Surface by Name"
+    bl_options = {"REGISTER", "UNDO"}
+
+    name: StringProperty(name="Name", description="Click to list every name, or type part of one",
+                         search=_surface_name_search, search_options={"SUGGESTION"})
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=360)
+
+    def draw(self, context):
+        self.layout.prop(self, "name")
+        self.layout.label(text="Surfaces get their names on export.", icon="INFO")
+
+    def execute(self, context):
+        import bmesh
+
+        want = self.name.strip().lower()
+        hit = next((it for it in _named_items(context.scene) if it[0].lower() == want), None)
+        if hit is None:
+            self.report({"WARNING"}, f"No surface called '{self.name}'.")
+            return {"CANCELLED"}
+        _name, _desc, obj, sid = hit
+        if context.mode != "OBJECT" and context.active_object is not None:
+            bpy.ops.object.mode_set(mode="OBJECT")
+        if obj.hide_get():
+            obj.hide_set(False)
+        for o in context.selected_objects:
+            o.select_set(False)
+        obj.select_set(True)
+        context.view_layer.objects.active = obj
+        if sid is not None:
+            context.tool_settings.mesh_select_mode = (False, False, True)
+            bpy.ops.object.mode_set(mode="EDIT")
+            bm = bmesh.from_edit_mesh(obj.data)
+            layer = bm.faces.layers.int.get(sm.ATTR_SID)
+            for f in bm.faces:
+                f.select_set(False)
+            for f in bm.faces:
+                if layer is not None and f[layer] == sid:
+                    f.hide_set(False)
+                    f.select_set(True)
+                    bm.faces.active = f
+            bm.select_flush_mode()
+            bmesh.update_edit_mesh(obj.data)
+        _view_selected(context)
+        self.report({"INFO"}, f"Selected {self.name}.")
+        return {"FINISHED"}
 
 
 class OS_OT_SurfaceSearch(bpy.types.Operator):
@@ -1601,7 +1718,10 @@ class OS_OT_SiteFromEPW(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return bool(context.scene.openstudio.epw_filepath)
+        ok = bool(bool(context.scene.openstudio.epw_filepath))
+        if not ok:
+            cls.poll_message_set("Choose a weather file (.epw) first")
+        return ok
 
     def execute(self, context):
         sp = context.scene.openstudio
@@ -1663,7 +1783,10 @@ class OS_OT_SelectMatched(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "EDIT_MESH" and any(sm.is_space_mesh(o) for o in context.objects_in_mode)
+        ok = bool(context.mode == "EDIT_MESH" and any(sm.is_space_mesh(o) for o in context.objects_in_mode))
+        if not ok:
+            cls.poll_message_set("Tab into a space and click a face first")
+        return ok
 
     def execute(self, context):
         import bmesh
@@ -1729,7 +1852,10 @@ class OS_OT_IsolateSpaces(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return any(materials.space_of(o, context.scene) for o in context.selected_objects)
+        ok = bool(any(materials.space_of(o, context.scene) for o in context.selected_objects))
+        if not ok:
+            cls.poll_message_set("Select spaces, or a window, first")
+        return ok
 
     def execute(self, context):
         scene = context.scene
@@ -1768,6 +1894,7 @@ _CLASSES = (
     OS_OT_SetFaceBoundary,
     OS_OT_SetFaceConstruction,
     OS_OT_SurfaceSearch,
+    OS_OT_FindSurface,
     OS_OT_RefreshSummary,
     OS_OT_SiteFromEPW,
     OS_OT_ResetColors,

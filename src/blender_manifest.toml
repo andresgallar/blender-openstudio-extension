@@ -1,13 +1,13 @@
 schema_version = "1.0.0"
 
 id = "openstudio_blender"
-version = "0.6.2"
+version = "1.0.0"
 name = "OpenStudio for Blender"
 tagline = "Build and edit OpenStudio (.osm) building energy models"
 maintainer = "OpenStudio Blender Contributors"
 type = "add-on"
 
-website = "https://github.com/NatLabRockies/OpenStudio"
+website = "https://github.com/andresgallar/blender-openstudio-extension"
 tags = ["Import-Export", "Object", "Scene"]
 
 blender_version_min = "4.2.0"
@@ -24,7 +24,7 @@ license = [
 #   blender --command extension build --split-platforms
 
 [permissions]
-files = "Read/write OpenStudio models and simulation outputs"
+files = "Read and write OpenStudio models (.osm), weather files and plans"
 
 [build]
 paths_exclude_pattern = [

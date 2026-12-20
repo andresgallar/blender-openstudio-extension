@@ -262,10 +262,11 @@ def _forget_space_data(obj) -> None:
     p = obj.openstudio
     if p.role != "SPACE" and not len(p.surfaces):
         return
-    p.surfaces.clear()
-    p.os_handle = ""
-    p.os_name = ""
-    p.thermal_zone = p.building_story = p.space_type = ""
+    with materials.suspended():  # no repaint of a half-cleared space
+        p.surfaces.clear()
+        p.os_handle = ""
+        p.os_name = ""
+        p.thermal_zone = p.building_story = p.space_type = ""
     for name in _SPACE_ATTRS:
         attr = obj.data.attributes.get(name)
         if attr is not None:

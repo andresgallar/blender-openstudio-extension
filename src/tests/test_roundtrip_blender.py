@@ -1047,6 +1047,7 @@ class RoundTripTests(unittest.TestCase):
     def test_hide_surfaces_by_kind(self):
         low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
         sp = bpy.context.scene.openstudio
+        sp.draw_shared_once = False  # tested on its own below
         self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (6, 6))
         sp.show_roofs = False
         self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (6, 5))
@@ -1440,6 +1441,63 @@ class RoundTripTests(unittest.TestCase):
         op.cs_pick = "0"
         ops_mod._cs_picked(op, bpy.context)
         self.assertTrue(op.construction_set.startswith("90.1-2019 - CZ 5A"))
+
+
+    # -- v1.0.0 ----------------------------------------------------------------
+
+    def test_shared_surfaces_drawn_once(self):
+        low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
+        sp = bpy.context.scene.openstudio
+        self.assertTrue(sp.draw_shared_once)
+        surface_filter.refresh(bpy.context.scene)
+        # "Box 1" sorts first: its ceiling is drawn, the floor of "Box 2" above it is not
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (6, 5))
+        self.assertEqual(len(top.data.polygons), 6)
+        # the drawn one hidden (ceilings off, or its space hidden): the other is drawn
+        sp.show_ceilings = False
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (5, 6))
+        sp.show_ceilings = True
+        low.hide_set(True)
+        surface_filter.refresh(bpy.context.scene)
+        self.assertEqual(self._shown_faces(top), 6)
+        low.hide_set(False)
+        low.display_type = "WIRE"
+        surface_filter.refresh(bpy.context.scene)
+        self.assertEqual(self._shown_faces(top), 6)
+        low.display_type = "SOLID"
+        sp.draw_shared_once = False
+        self.assertEqual((self._shown_faces(low), self._shown_faces(top)), (6, 6))
+        # export is unchanged
+        out = os.path.join(self.tmp, "once.osm")
+        sp.draw_shared_once = True
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        self.assertEqual(len(model.getSurfaces()), 12)
+
+    def test_surface_names_in_inspector_and_find(self):
+        low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
+        scene = bpy.context.scene
+        ceiling = max(range(6), key=lambda i: sum(p[2] for p in sm.world_faces(low)[i]))
+        self.assertTrue(matching.partner_labels(scene, low, ceiling)[0].startswith("face "))
+        osm_io.export_osm(bpy.context, os.path.join(self.tmp, "named.osm"))  # names the surfaces
+        name, space = matching.partner_labels(scene, low, ceiling)
+        self.assertTrue(name.startswith("Surface "))
+        self.assertEqual(space, top.openstudio.os_name or top.name)
+        ops_mod = importlib.import_module(PKG + ".operators")
+        names = [n for n, _d in ops_mod._surface_name_search(None, bpy.context, "")]
+        self.assertIn(name, names)
+        self.assertEqual(len(names), 12)
+        self.assertEqual(bpy.ops.openstudio.find_surface("EXEC_DEFAULT", name=name), {"FINISHED"})
+        self.assertEqual(bpy.context.active_object, top)
+        self.assertEqual(top.mode, "EDIT")
+        import bmesh
+
+        bm = bmesh.from_edit_mesh(top.data)
+        sel = [f for f in bm.faces if f.select]
+        self.assertEqual(len(sel), 1)
+        self.assertLess(sel[0].normal.z, -0.9)  # the floor of the space above
+        bpy.ops.object.mode_set(mode="OBJECT")
+        self.assertEqual(bpy.ops.openstudio.find_surface("EXEC_DEFAULT", name="No Such Surface"), {"CANCELLED"})
 
 
 

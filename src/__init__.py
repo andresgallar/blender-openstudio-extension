@@ -3,7 +3,7 @@
 from . import properties
 from . import operators
 from . import ui
-from .core import duplicates, edit_context, materials, overlay, window_overlay
+from .core import duplicates, edit_context, materials, overlay, surface_filter, window_overlay
 
 
 def register():
@@ -13,9 +13,11 @@ def register():
     window_overlay.register()
     edit_context.register()
     duplicates.register()
+    surface_filter.register()
 
 
 def unregister():
+    surface_filter.unregister()
     duplicates.unregister()
     edit_context.unregister()
     window_overlay.unregister()

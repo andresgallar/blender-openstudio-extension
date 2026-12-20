@@ -1,6 +1,15 @@
-# OpenStudio for Blender (v0.6.2)
+# OpenStudio for Blender (v1.0.0)
 
-A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
+A Blender Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in. Tested on Blender 5.3.1; it declares Blender 4.2 as its minimum.
+
+## The sidebar (v1.0)
+
+`N` in the 3D viewport, **OpenStudio** tab. Panels follow the modelling order:
+**OpenStudio Model** (import, export, Open in OpenStudio, last message), **1 Building &
+Site**, **2 Create Spaces**, **3 Space Types & Zones**, **4 Windows & Shading**, **5 Match &
+Check** (matching, validation, Find Surface by Name, Surface Search), then the
+**Inspector**, **Render By & Show** and **Model Summary**. Disabled buttons say why in
+their tooltip. Long messages wrap to the sidebar width.
 
 ## Requirements
 
@@ -13,7 +22,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.6.2.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-1.0.0.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -120,7 +129,7 @@ with `P` keep their identity and matches.
 
 ## Standard space types and construction sets (v0.4.4)
 
-*Space Attributes ▸ Standard Space Type* and *Standard Construction Set* assign items from
+*3 Space Types & Zones ▸ Standard Space Type* and *Standard Construction Set* assign items from
 two bundled libraries, generated from [openstudio-standards](https://github.com/NatLabRockies/openstudio-standards):
 
 | Library | Space types | Construction sets |
@@ -130,8 +139,8 @@ two bundled libraries, generated from [openstudio-standards](https://github.com/
 
 Pick the standard, then a building type and space type (or a climate zone and
 construction), and apply it to the **selected spaces** or as the **building default**
-(used by every space that has none). The building defaults are also under *Building Name*
-in the main panel. Space types carry people, lighting, equipment, outdoor air, schedules
+(used by every space that has none). The building defaults are also in
+*1 Building & Site*. Space types carry people, lighting, equipment, outdoor air, schedules
 and the standard's rendering colour (90.1; NECB has none). Nothing is copied into the
 model until export: then only the items used are cloned in, with their schedules,
 constructions and materials, shared rather than duplicated.
@@ -157,8 +166,16 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
   comes from (space, space type, story, building). Contents of library sets are in the
   library index (`tools/index_construction_sets.py`); those of an imported model's sets
   are read on import.
+- **Surface names**: in Edit Mode the Inspector shows the clicked face's OpenStudio name
+  (editable; given on export), and for a matched face the partner's name and space on
+  their own lines. **Find Surface by Name** (5 Match & Check) lists every surface,
+  window, door, shading and partition name and selects the one you pick.
+- **Draw Shared Surfaces Once** (*View* box, on by default): of each matched pair (two
+  faces in the same place), only the face of the space whose name sorts first is drawn,
+  as long as that space is shown with filled faces; this removes the flicker of interior
+  walls and floors. Display only, through the same viewport-only modifier as hiding.
 - **Matched surfaces**: in Edit Mode the Inspector shows what a Surface-boundary face is
-  matched to. **Select Matched Surface** (Inspector or Geometry QA) opens the matched
+  matched to. **Select Matched Surface** (Inspector or 5 Match & Check) opens the matched
   space too and selects the partner faces. **Validate Geometry** now also lists faces
   whose Surface boundary has no partner, faces that touch another space but are not
   matched (run *Match Surfaces*), and faces that only partly touch (run *Intersect &
@@ -167,7 +184,7 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
 - **Isolate Selected Spaces** (Render By & Show): shows only the selected spaces, with
   their windows and shading; select a window to isolate its space. **Show All** brings
   everything back.
-- **Editing a Space** (*View* box): while a space is in Edit Mode (`Tab`), the rest of the
+- **While Editing** (*View* box): while a space is in Edit Mode (`Tab`), the rest of the
   model is shown as **Wireframe** (default; you can still snap to it), **Hidden**, or as
   usual (**Show**). It comes back when you leave Edit Mode, also after saving in Edit Mode.
 - **X-Ray** (*View* box, or `Alt+Z`): see through walls, and select faces behind them in
@@ -197,7 +214,7 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
 - **Model Summary**: floor area (with zone multipliers), volume, exterior wall, window and
   roof areas, window-to-wall ratio per facade, skylight ratio and floor area per story,
   in the scene's unit system (Metric or Imperial).
-- **Site & North**: latitude, longitude, time zone and elevation round-trip with the
+- **1 Building & Site**: latitude, longitude, time zone and elevation round-trip with the
   `.osm`; *Set Site from Weather File* reads them from the `.epw`. *Show North Arrow*
   draws true north in the viewport.
 

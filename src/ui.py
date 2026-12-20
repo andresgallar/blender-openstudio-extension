@@ -17,6 +17,40 @@ def _length(context, value: float) -> str:
         return f"{value:.2f} m"
 
 
+def _chars_per_line(indent: int = 6) -> int:
+    """Characters that fit across the sidebar, at the current width and UI scale."""
+    region = getattr(bpy.context, "region", None)
+    scale = bpy.context.preferences.system.ui_scale or 1.0
+    width = region.width if region is not None and region.width > 1 else 300
+    return max(16, int(width / (7.5 * scale)) - indent)
+
+
+def _wrap(layout, text: str, icon: str = "NONE", width: int = 0) -> None:
+    """Label that wraps instead of being cut off in a narrow sidebar."""
+    import textwrap
+
+    lines = textwrap.wrap(text, width or _chars_per_line()) or [""]
+    col = layout.column(align=True)
+    for i, line in enumerate(lines):
+        col.label(text=line, icon=icon if i == 0 else ("BLANK1" if icon != "NONE" else "NONE"))
+
+
+def _prop(layout, data, prop, **kw):
+    """layout.prop, without ``placeholder`` on Blender versions that lack it."""
+    try:
+        layout.prop(data, prop, **kw)
+    except TypeError:
+        kw.pop("placeholder", None)
+        layout.prop(data, prop, **kw)
+
+
+class _Sub:
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "OpenStudio"
+    bl_parent_id = "OS_PT_main_panel"
+
+
 class OS_PT_MainPanel(bpy.types.Panel):
     bl_label = "OpenStudio Model"
     bl_idname = "OS_PT_main_panel"
@@ -28,94 +62,157 @@ class OS_PT_MainPanel(bpy.types.Panel):
         layout = self.layout
         s_props = context.scene.openstudio
 
-        # SDK status badge
-        row = layout.row()
         if sdk.is_available():
-            row.label(text=f"SDK v{sdk.get_version()}", icon="CHECKMARK")
+            layout.label(text=f"OpenStudio SDK {sdk.get_version()}", icon="CHECKMARK")
         else:
-            row.label(text="SDK Not Installed", icon="ERROR")
-
-        col = layout.column(align=True)
-        col.operator("openstudio.import_osm", icon="IMPORT")
-        col.operator("openstudio.export_osm", icon="EXPORT")
-        col.operator("openstudio.open_in_openstudio", icon="WINDOW")
-
-        box = layout.box()
-        box.prop(s_props, "building_name")
-        box.prop_search(s_props, "building_space_type", s_props, "space_types", text="Space Type")
-        box.prop_search(s_props, "building_construction_set", s_props, "construction_sets", text="Construction Set")
-        box.prop(s_props, "site_name")
-        box.prop(s_props, "tolerance")
-        box.prop(s_props, "ground_level")
-
-        if s_props.osm_filepath:
             box = layout.box()
-            box.label(text="Linked model (export updates it in place):", icon="LINKED")
-            box.label(text=bpy.path.basename(s_props.osm_filepath))
-        else:
-            layout.label(text="No linked .osm: export creates a new model", icon="FILE_NEW")
+            box.label(text="OpenStudio SDK not found", icon="ERROR")
+            _wrap(box, "Modelling works without it; export, Intersect & Match and WWR need it. "
+                       "Set its folder in Edit > Preferences > Add-ons > OpenStudio.")
+            box.operator("openstudio.recheck_sdk", icon="FILE_REFRESH")
 
-        if s_props.last_status:
-            layout.label(text=s_props.last_status, icon="INFO")
+        row = layout.row(align=True)
+        row.operator("openstudio.import_osm", text="Import", icon="IMPORT")
+        row.operator("openstudio.export_osm", text="Export", icon="EXPORT")
+        layout.operator("openstudio.open_in_openstudio", icon="WINDOW")
+        if s_props.osm_filepath:
+            layout.label(text=bpy.path.basename(s_props.osm_filepath), icon="LINKED")
+        if not any(o.openstudio.role == "SPACE" for o in context.scene.objects):
+            _wrap(layout, "New model: set the building up in step 1, then create spaces in step 2. "
+                          "Or import an existing .osm.", icon="INFO")
+        elif s_props.last_status and s_props.last_status != "Ready":
+            _wrap(layout, s_props.last_status, icon="INFO")
 
 
-class OS_PT_RenderAndToolsPanel(bpy.types.Panel):
-    bl_label = "Tools & Render By"
-    bl_idname = "OS_PT_render_tools_panel"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "OpenStudio"
-    bl_parent_id = "OS_PT_main_panel"
+class OS_PT_BuildingPanel(_Sub, bpy.types.Panel):
+    bl_label = "1  Building & Site"
+    bl_idname = "OS_PT_building_panel"
+    bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):
         layout = self.layout
-        s_props = context.scene.openstudio
+        sp = context.scene.openstudio
+        layout.use_property_split = True
+        layout.use_property_decorate = False
+        col = layout.column(align=True)
+        col.prop(sp, "building_name", text="Building")
+        col.prop(sp, "site_name", text="Site")
+        col = layout.column(align=True)
+        col.prop(sp, "north_axis", text="North Axis")
+        col.prop(sp, "show_north_arrow", text="Show North Arrow")
+        if sp.show_north_arrow:
+            col.prop(sp, "north_arrow_size", text="Arrow Length")
 
-        box = layout.box()
-        box.label(text="Create Spaces", icon="MESH_CUBE")
-        col = box.column(align=True)
+        layout.label(text="Location", icon="WORLD")
+        layout.prop(sp, "epw_filepath", text="Weather File")
+        layout.operator("openstudio.site_from_epw", icon="WORLD")
+        col = layout.column(align=True)
+        col.prop(sp, "latitude")
+        col.prop(sp, "longitude")
+        col.prop(sp, "time_zone")
+        col.prop(sp, "elevation")
+
+        layout.label(text="Defaults for every space", icon="HOME")
+        layout.prop_search(sp, "building_space_type", sp, "space_types", text="Space Type")
+        layout.prop_search(sp, "building_construction_set", sp, "construction_sets", text="Construction Set")
+        _wrap(layout, "Pick them from a standard in step 3 (Apply To: Building Default).")
+
+        layout.label(text="Geometry", icon="MESH_GRID")
+        layout.prop(sp, "ground_level")
+        layout.prop(sp, "tolerance")
+
+
+class OS_PT_CreatePanel(_Sub, bpy.types.Panel):
+    bl_label = "2  Create Spaces"
+    bl_idname = "OS_PT_create_panel"
+
+    def draw(self, context):
+        layout = self.layout
+        col = layout.column(align=True)
         col.operator("openstudio.faces_from_plan", icon="MOD_TRIANGULATE")
         col.operator("openstudio.spaces_from_diagram", icon="MOD_SOLIDIFY")
         col.operator("openstudio.create_space_from_mesh", icon="ADD")
+        _wrap(layout, "Copy a floor: select its spaces, Shift+D, Z, type the floor height, Enter. "
+                      "Then Match Surfaces (step 5).", icon="DUPLICATE")
 
-        box = layout.box()
-        box.label(text="Windows, Doors & Shading", icon="MOD_BOOLEAN")
-        col = box.column(align=True)
-        col.operator("openstudio.add_windows_wwr", icon="MESH_GRID")
-        col.operator("openstudio.draw_window", icon="GREASEPENCIL")
-        col.operator("openstudio.tag_subsurface", icon="MESH_PLANE")
-        col.operator("openstudio.tag_shading", icon="LIGHT_SUN")
 
-        box = layout.box()
-        box.label(text="Space Attributes", icon="PROPERTIES")
-        col = box.column(align=True)
+class OS_PT_AttributesPanel(_Sub, bpy.types.Panel):
+    bl_label = "3  Space Types & Zones"
+    bl_idname = "OS_PT_attributes_panel"
+
+    def draw(self, context):
+        layout = self.layout
+        n = len([o for o in context.selected_objects if o.openstudio.role == "SPACE"])
+        layout.label(text=f"{n} space(s) selected" if n else "Select spaces in Object Mode first",
+                     icon="RESTRICT_SELECT_OFF" if n else "INFO")
+        col = layout.column(align=True)
+        col.operator("openstudio.assign_standard_space_type", icon="ASSET_MANAGER")
+        col.operator("openstudio.assign_standard_construction_set", icon="MOD_BUILD")
         col.operator("openstudio.set_space_attributes", icon="PRESET")
-        row = col.row(align=True)
-        row.operator("openstudio.assign_standard_space_type", icon="ASSET_MANAGER")
-        row.operator("openstudio.assign_standard_construction_set", icon="MOD_BUILD")
         col.operator("openstudio.zone_per_space", icon="OUTLINER_COLLECTION")
         row = col.row(align=True)
         for kind, label in (("thermal_zones", "Zone"), ("building_stories", "Story"), ("space_types", "Space Type")):
             op = row.operator("openstudio.new_registry_item", text=f"New {label}")
             op.kind = kind
 
-        box = layout.box()
-        box.label(text="Geometry QA", icon="CHECKBOX_HLT")
-        col = box.column(align=True)
-        col.operator("openstudio.surface_search", icon="VIEWZOOM")
+
+class OS_PT_WindowsPanel(_Sub, bpy.types.Panel):
+    bl_label = "4  Windows & Shading"
+    bl_idname = "OS_PT_windows_panel"
+
+    def draw(self, context):
+        col = self.layout.column(align=True)
+        col.operator("openstudio.add_windows_wwr", icon="MESH_GRID")
+        col.operator("openstudio.draw_window", icon="GREASEPENCIL")
+        col.operator("openstudio.tag_subsurface", icon="MESH_PLANE")
+        col.operator("openstudio.tag_shading", icon="LIGHT_SUN")
+
+
+class OS_UL_Issues(bpy.types.UIList):
+    def draw_item(self, context, layout, data, item, icon, active_data, active_propname, index):
+        icon = "ERROR" if item.severity == "ERROR" else "INFO"
+        row = layout.row(align=True)
+        row.label(text=item.object_name, icon=icon)
+        row.label(text=item.name)
+
+
+class OS_PT_CheckPanel(_Sub, bpy.types.Panel):
+    bl_label = "5  Match & Check"
+    bl_idname = "OS_PT_check_panel"
+
+    def draw(self, context):
+        layout = self.layout
+        sp = context.scene.openstudio
+        col = layout.column(align=True)
         col.operator("openstudio.match_surfaces", icon="SNAP_ON")
-        col.operator("openstudio.select_matched", icon="LINKED")
         col.operator("openstudio.intersect_match_sdk", icon="MOD_REMESH")
+        col.operator("openstudio.validate_geometry", icon="CHECKMARK")
+        if len(sp.issues):
+            layout.template_list("OS_UL_Issues", "", sp, "issues", sp, "active_issue", rows=4)
+            if 0 <= sp.active_issue < len(sp.issues):
+                item = sp.issues[sp.active_issue]
+                _wrap(layout.box(), f"{item.object_name}: {item.name}")
+            layout.label(text="Click an issue to select its face.", icon="RESTRICT_SELECT_OFF")
+        elif sp.last_status.startswith("Validation passed") or sp.last_status.startswith("All OpenStudio surfaces passed"):
+            layout.label(text="No issues.", icon="CHECKMARK")
+        layout.label(text="Find", icon="VIEWZOOM")
+        col = layout.column(align=True)
+        col.operator("openstudio.find_surface", icon="SORTALPHA")
+        col.operator("openstudio.surface_search", icon="VIEWZOOM")
+        col.operator("openstudio.select_matched", icon="LINKED")
         col.operator("openstudio.flip_normals", icon="NORMALS_FACE")
 
 
 def _draw_space_attributes(layout, p, sp):
-    layout.prop_search(p, "thermal_zone", sp, "thermal_zones")
-    layout.prop_search(p, "building_story", sp, "building_stories")
-    layout.prop_search(p, "space_type", sp, "space_types")
-    layout.prop_search(p, "construction_set", sp, "construction_sets")
-    layout.prop(p, "floor_multiplier")
-    layout.prop(p, "part_of_total_floor_area")
+    col = layout.column(align=True)
+    col.use_property_split = True
+    col.use_property_decorate = False
+    col.prop_search(p, "thermal_zone", sp, "thermal_zones", text="Zone")
+    col.prop_search(p, "building_story", sp, "building_stories", text="Story")
+    col.prop_search(p, "space_type", sp, "space_types", text="Space Type")
+    col.prop_search(p, "construction_set", sp, "construction_sets", text="Constr. Set")
+    col.prop(p, "floor_multiplier", text="Multiplier")
+    col.prop(p, "part_of_total_floor_area", text="In Floor Area")
 
 
 def _draw_active_face(layout, context, obj):
@@ -139,18 +236,26 @@ def _draw_active_face(layout, context, obj):
         st = sm.effective_type(t_val, pts)
         sp = context.scene.openstudio
         bc = sm.effective_bc(face[bc_l] if bc_l else 0, st, pts, sp.ground_level, sp.tolerance)
+        if rec is not None:
+            _prop(box, rec, "name", text="Name", placeholder="Named on export")
+        else:
+            box.label(text="New face: run Validate or export to name it", icon="INFO")
         col = box.column(align=True)
-        col.label(text=f"Active: {rec.name if rec and rec.name else '(new surface)'}")
         col.label(text=f"Type: {st}" + (" (auto)" if t_val == 0 else ""))
         col.label(text=f"Boundary: {bc}" + (" (auto)" if not (bc_l and face[bc_l]) else ""))
         if bc == "Surface":
             from .core import matching
 
             try:
-                partner = matching.describe(context.scene, obj, face.index)
+                labels = matching.partner_labels(context.scene, obj, face.index)
             except Exception:
-                partner = ""
-            col.label(text=f"Matched to: {partner}" if partner else "Not matched to any surface", icon="LINKED" if partner else "ERROR")
+                labels = None
+            if labels:
+                col.label(text="Matched to:", icon="LINKED")
+                col.label(text=labels[0], icon="BLANK1")
+                col.label(text=f"in {labels[1]}", icon="BLANK1")
+            else:
+                col.label(text="Not matched to any surface", icon="ERROR")
         if rec and rec.construction:
             col.label(text=f"Construction: {rec.construction}")
             col.label(text="Set on this surface", icon="BLANK1")
@@ -169,13 +274,9 @@ def _draw_active_face(layout, context, obj):
     col.operator("openstudio.flip_normals", text="Flip Selected Faces")
 
 
-class OS_PT_InspectorPanel(bpy.types.Panel):
+class OS_PT_InspectorPanel(_Sub, bpy.types.Panel):
     bl_label = "Inspector"
     bl_idname = "OS_PT_inspector_panel"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "OpenStudio"
-    bl_parent_id = "OS_PT_main_panel"
 
     def draw(self, context):
         layout = self.layout
@@ -186,12 +287,18 @@ class OS_PT_InspectorPanel(bpy.types.Panel):
 
         p = obj.openstudio
         sp = context.scene.openstudio
-        layout.prop(p, "role")
         if p.role == "NONE":
+            layout.label(text=f"{obj.name}: not part of the model", icon="INFO")
+            _wrap(layout, "Use step 2 to turn it into a space, or step 4 to tag it as a window or shading.")
+            layout.prop(p, "role", text="Type")
             return
-        layout.prop(p, "os_name")
-        if p.os_handle:
-            layout.label(text=f"Handle: {p.os_handle[:14]}...", icon="LINKED")
+        row = layout.row(align=True)
+        row.prop(p, "role", text="")
+        _prop(row, p, "os_name", text="", placeholder=obj.name)
+        n_spaces = sum(1 for o in context.selected_objects if o.openstudio.role == "SPACE")
+        if n_spaces > 1 and obj.mode != "EDIT":
+            layout.label(text=f"{n_spaces} spaces selected; shown: {p.os_name or obj.name}", icon="INFO")
+            layout.operator("openstudio.set_space_attributes", text="Set Attributes for All", icon="PRESET")
 
         if p.role == "SPACE":
             if obj.type == "MESH" and obj.mode == "EDIT":
@@ -232,13 +339,9 @@ class OS_PT_InspectorPanel(bpy.types.Panel):
                 layout.prop_search(p, "construction_name", sp, "constructions")
 
 
-class OS_PT_RenderPanel(bpy.types.Panel):
+class OS_PT_RenderPanel(_Sub, bpy.types.Panel):
     bl_label = "Render By & Show"
     bl_idname = "OS_PT_render_panel"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "OpenStudio"
-    bl_parent_id = "OS_PT_main_panel"
 
     def draw(self, context):
         layout = self.layout
@@ -288,45 +391,16 @@ class OS_PT_RenderPanel(bpy.types.Panel):
             else:
                 row.prop(shading, "show_xray", text="X-Ray (Alt+Z)", toggle=True)
                 row.prop(shading, "xray_alpha", text="Alpha")
-        box.prop(sp, "edit_context", text="Editing a Space")
+        row = box.row()
+        row.label(text="While Editing")
+        row.prop(sp, "edit_context", text="")
+        box.prop(sp, "draw_shared_once")
         box.prop(sp, "draw_windows_on_top")
 
 
-class OS_UL_Issues(bpy.types.UIList):
-    def draw_item(self, context, layout, data, item, icon, active_data, active_propname, index):
-        icon = "ERROR" if item.severity == "ERROR" else "INFO"
-        row = layout.row(align=True)
-        row.label(text=item.object_name, icon=icon)
-        row.label(text=item.name)
-
-
-class OS_PT_ValidationPanel(bpy.types.Panel):
-    bl_label = "Validation"
-    bl_idname = "OS_PT_validation_panel"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "OpenStudio"
-    bl_parent_id = "OS_PT_main_panel"
-    bl_options = {"DEFAULT_CLOSED"}
-
-    def draw(self, context):
-        layout = self.layout
-        sp = context.scene.openstudio
-        layout.operator("openstudio.validate_geometry", icon="CHECKMARK")
-        if len(sp.issues):
-            layout.template_list("OS_UL_Issues", "", sp, "issues", sp, "active_issue", rows=4)
-            layout.label(text="Click an issue to select its object / face.", icon="RESTRICT_SELECT_OFF")
-        elif sp.last_status.startswith("Validation passed"):
-            layout.label(text="No issues.", icon="CHECKMARK")
-
-
-class OS_PT_SummaryPanel(bpy.types.Panel):
+class OS_PT_SummaryPanel(_Sub, bpy.types.Panel):
     bl_label = "Model Summary"
     bl_idname = "OS_PT_summary_panel"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "OpenStudio"
-    bl_parent_id = "OS_PT_main_panel"
     bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):
@@ -367,33 +441,6 @@ class OS_PT_SummaryPanel(bpy.types.Panel):
                 row.label(text=area(a))
 
 
-class OS_PT_SitePanel(bpy.types.Panel):
-    bl_label = "Site & North"
-    bl_idname = "OS_PT_site_panel"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "OpenStudio"
-    bl_parent_id = "OS_PT_main_panel"
-    bl_options = {"DEFAULT_CLOSED"}
-
-    def draw(self, context):
-        layout = self.layout
-        sp = context.scene.openstudio
-        col = layout.column(align=True)
-        col.prop(sp, "latitude")
-        col.prop(sp, "longitude")
-        col.prop(sp, "time_zone")
-        col.prop(sp, "elevation")
-        layout.prop(sp, "epw_filepath")
-        layout.operator("openstudio.site_from_epw", icon="WORLD")
-        layout.prop(sp, "north_axis")
-        row = layout.row(align=True)
-        row.prop(sp, "show_north_arrow")
-        sub = row.row()
-        sub.enabled = sp.show_north_arrow
-        sub.prop(sp, "north_arrow_size", text="")
-
-
 def menu_func_import(self, context):
     self.layout.operator("openstudio.import_osm", text="OpenStudio Model (.osm)")
 
@@ -404,13 +451,15 @@ def menu_func_export(self, context):
 
 _CLASSES = (
     OS_PT_MainPanel,
-    OS_PT_RenderAndToolsPanel,
+    OS_PT_BuildingPanel,
+    OS_PT_CreatePanel,
+    OS_PT_AttributesPanel,
+    OS_PT_WindowsPanel,
+    OS_UL_Issues,
+    OS_PT_CheckPanel,
     OS_PT_InspectorPanel,
     OS_PT_RenderPanel,
-    OS_UL_Issues,
-    OS_PT_ValidationPanel,
     OS_PT_SummaryPanel,
-    OS_PT_SitePanel,
 )
 
 

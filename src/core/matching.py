@@ -44,14 +44,23 @@ def partner(scene, obj, face_index: int) -> Optional[Tuple[object, int]]:
     return (other, other_sids.index(sid)) if sid in other_sids else None
 
 
-def describe(scene, obj, face_index: int) -> str:
+def partner_labels(scene, obj, face_index: int):
+    """(surface name, space name) of the matched partner, or None.
+
+    A surface gets its OpenStudio name on its first export; until then it is "face N".
+    """
     hit = partner(scene, obj, face_index)
     if hit is None:
-        return ""
+        return None
     other, fi = hit
     rec = sm.records_by_sid(other).get(face_sids(other)[fi])
-    label = rec.name if rec and rec.name else f"face {fi}"
-    return f"{other.openstudio.os_name or other.name}: {label}"
+    label = rec.name if rec and rec.name else f"face {fi} (named on export)"
+    return label, other.openstudio.os_name or other.name
+
+
+def describe(scene, obj, face_index: int) -> str:
+    labels = partner_labels(scene, obj, face_index)
+    return f"{labels[1]}: {labels[0]}" if labels else ""
 
 
 def _plane_key(n, c, tol):

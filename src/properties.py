@@ -242,6 +242,15 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     show_sub_surfaces: BoolProperty(name="Windows & Doors", default=True, update=_filters_update)
     show_shading: BoolProperty(name="Shading", default=True, update=_filters_update)
     show_partitions: BoolProperty(name="Interior Partitions", default=True, update=_filters_update)
+    draw_shared_once: BoolProperty(
+        name="Draw Shared Surfaces Once",
+        description=(
+            "Draw only one of each pair of matched surfaces (a wall between two spaces is two "
+            "surfaces in the same place), so they don't flicker. Display only"
+        ),
+        default=True,
+        update=_surface_filter_update,
+    )
     show_roofs: BoolProperty(name="Roofs", description="Show exterior roofs", default=True, update=_surface_filter_update)
     show_ceilings: BoolProperty(
         name="Ceilings", description="Show interior ceilings (Roof/Ceiling with a Surface or Adiabatic boundary)",

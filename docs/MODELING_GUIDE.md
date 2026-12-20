@@ -62,6 +62,26 @@ Solidify, Bevel or Boolean-cut openings**: an energy model needs none of them.
 Set your units in *Properties ▸ Scene ▸ Units* (Metric or Imperial). The extension's
 summary uses the same system.
 
+## The OpenStudio sidebar
+
+Press `N` in the 3D viewport and click the **OpenStudio** tab. The panels follow the order
+you build a model in:
+
+| Panel | What it is for |
+| --- | --- |
+| **OpenStudio Model** | Import, Export, Open in OpenStudio; the last message |
+| **1 Building & Site** | Name, north, location and weather file, default space type and construction set, ground level |
+| **2 Create Spaces** | Room Faces from Plan, Create Spaces from Diagram, New Space from Mesh |
+| **3 Space Types & Zones** | Standard space types and construction sets, zones, stories, multipliers |
+| **4 Windows & Shading** | Add Windows by WWR, Draw Window, tag windows and shading |
+| **5 Match & Check** | Match Surfaces, Intersect & Match, Validate Geometry, find surfaces |
+| **Inspector** | The selected space, window or face: names, type, boundary, construction |
+| **Render By & Show** | Colours, legend, hiding surfaces, X-Ray |
+| **Model Summary** | Areas, volume, window-to-wall ratios |
+
+`Ctrl`+click a panel header to open it and close all the others. A greyed-out button
+tells you why in its tooltip (hover over it), e.g. *Select spaces in Object Mode first*.
+
 ## 4. Fastest route: floor plan → building
 
 1. `Shift+A ▸ Mesh ▸ Plane`, then `Tab` into Edit Mode.
@@ -72,7 +92,7 @@ summary uses the same system.
      depth, e.g. `I 4.5 Enter`. You get a core face and four perimeter faces.
    - **Any other split:** `K` (Knife) or `Ctrl+R` (Loop Cut).
 4. `Tab` back to Object Mode. With the plane selected, click
-   **Tools & Render By ▸ Create Spaces from Diagram**. Set the floor-to-floor height and
+   **2 Create Spaces ▸ Create Spaces from Diagram**. Set the floor-to-floor height and
    the number of floors.
 
 You get one space per face per floor, with stories, a thermal zone per space, and all
@@ -226,7 +246,7 @@ change *Shading Type* to *Site* in the **Inspector**.
 - **One surface's type, boundary or construction:** `Tab` into the space, select faces,
   and use the **Inspector** panel.
 
-**Standard space types and constructions.** *Space Attributes ▸ Standard Space Type*:
+**Standard space types and constructions.** *3 Space Types & Zones ▸ Standard Space Type*:
 choose *NECB 2020* or *ASHRAE 90.1-2019*, a building type and a space type, then *Selected
 Spaces* (click them in Object Mode first) or *Building Default*. *Standard Construction
 Set* works the same way with a climate zone; set it once as the building default. Loads,
@@ -247,7 +267,7 @@ schedules and constructions are written into the `.osm` on export.
   unchanged. It works in Edit Mode too: the hidden faces of the space you are editing
   are hidden the way `H` hides them, so you can't select them by accident. `Alt+H`
   shows them; faces you hid yourself with `H` stay hidden when you change the toggles.
-  **Render By** colours the space you are editing too. With *Editing a Space* set to
+  **Render By** colours the space you are editing too. With *While Editing* set to
   Wireframe the other spaces have no colours; set it to *Show* to keep them.
 - **Which construction a surface gets:** `Tab` into a space and click a face. If the
   surface has no construction of its own, the Inspector shows the one it inherits and
@@ -256,14 +276,21 @@ schedules and constructions are written into the `.osm` on export.
   story's, and last the building's. A window shows the same when you click it in Object
   Mode.
 - **Matched surfaces:** `Tab` into a space and click a wall, floor or ceiling. The
-  Inspector shows *Matched to:* the surface on the other side, or *Not matched*.
+  Inspector shows its **Name** (you can rename it there), and under *Matched to:* the name
+  of the surface on the other side and its space, or *Not matched*. Surfaces get their
+  OpenStudio names (*Surface 217*) on export. **5 Match & Check ▸ Find Surface by Name**
+  lists every name: pick one and it is selected and framed in the view.
+- **Shared walls don't flicker:** a wall between two matched spaces is two surfaces in
+  the same place. Only one of them is drawn (*Render By & Show ▸ View ▸ Draw Shared
+  Surfaces Once*); the geometry and the export are unchanged. Surfaces that overlap but
+  are *not* matched still flicker, a sign that they need *Match Surfaces*.
   **Select Matched Surface** selects that partner as well. **Validate Geometry** lists
   interior surfaces that are not matched, and says whether *Match Surfaces* or
   *Intersect & Match (SDK)* fixes them.
 - **Editing a space:** when you `Tab` into a space, the rest of the model turns to
   wireframe so it doesn't get in the way, but you can still snap to it. Change this
-  under *View ▸ Editing a Space* (Wireframe, Hide or Show).
-- **Validation ▸ Validate Geometry:** lists non-flat faces, open meshes, tiny faces and
+  under *Render By & Show ▸ View ▸ While Editing* (Wireframe, Hide or Show).
+- **5 Match & Check ▸ Validate Geometry:** lists non-flat faces, open meshes, tiny faces and
   windows not on a wall. Click an issue to select it.
 - **Surface Search:** e.g. all south-facing exterior walls, or every surface using one
   construction.
@@ -282,7 +309,7 @@ schedules and constructions are written into the `.osm` on export.
 2. Hide the layers that are not walls (text, dimensions, furniture, hatching): click their
    eye icons in the Outliner. Door swings and door leaves can stay.
 3. In the Outliner, click the wall layer(s) so only they are selected.
-4. Click **Tools & Render By ▸ Room Faces from Plan**. Pick the **Drawing Units** (most
+4. Click **2 Create Spaces ▸ Room Faces from Plan**. Pick the **Drawing Units** (most
    architectural DXFs are in millimetres) and click OK.
 5. You get a new object `<layer> Rooms` with one flat face per enclosed room; the drawing is
    hidden. Check the faces, then click **Create Spaces from Diagram** (section 4).
@@ -312,7 +339,7 @@ with the `N` panel open), then trace the footprint plane over it (section 4).
 
 ## 12. Site and export
 
-- **Site & North:** set *North Axis* (the angle of the building's +Y from true north,
+- **1 Building & Site:** set *North Axis* (the angle of the building's +Y from true north,
   clockwise), or *Set Site from Weather File* to fill latitude, longitude, time zone and
   elevation from an `.epw`. *Show North Arrow* draws true north.
 - **Export:** *File ▸ Export ▸ OpenStudio Model (.osm)*, or *Export* in the
