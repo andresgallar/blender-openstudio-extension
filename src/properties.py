@@ -345,6 +345,7 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
         name="Building Construction Set",
         description="Default construction set of the building: used by spaces and surfaces that have none",
         default="",
+        update=_repaint_update,
     )
     north_axis: FloatProperty(
         name="North Axis (°)",
@@ -441,6 +442,7 @@ class OS_ObjectProperties(bpy.types.PropertyGroup):
     construction_set: StringProperty(
         name="Default Construction Set",
         default="",
+        update=_live_color,
     )
     surface_type: EnumProperty(
         name="Surface Type",

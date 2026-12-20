@@ -45,6 +45,10 @@ BOUNDARY_COLORS = {
 COLOR_ATTR = "os_color"
 UNASSIGNED_KEY = "(unassigned)"
 INHERITED_KEY = "(inherited)"
+OUTWARD_KEY = "Facing outward"
+INWARD_KEY = "Facing inward (flip it)"
+NOT_CHECKED_KEY = "(not checked)"
+ORIENTATION_COLORS = {OUTWARD_KEY: (0.20, 0.42, 0.85, 1.0), INWARD_KEY: (0.88, 0.16, 0.14, 1.0)}
 UNASSIGNED = (0.55, 0.55, 0.55, 1.0)
 NAME_MODES = ("THERMAL_ZONE", "SPACE_TYPE", "BUILDING_STORY")
 _SPACE_ATTR = {"THERMAL_ZONE": "thermal_zone", "SPACE_TYPE": "space_type", "BUILDING_STORY": "building_story"}
@@ -79,8 +83,10 @@ def _color_from_key(key: str) -> Tuple[float, float, float, float]:
 
 
 def default_color(mode: str, key: str):
-    if key in (UNASSIGNED_KEY, INHERITED_KEY):
+    if key in (UNASSIGNED_KEY, INHERITED_KEY, NOT_CHECKED_KEY, "(no construction)"):
         return UNASSIGNED
+    if mode == "NORMAL_ORIENTATION":
+        return ORIENTATION_COLORS.get(key, UNASSIGNED)
     if mode == "SURFACE_TYPE":
         return SURFACE_TYPE_COLORS.get(key, _color_from_key(key))
     if mode == "BOUNDARY_CONDITION":
@@ -140,8 +146,23 @@ def object_key(obj, scene, mode: str) -> str:
         if p.role == "SHADING_SURFACE":
             return "Shading"
         return "InteriorPartition"
+    if mode == "NORMAL_ORIENTATION":
+        if p.role == "SUB_SURFACE":
+            return sub_surface_orientation(obj, scene)
+        return NOT_CHECKED_KEY
     if mode == "CONSTRUCTION":
-        return p.construction_name or INHERITED_KEY
+        if p.construction_name:
+            return p.construction_name
+        from . import constructions
+
+        if p.role == "SUB_SURFACE":
+            keys = constructions.key_for_sub_surface(p.sub_surface_type, "Outdoors")
+        elif p.role == "SHADING_SURFACE":
+            keys = (f"shading.{p.shading_type}",)
+        else:
+            keys = ("partition",)
+        space = space_of(obj, scene) if p.role != "SHADING_SURFACE" or p.shading_type == "Space" else None
+        return constructions.inherited_key(scene, space, keys)
     if p.role == "SHADING_SURFACE" and p.shading_type != "Space":
         return f"({p.shading_type} shading)"
     space = space_of(obj, scene)
@@ -161,12 +182,86 @@ def space_face_keys(obj, scene, mode: str) -> List[str]:
     n = sm.face_count(obj)
     if mode in NAME_MODES:
         return [_space_key(obj, scene, mode)] * n
-    if mode == "CONSTRUCTION":
-        return [r.construction or INHERITED_KEY for r in sm.ensure_face_records(obj)]
+    if mode == "NORMAL_ORIENTATION":
+        return [INWARD_KEY if inward else OUTWARD_KEY for inward in inward_faces(obj)]
     infos = sm.face_infos(obj, scene)
+    if mode == "CONSTRUCTION":
+        from . import constructions
+
+        recs = sm.ensure_face_records(obj)
+        return [
+            r.construction or constructions.inherited_key(scene, obj, constructions.key_for_surface(t, bc))
+            for r, (t, bc) in zip(recs, infos)
+        ]
     if mode == "SURFACE_TYPE":
         return [t for t, _bc in infos]
     return [bc for _t, bc in infos]
+
+
+# ---------------------------------------------------------------------------
+# Face orientation
+# ---------------------------------------------------------------------------
+
+
+def inward_faces(obj) -> List[bool]:
+    """For each face of a space: does its normal point into the space?
+
+    A ray from the face along its normal crosses the space's own faces an odd number
+    of times when it starts out going inside. (Blender's own Face Orientation overlay
+    shows outward faces transparent since 4.2, so a correct model looked unchanged.)
+    """
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    from . import geometry as geom
+    from . import space_mesh as sm
+
+    faces = sm.world_faces(obj)
+    verts, polys = [], []
+    for pts in faces:
+        polys.append(list(range(len(verts), len(verts) + len(pts))))
+        verts.extend(pts)
+    if not polys:
+        return []
+    tree = BVHTree.FromPolygons(verts, polys, epsilon=0.0)
+    skew = Vector((1.3e-3, 2.9e-3, 1.7e-3))  # off axis, so rays don't run along edges
+    out = []
+    for pts in faces:
+        n = Vector(geom.polygon_normal_newell(pts))
+        if n.length < 0.5:
+            out.append(False)
+            continue
+        d = (n + skew).normalized()
+        c = sum((Vector(p) for p in pts), Vector()) / len(pts)
+        origin, hits = c + d * 1e-4, 0
+        for _ in range(64):
+            loc, _nrm, _idx, _dist = tree.ray_cast(origin, d)
+            if loc is None:
+                break
+            hits += 1
+            origin = loc + d * 1e-4
+        out.append(hits % 2 == 1)
+    return out
+
+
+def sub_surface_orientation(obj, scene) -> str:
+    """Key of a window or door: does it face the same way as the wall it is on?"""
+    from . import geometry as geom
+    from . import osm_io
+    from . import space_mesh as sm
+
+    pts = [tuple(v) for v in osm_io.object_world_points(obj)]
+    if len(pts) < 3:
+        return NOT_CHECKED_KEY
+    space = space_of(obj, scene)
+    pools = [space] if space is not None else []
+    pools += [o for o in scene.objects if sm.is_space_mesh(o) and o is not space]
+    tol = max(scene.openstudio.tolerance, 1e-3)
+    for sp_obj in pools:
+        idx, rev = geom.find_parent_face(pts, sm.world_faces(sp_obj), tol)
+        if idx >= 0:
+            return INWARD_KEY if rev else OUTWARD_KEY
+    return NOT_CHECKED_KEY
 
 
 # ---------------------------------------------------------------------------
@@ -241,11 +336,10 @@ def _set_viewport(context, mode: str) -> None:
         for space in area.spaces:
             if space.type != "VIEW_3D":
                 continue
-            space.overlay.show_face_orientation = mode == "NORMAL_ORIENTATION"
-            if mode != "NORMAL_ORIENTATION":
-                if space.shading.type != "SOLID":
-                    space.shading.type = "SOLID"
-                space.shading.color_type = "VERTEX"
+            space.overlay.show_face_orientation = False  # painted instead (see inward_faces)
+            if space.shading.type != "SOLID":
+                space.shading.type = "SOLID"
+            space.shading.color_type = "VERTEX"
         area.tag_redraw()
 
 
@@ -269,12 +363,11 @@ def apply_render_mode(context, mode: str) -> int:
     scene = context.scene
     updated = 0
     counts: Dict[str, int] = {}
-    if mode != "NORMAL_ORIENTATION":
-        for obj in scene.objects:
-            if not _colorable(obj):
-                continue
-            paint_object(obj, scene, mode, counts)
-            updated += 1
+    for obj in scene.objects:
+        if not _colorable(obj):
+            continue
+        paint_object(obj, scene, mode, counts)
+        updated += 1
     _update_legend(scene, mode, counts)
     _set_viewport(context, mode)
     update_window_offsets(scene)
@@ -317,8 +410,6 @@ def recolor(context, objs) -> None:
 
     surface_filter.refresh(scene, objs)
     mode = scene.openstudio.render_mode
-    if mode == "NORMAL_ORIENTATION":
-        return
     todo, seen = list(objs), set()
     counts: Dict[str, int] = {}
     while todo:

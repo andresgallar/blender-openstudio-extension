@@ -582,6 +582,9 @@ class OS_OT_FlipNormals(bpy.types.Operator):
     def execute(self, context):
         flipped = operations.flip_selected_normals(context)
         what = "face(s)" if context.mode == "EDIT_MESH" else "object(s)"
+        if context.scene.openstudio.render_mode == "NORMAL_ORIENTATION":
+            objs = list(context.objects_in_mode or []) if context.mode == "EDIT_MESH" else list(context.selected_objects)
+            materials.recolor(context, objs)
         self.report({"INFO"}, f"Flipped normals on {flipped} {what}.")
         return {"FINISHED"}
 
@@ -848,6 +851,16 @@ class OS_OT_AddWindowsWWR(bpy.types.Operator):
 
     wwr: FloatProperty(name="Window-to-Wall Ratio", default=0.4, min=0.0, max=0.95, subtype="FACTOR")
     sill_height: FloatProperty(name="Sill Height", default=0.9, min=0.0, max=10.0, unit="LENGTH")
+    set_height: BoolProperty(
+        name="Set Window Height",
+        description=(
+            "Give every window this height; its width then follows from the ratio, centred on "
+            "the wall. Off: OpenStudio makes a band across the wall"
+        ),
+        default=False,
+    )
+    window_height: FloatProperty(name="Window Height", default=1.5, min=0.1, max=20.0, unit="LENGTH",
+                                 update=lambda self, _ctx: setattr(self, "set_height", True))
     replace_existing: BoolProperty(
         name="Replace Existing Windows",
         description="Remove existing windows and glass doors first (walls with opaque doors are skipped)",
@@ -881,6 +894,11 @@ class OS_OT_AddWindowsWWR(bpy.types.Operator):
         layout = self.layout
         layout.prop(self, "wwr")
         layout.prop(self, "sill_height")
+        row = layout.row()
+        row.prop(self, "set_height", text="")
+        sub = row.row()
+        sub.active = self.set_height
+        sub.prop(self, "window_height")
         layout.prop(self, "replace_existing")
         layout.prop(self, "scope")
         if self.scope == "STORY":
@@ -922,6 +940,7 @@ class OS_OT_AddWindowsWWR(bpy.types.Operator):
                 res = operations.add_windows_by_wwr(
                     context, os.path.join(tmp, "work.osm"), spaces, self.wwr, self.sill_height,
                     self.replace_existing, faces=faces,
+                    window_height=self.window_height if self.set_height else 0.0,
                 )
         except Exception as exc:
             self.report({"ERROR"}, f"Add windows failed: {exc}")
@@ -929,6 +948,8 @@ class OS_OT_AddWindowsWWR(bpy.types.Operator):
         msg = f"Added {res['windows']} window(s)"
         if res["skipped"]:
             msg += f"; {res['skipped']} wall(s) skipped (existing doors or too small)"
+        if res.get("capped"):
+            msg += f"; {res['capped']} wall(s) too small for the ratio at that height (window made as large as fits)"
         if res.get("not_walls"):
             msg += f"; {res['not_walls']} selected face(s) ignored (not exterior walls)"
         context.scene.openstudio.last_status = msg
@@ -973,6 +994,102 @@ def _tick(key: str):
     return update
 
 
+# Pick a standard space type or construction set by group in Set Attributes, instead
+# of scrolling one long list: standard, then building type (or climate zone), then item.
+_PICK_KEEP = {}
+_CHOOSE = ("NONE", "Choose...", "")
+
+
+def _pk(key, items):
+    _PICK_KEEP[key] = items
+    return items
+
+
+def _pick_libs(self, context):
+    from .core import library
+
+    return _pk("libs", [(k, t, "") for k, t in library.library_items()] or [("NONE", "(none)", "")])
+
+
+def _st_groups(self, context):
+    from .core import library
+
+    return _pk(("stg", self.st_library), [(str(i), b, "") for i, b in enumerate(library.building_types(self.st_library))]
+               or [("NONE", "(none)", "")])
+
+
+def _st_items(op):
+    from .core import library
+
+    groups = library.building_types(op.st_library)
+    try:
+        return library.space_types(op.st_library, groups[int(op.st_group)])
+    except (ValueError, IndexError):
+        return []
+
+
+def _st_picks(self, context):
+    return _pk(("stp", self.st_library, self.st_group),
+               [_CHOOSE] + [(str(i), it["space_type"], it["name"]) for i, it in enumerate(_st_items(self))])
+
+
+def _cs_zones(self, context):
+    from .core import library
+
+    return _pk(("csz", self.cs_library), [(z, z, "") for z in library.climate_zones(self.cs_library)]
+               or [("NONE", "(none)", "")])
+
+
+def _cs_items(op):
+    from .core import library
+
+    return library.construction_sets(op.cs_library, op.cs_zone)
+
+
+def _cs_picks(self, context):
+    return _pk(("csp", self.cs_library, self.cs_zone),
+               [_CHOOSE] + [(str(i), it["category"], it["name"]) for i, it in enumerate(_cs_items(self))])
+
+
+def _safe_set(op, prop, value):
+    try:
+        setattr(op, prop, value)
+    except TypeError:
+        pass
+
+
+def _st_lib_changed(self, context):
+    _safe_set(self, "st_group", "0")
+    _safe_set(self, "st_pick", "NONE")
+
+
+def _st_group_changed(self, context):
+    _safe_set(self, "st_pick", "NONE")
+
+
+def _cs_lib_changed(self, context):
+    from .core import library
+
+    zones = library.climate_zones(self.cs_library)
+    if zones:
+        _safe_set(self, "cs_zone", zones[0])
+    _safe_set(self, "cs_pick", "NONE")
+
+
+def _cs_zone_changed(self, context):
+    _safe_set(self, "cs_pick", "NONE")
+
+
+def _st_picked(self, context):
+    if self.st_pick != "NONE":
+        self.space_type = _st_items(self)[int(self.st_pick)]["name"]  # ticks Space Type
+
+
+def _cs_picked(self, context):
+    if self.cs_pick != "NONE":
+        self.construction_set = _cs_items(self)[int(self.cs_pick)]["name"]
+
+
 class OS_OT_SetSpaceAttributes(bpy.types.Operator):
     """Assign zone, story, space type, construction set or multiplier to the selected spaces"""
 
@@ -994,6 +1111,12 @@ class OS_OT_SetSpaceAttributes(bpy.types.Operator):
         name="Construction Set", default="", search=_attr_search("construction_sets", "construction_sets"),
         update=_tick("construction_set"), search_options={"SUGGESTION"},
     )
+    st_library: EnumProperty(name="Standard", items=_pick_libs, update=_st_lib_changed)
+    st_group: EnumProperty(name="Building Type", items=_st_groups, update=_st_group_changed)
+    st_pick: EnumProperty(name="Space Type", items=_st_picks, update=_st_picked)
+    cs_library: EnumProperty(name="Standard", items=_pick_libs, update=_cs_lib_changed)
+    cs_zone: EnumProperty(name="Climate Zone", items=_cs_zones, update=_cs_zone_changed)
+    cs_pick: EnumProperty(name="Construction", items=_cs_picks, update=_cs_picked)
     set_floor_multiplier: BoolProperty(name="Zone Multiplier", default=False)
     floor_multiplier: IntProperty(name="Zone Multiplier", default=1, min=1, update=_tick("floor_multiplier"))
     set_part_of_total_floor_area: BoolProperty(name="Part of Total Floor Area", default=False)
@@ -1011,22 +1134,32 @@ class OS_OT_SetSpaceAttributes(bpy.types.Operator):
         keys = [k for k, _c in _ATTR_TOGGLES] + ["floor_multiplier", "part_of_total_floor_area"]
         for key in keys:
             setattr(self, key, getattr(src.openstudio, key))
+        _safe_set(self, "st_pick", "NONE")
+        _safe_set(self, "cs_pick", "NONE")
         for key in keys:  # after the values: changing a value ticks its box
             setattr(self, f"set_{key}", False)
-        return context.window_manager.invoke_props_dialog(self, width=480)
+        return context.window_manager.invoke_props_dialog(self, width=620)
 
     def draw(self, context):
         layout = self.layout
         spaces = _selected_spaces(context)
         col = layout.column(align=True)
         col.label(text=f"{len(spaces)} space(s) selected. Tick what to change.")
-        col.label(text="Click a field to pick a name, or type a new one.", icon="INFO")
+        col.label(text="Click a field to pick or type a name; or pick it from a standard below it.", icon="INFO")
         for key, _coll in _ATTR_TOGGLES:
             row = layout.row()
             row.prop(self, f"set_{key}", text="")
             sub = row.row()
             sub.active = getattr(self, f"set_{key}")
             sub.prop(self, key)
+            picker = {"space_type": ("st_library", "st_group", "st_pick"),
+                      "construction_set": ("cs_library", "cs_zone", "cs_pick")}.get(key)
+            if picker:
+                row = layout.row(align=True)
+                row.label(text="", icon="BLANK1")
+                row.label(text="From standard:")
+                for prop in picker:
+                    row.prop(self, prop, text="")
         for key in ("floor_multiplier", "part_of_total_floor_area"):
             row = layout.row()
             row.prop(self, f"set_{key}", text="")

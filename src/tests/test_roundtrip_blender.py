@@ -1356,6 +1356,92 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(c.openstudio.building_story, low.openstudio.building_story)
 
 
+    # -- v0.6.2 ----------------------------------------------------------------
+
+    def test_render_by_construction_shows_inherited(self):
+        space = self._box()[0]
+        sp = bpy.context.scene.openstudio
+        cs = library.construction_sets("ashrae_90_1_2019", "5A")[0]
+        sp.render_mode = "CONSTRUCTION"
+        self.assertEqual({i.name: i.count for i in sp.legend}, {"(no construction)": 6})
+        sp.building_construction_set = cs["name"]  # repaints
+        legend = {i.name: i.count for i in sp.legend}
+        c = cs["constructions"]
+        self.assertEqual(legend, {c["ext.Wall"]: 4, c["ext.RoofCeiling"]: 1, c["gnd.Floor"]: 1})
+        recs = sm.ensure_face_records(space)
+        recs[0].construction = "Mine"
+        materials_mod.apply_render_mode(bpy.context, "CONSTRUCTION")
+        self.assertIn("Mine", [i.name for i in sp.legend])
+
+    def test_render_by_face_orientation(self):
+        import bmesh
+
+        space = self._box()[0]
+        south = self._face(space, lambda n: -n.y)
+        bpy.ops.openstudio.draw_window("EXEC_DEFAULT", space=space.name, face_index=south, offset=2.0, sill=0.9,
+                                       width=3.0, height=1.5)
+        sp = bpy.context.scene.openstudio
+        sp.render_mode = "NORMAL_ORIENTATION"
+        self.assertEqual({i.name: i.count for i in sp.legend}, {materials_mod.OUTWARD_KEY: 7})
+        bm = bmesh.new()
+        bm.from_mesh(space.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.reverse_faces(bm, faces=[bm.faces[0]])
+        bm.to_mesh(space.data)
+        bm.free()
+        materials_mod.apply_render_mode(bpy.context, "NORMAL_ORIENTATION")
+        legend = {i.name: i.count for i in sp.legend}
+        self.assertEqual(legend.get(materials_mod.INWARD_KEY), 1)
+        self.assertEqual(materials_mod.inward_faces(space), [True] + [False] * 5)
+        self.assertEqual(self._face_color(space, 0), materials_mod.ORIENTATION_COLORS[materials_mod.INWARD_KEY])
+        for area in bpy.context.screen.areas if bpy.context.screen else ():
+            for s3 in area.spaces:
+                if s3.type == "VIEW_3D":
+                    self.assertFalse(s3.overlay.show_face_orientation)
+
+    def test_wwr_with_window_height(self):
+        self._box()  # 10 x 6 x 3 m
+        bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.3, sill_height=0.9, set_height=True,
+                                           window_height=1.2, scope="BUILDING")
+        out = os.path.join(self.tmp, "wwr_h.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        subs = model.getSubSurfaces()
+        self.assertEqual(len(subs), 4)
+        for sub in subs:
+            wall = sub.surface().get()
+            zs = [p.z() for p in sub.vertices()]
+            self.assertAlmostEqual(max(zs) - min(zs), 1.2, places=4)
+            self.assertAlmostEqual(min(zs), 0.9, places=4)
+            self.assertAlmostEqual(sub.grossArea() / wall.grossArea(), 0.3, places=4)
+            self.assertGreater(sub.outwardNormal().dot(wall.outwardNormal()), 0.99)
+        # too high a ratio for that height: as wide as the wall allows
+        rect, capped = operations.fixed_height_rect([(0, 0), (6, 0), (6, 3), (0, 3)], 0.9, 0.9, 1.2)
+        self.assertTrue(capped)
+        self.assertAlmostEqual(rect[2] - rect[0], 6 - 2 * operations.WINDOW_MARGIN)
+        # under a gable slope it does not fit
+        self.assertEqual(operations.fixed_height_rect([(0, 0), (6, 0), (3, 1.5)], 0.2, 0.9, 1.2), (None, False))
+
+    def test_set_attributes_standard_pickers(self):
+        from types import SimpleNamespace
+
+        ops_mod = importlib.import_module(PKG + ".operators")
+        groups = library.building_types("necb2020")
+        op = SimpleNamespace(st_library="necb2020", st_group=str(groups.index("Space function")), st_pick="NONE",
+                             space_type="", cs_library="ashrae_90_1_2019", cs_zone="5A", cs_pick="NONE",
+                             construction_set="")
+        items = ops_mod._st_picks(op, bpy.context)
+        self.assertEqual(items[0][0], "NONE")
+        idx = next(i for i, it in enumerate(ops_mod._st_items(op)) if it["space_type"] == "Office open plan")
+        op.st_pick = str(idx)
+        ops_mod._st_picked(op, bpy.context)
+        self.assertEqual(op.space_type, "NECB 2020 - Office open plan")
+        self.assertEqual(len(ops_mod._cs_picks(op, bpy.context)), 1 + 7)
+        op.cs_pick = "0"
+        ops_mod._cs_picked(op, bpy.context)
+        self.assertTrue(op.construction_set.startswith("90.1-2019 - CZ 5A"))
+
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(RoundTripTests)

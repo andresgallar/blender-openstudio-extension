@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.6.1)
+# OpenStudio for Blender (v0.6.2)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.6.1.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.6.2.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -102,11 +102,12 @@ Modeling tools: **Room Faces from Plan** (one flat face per enclosed room from t
 of a floor plan, e.g. an imported DXF; with *Walls Drawn as Two Lines*, rooms are moved
 to the wall centre lines so neighbours touch; see the modeling guide, section 11), **Create Spaces from Diagram** (extrude flat faces by floor height and
 number of floors, with stories, optional zone per space and matching), **Add Windows by
-WWR** (OpenStudio `setWindowToWallRatio`, with sill height), **Draw Window** (drag a
+WWR** (OpenStudio `setWindowToWallRatio`, with sill height; or with a fixed window
+height, the width following from the ratio, centred on the wall), **Draw Window** (drag a
 rectangle on a wall or roof, or click for a standard size; then set width, height, sill
 and position in the *Draw Window* panel at the bottom left of the viewport), **Set Attributes for Selected
 Spaces** (opens with the active space's values; Space Type and Construction Set also search
-the standards libraries), **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
+the standards libraries, or pick from them by building type or climate zone), **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
 stories, space types, construction sets and constructions are picked from dropdowns that
 are filled from the imported model.
 
@@ -172,6 +173,13 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
 - **X-Ray** (*View* box, or `Alt+Z`): see through walls, and select faces behind them in
   Edit Mode. *Alpha* sets how see-through.
 
+- **Render By ▸ Construction** colours every face by the construction it gets, inherited
+  ones included; *(no construction)* when no construction set covers it. **Face
+  Orientation** paints faces that point outward blue and inward red (a ray test against
+  the space's own faces; windows are compared with their wall), with counts in the
+  legend. Blender's own Face Orientation overlay is not used: since Blender 4.2 it draws
+  outward faces transparent.
+- **Inspector ▸ Height**: a space's height and floor level, in Object Mode.
 - **Render By & Show**: the legend lists every colour key with its face count. Click a
   swatch to change a colour (saved per mode; *Reset Colours* undoes it). Colours update
   live when you change a zone, story, space type, construction or sub-surface type, and

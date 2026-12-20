@@ -33,8 +33,9 @@ Solidify, Bevel or Boolean-cut openings**: an energy model needs none of them.
 5. **Floors at Z = 0 touch the ground.** Floors at the scene's *Ground Level* get the
    *Ground* boundary automatically. A default Blender cube is centred on the origin, so
    lift it with `G Z 1 Enter` first.
-6. **Normals point outward.** Use *Render By ▸ Face Orientation* to check (blue = out,
-   red = in).
+6. **Normals point outward.** Use *Render By ▸ Face Orientation* to check: blue faces
+   point outward, red ones inward (the legend counts them). Fix red ones with
+   **Flip Normals**.
 
 ## 3. Controls you will use constantly
 
@@ -129,7 +130,11 @@ A window is its **own object** lying on a wall, not part of the space's mesh. Yo
 it in Edit Mode, but you tag it in **Object Mode**.
 
 **By window-to-wall ratio.** Click **Add Windows by WWR**, set the ratio and sill
-height, and choose what it applies to:
+height, and choose what it applies to. By default OpenStudio makes each window a band
+across the wall, as tall as the ratio needs. Tick **Window Height** to fix the height
+instead: each window is then that tall, as wide as the ratio needs, and centred on the
+wall. If a wall is too narrow for the ratio at that height, its window is made as wide
+as the wall allows, and the message says how many walls that happened to.
 
 | Apply To | How to select first |
 | --- | --- |
@@ -204,12 +209,20 @@ change *Shading Type* to *Site* in the **Inspector**.
   Then click **Match Surfaces** to match the new floor to the one below. `Ctrl+Z` undoes
   the whole copy. Copying a single window along a wall (`Shift+D`, then `X 2 Enter`)
   makes a new window in the same way.
+- **Floor height:** select a space in Object Mode and read **Height** in the
+  Inspector (or *Dimensions ▸ Z* in the **Item** tab of the `N` sidebar). Use that height
+  when copying a floor up. If the copies ended up too high or too low, select them all
+  and move them by the difference: for a 3.2 m floor copied up 3.5 m, `G Z -0.3 Enter`.
+  To measure any distance, use the **Measure** tool (ruler icon in the toolbar): drag
+  between two points, holding `Ctrl` to snap to corners.
 - **Zones, stories, space types, construction sets, multipliers:** select spaces, then
   **Set Attributes for Selected Spaces**. The dialog opens with the active space's
   values. Change a field and its box ticks itself; only ticked fields are applied to
   every selected space. Click a field to pick a name already in the model, or type a
   new one. Space Type and Construction Set also list the NECB 2020 and ASHRAE 90.1-2019
   items: type a few letters (`office open`) to search them.
+  Under Space Type and Construction Set, **From standard** narrows the choice in three
+  steps: the standard, the building type (or climate zone), then the item.
 - **One surface's type, boundary or construction:** `Tab` into the space, select faces,
   and use the **Inspector** panel.
 

@@ -98,14 +98,21 @@ def model_data(model) -> dict:
 # ---------------------------------------------------------------------------
 
 
+_PARSED: Dict[str, dict] = {}
+
+
 def scene_data(scene) -> dict:
-    try:
-        data = json.loads(scene.openstudio.construction_data or "{}")
-    except ValueError:
-        data = {}
-    for key in ("sets", "space_types", "stories"):
-        data.setdefault(key, {})
-    return data
+    raw = scene.openstudio.construction_data or "{}"
+    if raw not in _PARSED:
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            data = {}
+        for key in ("sets", "space_types", "stories"):
+            data.setdefault(key, {})
+        _PARSED.clear()  # keep one model's data
+        _PARSED[raw] = data
+    return _PARSED[raw]
 
 
 def contents(scene, set_name: str, data: Optional[dict] = None) -> Optional[Dict[str, str]]:
@@ -173,3 +180,14 @@ def describe(scene, space, keys) -> Tuple[str, str]:
     if not name:
         return "Construction: none", "No construction set covers it: assign one"
     return f"Construction: {name}", f"Inherited from '{set_name}' ({LEVEL_LABELS[level]})"
+
+
+NO_CONSTRUCTION = "(no construction)"
+
+
+def inherited_key(scene, space, keys) -> str:
+    """Legend key of an inherited construction (Render By Construction)."""
+    name, set_name, _level = inherited(scene, space, keys)
+    if name == "?":
+        return f"(from set {set_name})"
+    return name or NO_CONSTRUCTION

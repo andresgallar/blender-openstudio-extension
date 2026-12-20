@@ -490,9 +490,14 @@ def add_windows_by_wwr(
     sill_height: float = 0.9,
     replace_existing: bool = True,
     faces=None,
+    window_height: float = 0.0,
 ) -> Dict[str, int]:
     """Add one window per exterior wall at the given window-to-wall ratio (OpenStudio's
     ``Surface.setWindowToWallRatio``). Walls with doors are skipped by the SDK.
+
+    window_height: when > 0, windows have this height and the width that gives the
+        ratio, centred on the wall (see ``_fixed_height_window``); 0 lets OpenStudio
+        choose (a band across the wall).
 
     spaces: Space objects to process (default: all).
     faces: optional set of "<space object name>#<face sid>" refs; only those walls get
@@ -504,7 +509,7 @@ def add_windows_by_wwr(
         names = (names or set()) | {ref.split("#", 1)[0] for ref in faces}
 
     def edit(model, exported):
-        stats = {"windows": 0, "skipped": 0, "not_walls": 0}
+        stats = {"windows": 0, "skipped": 0, "not_walls": 0, "capped": 0}
         wanted = None
         if faces is not None:
             wanted = {exported["surface_handles"][r] for r in faces if r in exported["surface_handles"]}
@@ -526,7 +531,17 @@ def add_windows_by_wwr(
                             sub.remove()
                 if wwr <= 0.0:
                     continue
-                if surf.setWindowToWallRatio(wwr, sill_height, True).is_initialized():
+                if window_height > 0.0:
+                    if len(surf.subSurfaces()):  # doors, or windows kept: as OpenStudio does
+                        stats["skipped"] += 1
+                        continue
+                    result = _fixed_height_window(os_mod, model, surf, wwr, sill_height, window_height)
+                    if result == "skipped":
+                        stats["skipped"] += 1
+                    else:
+                        stats["windows"] += 1
+                        stats["capped"] += result == "capped"
+                elif surf.setWindowToWallRatio(wwr, sill_height, True).is_initialized():
                     stats["windows"] += 1
                 else:
                     stats["skipped"] += 1
@@ -535,6 +550,78 @@ def add_windows_by_wwr(
     counts, stats = _sdk_round_trip(context, temp_osm_path, edit)
     counts.update(stats)
     return counts
+
+
+WINDOW_MARGIN = 0.025  # m kept between a window and the edges of its wall
+
+
+def fixed_height_rect(wall_2d, wwr: float, sill: float, height: float):
+    """Window rectangle (x0, z0, x1, z1) on a wall given in 2D (x along the wall, z up).
+
+    The window has ``height`` (less if the wall is too low), starts ``sill`` above the
+    bottom of the wall, and is as wide as the ratio needs, centred; capped at the wall
+    width. Returns (rect, capped) or (None, False) when no window fits.
+    """
+    xs = [p[0] for p in wall_2d]
+    zs = [p[1] for p in wall_2d]
+    x_lo, x_hi, z_lo, z_hi = min(xs), max(xs), min(zs), max(zs)
+    area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(wall_2d, wall_2d[1:] + wall_2d[:1]))) / 2.0
+    z0 = z_lo + sill
+    z1 = min(z0 + height, z_hi - WINDOW_MARGIN)
+    if z1 - z0 < 0.1 or area <= 0.0:
+        return None, False
+    width = wwr * area / (z1 - z0)
+    room = (x_hi - x_lo) - 2 * WINDOW_MARGIN
+    capped = width > room or z1 < z0 + height - 1e-9
+    width = min(width, room)
+    if width < 0.1:
+        return None, False
+    mid = (x_lo + x_hi) / 2.0
+    rect = (mid - width / 2.0, z0, mid + width / 2.0, z1)
+    corners = [(rect[0], rect[1]), (rect[2], rect[1]), (rect[2], rect[3]), (rect[0], rect[3])]
+    if not all(_inside_2d(c, wall_2d) for c in corners):  # e.g. under the slope of a gable
+        return None, False
+    return rect, capped
+
+
+def _inside_2d(pt, poly) -> bool:
+    x, y = pt
+    inside = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+def _fixed_height_window(os_mod, model, surf, wwr: float, sill: float, height: float) -> str:
+    """Add one window of a given height to a vertical wall: "ok", "capped" or "skipped"."""
+    n = surf.outwardNormal()
+    nx, ny = n.x(), n.y()
+    h = (nx * nx + ny * ny) ** 0.5
+    if h < 0.99:  # not vertical
+        return "skipped"
+    right = (-ny / h, nx / h)  # up x normal: to the right, seen from outside
+    pts = [(p.x(), p.y(), p.z()) for p in surf.vertices()]
+    wall_2d = [(p[0] * right[0] + p[1] * right[1], p[2]) for p in pts]
+    rect, capped = fixed_height_rect(wall_2d, wwr, sill, height)
+    if rect is None:
+        return "skipped"
+    # A point of the wall plane, to put the window on it
+    d = pts[0][0] * nx / h + pts[0][1] * ny / h
+
+    def at(x, z):
+        return os_mod.Point3d(x * right[0] + d * nx / h, x * right[1] + d * ny / h, z)
+
+    x0, z0, x1, z1 = rect
+    verts = [at(x0, z1), at(x0, z0), at(x1, z0), at(x1, z1)]  # OpenStudio order: upper left first
+    win = os_mod.model.SubSurface(verts, model)
+    if win.outwardNormal().dot(n) < 0:
+        win.setVertices(list(reversed(verts)))
+    if not win.setSurface(surf):
+        win.remove()
+        return "skipped"
+    win.setSubSurfaceType("FixedWindow")
+    return "capped" if capped else "ok"
 
 
 def flip_selected_normals(context) -> int:

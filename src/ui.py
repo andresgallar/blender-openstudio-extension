@@ -1,9 +1,20 @@
 """N-panel UI and File Import/Export menu entries for OpenStudio for Blender."""
 
 import bpy
+from mathutils import Vector
 
 from .core import inspect, sdk
 from .core import space_mesh as sm
+
+
+def _length(context, value: float) -> str:
+    system = context.scene.unit_settings.system
+    if system in ("NONE", "METRIC"):
+        return f"{value:.2f} m"
+    try:
+        return bpy.utils.units.to_string(system, "LENGTH", value, precision=2)
+    except Exception:
+        return f"{value:.2f} m"
 
 
 class OS_PT_MainPanel(bpy.types.Panel):
@@ -188,6 +199,9 @@ class OS_PT_InspectorPanel(bpy.types.Panel):
             else:
                 if obj.type == "MESH":
                     layout.label(text=f"{len(obj.data.polygons)} surfaces (Tab to edit faces)", icon="MESH_DATA")
+                    zs = [(obj.matrix_world @ Vector(c)).z for c in obj.bound_box]
+                    layout.label(text=f"Height: {_length(context, max(zs) - min(zs))}, floor at {_length(context, min(zs))}",
+                                 icon="EMPTY_SINGLE_ARROW")
                 _draw_space_attributes(layout, p, sp)
         elif p.role == "SURFACE":
             layout.label(text="Legacy v0.2 surface object.", icon="ERROR")
@@ -233,7 +247,7 @@ class OS_PT_RenderPanel(bpy.types.Panel):
         row.prop(sp, "render_mode", text="")
         row.operator("openstudio.apply_render_mode", icon="FILE_REFRESH", text="")
 
-        if sp.render_mode != "NORMAL_ORIENTATION" and len(sp.legend):
+        if len(sp.legend):
             col = layout.column(align=True)
             for item in sp.legend:
                 r = col.row(align=True)
