@@ -113,6 +113,13 @@ class FaceData:
         return len(self.values[ATTR_SID])
 
 
+def face_count(obj: bpy.types.Object) -> int:
+    """Number of faces, current in Edit Mode too (mesh data lags behind there)."""
+    if obj.mode == "EDIT":
+        return len(bmesh.from_edit_mesh(obj.data).faces)
+    return len(obj.data.polygons)
+
+
 def ensure_attributes(mesh: bpy.types.Mesh) -> None:
     for name in FACE_ATTRS:
         attr = mesh.attributes.get(name)

@@ -16,6 +16,7 @@ updated in place (matched by handle). Constructions, loads, schedules, HVAC and
 everything else in the model is preserved.
 """
 
+import json
 import math
 import os
 from typing import Dict, List, Optional, Tuple
@@ -432,6 +433,9 @@ def _import_osm(context, filepath: str, replace_existing: bool, link_file: bool)
             counts["shading_surfaces"] += 1
 
     fill_registry(scene, model)
+    from . import constructions
+
+    sp.construction_data = json.dumps(constructions.model_data(model))
 
     # Parent/child world matrices are only valid after a depsgraph update.
     context.view_layer.update()

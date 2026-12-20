@@ -944,6 +944,35 @@ _ATTR_TOGGLES = (
 )
 
 
+def _attr_search(registry: str, library_kind: str = ""):
+    """Search callback: names in the model first, then standards library items."""
+
+    def search(self, context, edit_text):
+        from .core import library
+
+        text = edit_text.lower().strip()
+        names = [i.name for i in getattr(context.scene.openstudio, registry)]
+        out = [(n, "In the model") for n in names if text in n.lower()]
+        if library_kind:
+            seen = set(names)
+            for idx in library.indexes().values():
+                for item in idx[library_kind]:
+                    n = item["name"]
+                    if n not in seen and text in n.lower():
+                        out.append((n, idx["title"]))
+                        seen.add(n)
+        return out[:300]
+
+    return search
+
+
+def _tick(key: str):
+    def update(self, context):
+        setattr(self, f"set_{key}", True)
+
+    return update
+
+
 class OS_OT_SetSpaceAttributes(bpy.types.Operator):
     """Assign zone, story, space type, construction set or multiplier to the selected spaces"""
 
@@ -952,41 +981,63 @@ class OS_OT_SetSpaceAttributes(bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     set_thermal_zone: BoolProperty(name="Thermal Zone", default=False)
-    thermal_zone: StringProperty(name="Thermal Zone", default="")
+    thermal_zone: StringProperty(name="Thermal Zone", default="", search=_attr_search("thermal_zones"), update=_tick("thermal_zone"),
+                                 search_options={"SORT", "SUGGESTION"})
     set_building_story: BoolProperty(name="Building Story", default=False)
-    building_story: StringProperty(name="Building Story", default="")
+    building_story: StringProperty(name="Building Story", default="", search=_attr_search("building_stories"), update=_tick("building_story"),
+                                   search_options={"SORT", "SUGGESTION"})
     set_space_type: BoolProperty(name="Space Type", default=False)
-    space_type: StringProperty(name="Space Type", default="")
+    space_type: StringProperty(name="Space Type", default="", search=_attr_search("space_types", "space_types"), update=_tick("space_type"),
+                               search_options={"SUGGESTION"})
     set_construction_set: BoolProperty(name="Construction Set", default=False)
-    construction_set: StringProperty(name="Construction Set", default="")
+    construction_set: StringProperty(
+        name="Construction Set", default="", search=_attr_search("construction_sets", "construction_sets"),
+        update=_tick("construction_set"), search_options={"SUGGESTION"},
+    )
     set_floor_multiplier: BoolProperty(name="Zone Multiplier", default=False)
-    floor_multiplier: IntProperty(name="Zone Multiplier", default=1, min=1)
+    floor_multiplier: IntProperty(name="Zone Multiplier", default=1, min=1, update=_tick("floor_multiplier"))
     set_part_of_total_floor_area: BoolProperty(name="Part of Total Floor Area", default=False)
-    part_of_total_floor_area: BoolProperty(name="Part of Total Floor Area", default=True)
+    part_of_total_floor_area: BoolProperty(name="Part of Total Floor Area", default=True,
+                                           update=_tick("part_of_total_floor_area"))
 
     @classmethod
     def poll(cls, context):
         return context.mode == "OBJECT" and bool(_selected_spaces(context))
 
     def invoke(self, context, event):
-        return context.window_manager.invoke_props_dialog(self, width=420)
+        # Start from the active space's values, so the dialog shows what is set now
+        spaces = _selected_spaces(context)
+        src = context.active_object if context.active_object in spaces else spaces[0]
+        keys = [k for k, _c in _ATTR_TOGGLES] + ["floor_multiplier", "part_of_total_floor_area"]
+        for key in keys:
+            setattr(self, key, getattr(src.openstudio, key))
+        for key in keys:  # after the values: changing a value ticks its box
+            setattr(self, f"set_{key}", False)
+        return context.window_manager.invoke_props_dialog(self, width=480)
 
     def draw(self, context):
         layout = self.layout
-        sp = context.scene.openstudio
-        layout.label(text=f"{len(_selected_spaces(context))} space(s) selected. New names are created.")
-        for key, coll in _ATTR_TOGGLES:
+        spaces = _selected_spaces(context)
+        col = layout.column(align=True)
+        col.label(text=f"{len(spaces)} space(s) selected. Tick what to change.")
+        col.label(text="Click a field to pick a name, or type a new one.", icon="INFO")
+        for key, _coll in _ATTR_TOGGLES:
             row = layout.row()
             row.prop(self, f"set_{key}", text="")
             sub = row.row()
-            sub.enabled = getattr(self, f"set_{key}")
-            sub.prop_search(self, key, sp, coll)
+            sub.active = getattr(self, f"set_{key}")
+            sub.prop(self, key)
         for key in ("floor_multiplier", "part_of_total_floor_area"):
             row = layout.row()
             row.prop(self, f"set_{key}", text="")
             sub = row.row()
-            sub.enabled = getattr(self, f"set_{key}")
+            sub.active = getattr(self, f"set_{key}")
             sub.prop(self, key)
+        mixed = [lbl for key, lbl in (("thermal_zone", "zones"), ("building_story", "stories"),
+                                       ("space_type", "space types"), ("construction_set", "construction sets"))
+                 if len({getattr(o.openstudio, key) for o in spaces}) > 1]
+        if mixed:
+            layout.label(text="Fields show the active space; the selection has different " + ", ".join(mixed) + ".")
 
     def execute(self, context):
         values = {}

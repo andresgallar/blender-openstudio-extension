@@ -315,6 +315,12 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     space_types: CollectionProperty(type=OS_NameItem)
     construction_sets: CollectionProperty(type=OS_NameItem)
     constructions: CollectionProperty(type=OS_NameItem)
+    construction_data: StringProperty(
+        name="Construction Set Contents",
+        description="What the imported model's construction sets contain (JSON), for the Inspector",
+        default="",
+        options={"HIDDEN"},
+    )
 
     osm_filepath: StringProperty(
         name="Linked OSM",

@@ -191,16 +191,25 @@ change *Shading Type* to *Site* in the **Inspector**.
 
 ## 9. Floors, stories, zones and other attributes
 
-- **More floors from one floor:** select the spaces, `Shift+D`, then `Z 3.5 Enter`
-  (your floor height), then **Match Surfaces**. A copy keeps the original's name, story
-  and thermal zone. Fix them straight away:
-  - **Set Attributes for Selected Spaces** to choose the story (and space type, etc.).
-  - **New Thermal Zone per Space** if each copy needs its own zone.
+- **More floors from one floor:** in Object Mode, select the spaces of the floor (box
+  select with `B`, or click them with `Shift`), press `Shift+D`, then `Z 3.5 Enter` (your
+  floor-to-floor height). Their windows, doors and space shading come along even if
+  you didn't select them. The copies are new spaces:
+  - each gets a new name and a new thermal zone;
+  - surfaces matched between two copied spaces stay matched to each other;
+  - while the copies are still selected, their story follows their height: moved up a
+    floor they join the story already there, or a new one (*Story 2* after *Story 1*).
+    Once you click elsewhere, the story stays put.
 
-  *Create Spaces from Diagram* with several floors avoids this.
+  Then click **Match Surfaces** to match the new floor to the one below. `Ctrl+Z` undoes
+  the whole copy. Copying a single window along a wall (`Shift+D`, then `X 2 Enter`)
+  makes a new window in the same way.
 - **Zones, stories, space types, construction sets, multipliers:** select spaces, then
-  **Set Attributes for Selected Spaces**. *New Zone / New Story / New Space Type* add
-  names to the dropdowns.
+  **Set Attributes for Selected Spaces**. The dialog opens with the active space's
+  values. Change a field and its box ticks itself; only ticked fields are applied to
+  every selected space. Click a field to pick a name already in the model, or type a
+  new one. Space Type and Construction Set also list the NECB 2020 and ASHRAE 90.1-2019
+  items: type a few letters (`office open`) to search them.
 - **One surface's type, boundary or construction:** `Tab` into the space, select faces,
   and use the **Inspector** panel.
 
@@ -222,7 +231,17 @@ schedules and constructions are written into the `.osm` on export.
   to undo), handy for looking into one floor.
 - **Hide roofs, ceilings, floors or walls:** *Render By & Show ▸ Surfaces*. Turn off
   Roofs and Ceilings to look into every floor from above. Display only: export is
-  unchanged, and a space you `Tab` into shows all its faces again.
+  unchanged. It works in Edit Mode too: the hidden faces of the space you are editing
+  are hidden the way `H` hides them, so you can't select them by accident. `Alt+H`
+  shows them; faces you hid yourself with `H` stay hidden when you change the toggles.
+  **Render By** colours the space you are editing too. With *Editing a Space* set to
+  Wireframe the other spaces have no colours; set it to *Show* to keep them.
+- **Which construction a surface gets:** `Tab` into a space and click a face. If the
+  surface has no construction of its own, the Inspector shows the one it inherits and
+  from where, e.g. *Inherited from 'NECB 2020 - Climate Zone 6' (the building)*.
+  OpenStudio looks at the space's construction set first, then its space type's, its
+  story's, and last the building's. A window shows the same when you click it in Object
+  Mode.
 - **Matched surfaces:** `Tab` into a space and click a wall, floor or ceiling. The
   Inspector shows *Matched to:* the surface on the other side, or *Not matched*.
   **Select Matched Surface** selects that partner as well. **Validate Geometry** lists

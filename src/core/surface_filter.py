@@ -4,15 +4,20 @@ A space is one mesh, so its faces cannot be hidden with object visibility. Each
 face gets a boolean attribute, and a Geometry Nodes modifier (viewport only, off
 in Edit Mode) deletes the flagged faces from the displayed mesh. The mesh data
 itself, and so the export, is untouched.
+
+In Edit Mode the faces are hidden the Blender way instead (as with H), and marked so
+that only the faces hidden here are shown again; faces you hid yourself stay hidden.
 """
 
 from typing import Iterable, List, Optional
 
+import bmesh
 import bpy
 
 from . import space_mesh as sm
 
 ATTR = "os_hidden"
+EDIT_MARK = "os_filter_hidden"  # int face layer: 1 = hidden by the filter in Edit Mode
 MODIFIER = "OS Hide Surfaces"
 NODE_GROUP = "OS Hide Surfaces"
 
@@ -82,7 +87,8 @@ def refresh(scene, objs: Optional[Iterable] = None) -> int:
     total = 0
     for obj in targets:
         if obj.mode == "EDIT":
-            continue  # refreshed when it leaves Edit Mode
+            total += _refresh_edit(obj, scene, hide)
+            continue
         mesh = obj.data
         flags = [False] * len(mesh.polygons)
         if hide:
@@ -102,6 +108,37 @@ def refresh(scene, objs: Optional[Iterable] = None) -> int:
             mesh.attributes.remove(attr)
         _set_modifier(obj, n > 0)
     return total
+
+
+def _refresh_edit(obj, scene, hide: set) -> int:
+    mesh = obj.data
+    bm = bmesh.from_edit_mesh(mesh)
+    mark = bm.faces.layers.int.get(EDIT_MARK)
+    if mark is None:
+        if not hide:
+            return 0
+        mark = bm.faces.layers.int.new(EDIT_MARK)
+    infos = sm.face_infos(obj, scene) if hide else [None] * len(bm.faces)
+    n = 0
+    changed = False
+    for face, info in zip(bm.faces, infos):
+        want = info is not None and kind(*info) in hide
+        if want:
+            n += 1
+            if not face.hide:
+                face.select_set(False)
+                face.hide_set(True)
+                face[mark] = 1
+                changed = True
+        elif face[mark]:
+            face[mark] = 0
+            if face.hide:
+                face.hide_set(False)
+                changed = True
+    if changed:
+        bm.select_flush_mode()
+        bmesh.update_edit_mesh(mesh, loop_triangles=False, destructive=False)
+    return n
 
 
 def original_face_index(obj, evaluated_index: int, depsgraph=None) -> int:

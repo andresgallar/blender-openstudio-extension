@@ -1,4 +1,4 @@
-# OpenStudio for Blender (v0.6.0)
+# OpenStudio for Blender (v0.6.1)
 
 A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in.
 
@@ -13,7 +13,7 @@ A Blender 4.2–5.3 Extension that couples Blender 3D geometry authoring with th
 1. **Install the Extension ZIP in Blender**
    - Open Blender → **Edit → Preferences → Get Extensions**
    - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-0.6.0.zip` and enable **OpenStudio for Blender**.
+   - Select `openstudio_blender-0.6.1.zip` and enable **OpenStudio for Blender**.
 
 2. **Install the OpenStudio Python SDK**
 
@@ -105,9 +105,17 @@ number of floors, with stories, optional zone per space and matching), **Add Win
 WWR** (OpenStudio `setWindowToWallRatio`, with sill height), **Draw Window** (drag a
 rectangle on a wall or roof, or click for a standard size; then set width, height, sill
 and position in the *Draw Window* panel at the bottom left of the viewport), **Set Attributes for Selected
-Spaces**, **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
+Spaces** (opens with the active space's values; Space Type and Construction Set also search
+the standards libraries), **New Thermal Zone per Space**, and **New Zone / Story / Space Type**. Zones,
 stories, space types, construction sets and constructions are picked from dropdowns that
 are filled from the imported model.
+
+**Copying spaces** with Blender's own `Shift+D` (v0.6.1): copies become new OpenStudio
+objects. Model handles are cleared, matches between copied faces are re-pointed to each
+other (others dropped), copied spaces get new thermal zones and bring their windows,
+shading and partitions along, and while a copied space stays selected its story follows
+its height (an existing story at that height, or the next "Story N"). Faces separated
+with `P` keep their identity and matches.
 
 ## Standard space types and construction sets (v0.4.4)
 
@@ -134,14 +142,20 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
 (e.g. `U=0.190` for 1.90 W/m²K); the values themselves are correct. Regenerate with
 `tools/build_standards_library.rb` (see its header).
 
-## Inspecting the model (v0.4 to v0.6)
+## Inspecting the model (v0.4 to v0.6.1)
 
 - **Hide surfaces by kind** (Render By & Show ▸ *Surfaces*): Roofs, Ceilings, Floors,
   Exterior Walls and Interior Walls toggles. Hiding roofs and ceilings lets you look into
   the spaces from above. Display only (a viewport-only Geometry Nodes modifier, *OS Hide
-  Surfaces*): the mesh and the export are unchanged, and a space shows all its faces
-  again while it is in Edit Mode. Hiding exterior walls also hides windows and doors;
-  hiding roofs hides skylights.
+  Surfaces*): the mesh and the export are unchanged. In Edit Mode the space being edited
+  hides those faces as `H` does (only the faces hidden by the toggles are shown again).
+  Hiding exterior walls also hides windows and doors; hiding roofs hides skylights.
+  Render By colours the space being edited too.
+- **Inherited construction**: for a face (Edit Mode) or window without a construction of
+  its own, the Inspector shows the construction it inherits and the construction set it
+  comes from (space, space type, story, building). Contents of library sets are in the
+  library index (`tools/index_construction_sets.py`); those of an imported model's sets
+  are read on import.
 - **Matched surfaces**: in Edit Mode the Inspector shows what a Surface-boundary face is
   matched to. **Select Matched Surface** (Inspector or Geometry QA) opens the matched
   space too and selects the partner faces. **Validate Geometry** now also lists faces

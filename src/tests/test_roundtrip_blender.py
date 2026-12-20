@@ -43,6 +43,8 @@ edit_ctx = importlib.import_module(PKG + ".core.edit_context")
 osapp = importlib.import_module(PKG + ".core.osapp")
 surface_filter = importlib.import_module(PKG + ".core.surface_filter")
 matching = importlib.import_module(PKG + ".core.matching")
+constructions = importlib.import_module(PKG + ".core.constructions")
+duplicates = importlib.import_module(PKG + ".core.duplicates")
 import openstudio as osm  # noqa: E402
 
 
@@ -1188,6 +1190,170 @@ class RoundTripTests(unittest.TestCase):
         xs = sorted(p[0] for p in _pt_list(_abs_points(subs[1], subs[1].space().get().transformation())))
         self.assertAlmostEqual(xs[0], 2.0, places=3)
         self.assertAlmostEqual(xs[-1], 5.0, places=3)
+
+    # -- v0.6.1 ----------------------------------------------------------------
+
+    def _select_only(self, *objs):
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+
+    def test_hide_and_paint_in_edit_mode(self):
+        import bmesh
+
+        low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
+        sp = bpy.context.scene.openstudio
+        sp.show_roofs = False
+        self._select_only(top)
+        bpy.ops.object.mode_set(mode="EDIT")
+        edit_ctx.sync(bpy.context)  # the depsgraph handler does this in the UI
+        bm = bmesh.from_edit_mesh(top.data)
+        self.assertEqual(sum(f.hide for f in bm.faces), 1)
+        roof = next(f for f in bm.faces if f.hide)
+        self.assertGreater(roof.normal.z, 0.9)
+        # a face hidden by hand (H) stays hidden when the filter changes
+        wall = next(f for f in bm.faces if abs(f.normal.z) < 0.1)
+        wall.hide_set(True)
+        bmesh.update_edit_mesh(top.data)
+        sp.show_roofs = True
+        bm = bmesh.from_edit_mesh(top.data)
+        self.assertEqual([f.index for f in bm.faces if f.hide], [wall.index])
+        sp.show_floors = False
+        bm = bmesh.from_edit_mesh(top.data)
+        self.assertEqual(sum(f.hide for f in bm.faces), 2)
+        # Render By repaints the space being edited
+        sp.render_mode = "BOUNDARY_CONDITION"
+        bm = bmesh.from_edit_mesh(top.data)
+        layer = bm.loops.layers.float_color.get(materials_mod.COLOR_ATTR)
+        floor = min(bm.faces, key=lambda f: f.normal.z)
+        got = tuple(round(c, 4) for c in floor.loops[0][layer])
+        want = tuple(round(c, 4) for c in materials_mod.color_for(bpy.context.scene, "BOUNDARY_CONDITION", "Surface"))
+        self.assertEqual(got, want)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        sp.show_floors = True
+
+    def test_inherited_construction(self):
+        space = self._box()[0]
+        scene = bpy.context.scene
+        sp = scene.openstudio
+        roof = constructions.key_for_surface("RoofCeiling", "Outdoors")
+        self.assertEqual(constructions.inherited(scene, space, roof), ("", "", ""))
+        cs = library.construction_sets("ashrae_90_1_2019", "5A")[0]
+        sp.building_construction_set = cs["name"]
+        name, set_name, level = constructions.inherited(scene, space, roof)
+        self.assertEqual((name, set_name, level), (cs["constructions"]["ext.RoofCeiling"], cs["name"], "building"))
+        self.assertTrue(constructions.describe(scene, space, roof)[0].startswith("Construction: Typical"))
+        # the space's own set wins; interior and ground faces use their groups
+        necb = library.construction_sets("necb2020", library.climate_zones("necb2020")[0])[0]
+        space.openstudio.construction_set = necb["name"]
+        self.assertEqual(constructions.inherited(scene, space, roof)[2], "space")
+        self.assertEqual(constructions.inherited(scene, space, constructions.key_for_surface("Floor", "Ground"))[0],
+                         necb["constructions"]["gnd.Floor"])
+        self.assertEqual(constructions.inherited(scene, space, constructions.key_for_sub_surface("FixedWindow", "Outdoors"))[0],
+                         necb["constructions"]["extsub.FixedWindow"])
+        # a set Blender knows nothing about
+        space.openstudio.construction_set = "My Set"
+        self.assertEqual(constructions.inherited(scene, space, roof), ("?", "My Set", "space"))
+        # an imported model's sets are read on import, and its constructions match the SDK's
+        _reset_scene()
+        model = osm.model.Model()
+        cs_obj = osm.model.DefaultConstructionSet(model)
+        cs_obj.setName("Imported Set")
+        group = osm.model.DefaultSurfaceConstructions(model)
+        mat = osm.model.StandardOpaqueMaterial(model)
+        roof_c = osm.model.Construction(model)
+        roof_c.setName("My Roof")
+        roof_c.setLayers([mat])
+        group.setRoofCeilingConstruction(roof_c)
+        cs_obj.setDefaultExteriorSurfaceConstructions(group)
+        model.getBuilding().setDefaultConstructionSet(cs_obj)
+        path = os.path.join(self.tmp, "sets.osm")
+        model.save(osm.path(path), True)
+        osm_io.import_osm(bpy.context, path)
+        self.assertEqual(constructions.inherited(bpy.context.scene, None, roof), ("My Roof", "Imported Set", "building"))
+
+    def test_set_attributes_search_and_prefill(self):
+        a, b = self._box(floors=2)
+        a.openstudio.space_type = "Office"
+        osm_io.registry_add(bpy.context.scene, "space_types", "Office")
+        fn = importlib.import_module(PKG + ".operators")._attr_search("space_types", "space_types")
+        names = [h[0] for h in fn(None, bpy.context, "office open")]
+        self.assertIn("NECB 2020 - Office open plan", names)
+        self.assertEqual(fn(None, bpy.context, "")[0], ("Office", "In the model"))
+        # the dialog opens with the active space's values, nothing ticked
+        self._select_only(a, b)
+        bpy.ops.openstudio.set_space_attributes("EXEC_DEFAULT", set_space_type=True, space_type="NECB 2020 - Office open plan")
+        self.assertEqual((a.openstudio.space_type, b.openstudio.space_type), ("NECB 2020 - Office open plan",) * 2)
+
+    def test_copy_floor_with_duplicate(self):
+        scene = bpy.context.scene
+        low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
+        south = self._face(low, lambda n: -n.y)
+        bpy.ops.openstudio.draw_window("EXEC_DEFAULT", space=low.name, face_index=south, offset=2.0, sill=0.9,
+                                       width=3.0, height=1.5)
+        osm_io.export_osm(bpy.context, os.path.join(self.tmp, "pre.osm"))  # handles everywhere
+        self.assertTrue(low.openstudio.os_handle)
+        duplicates.scan(scene)  # the depsgraph handler does this in the UI
+        stories = (low.openstudio.building_story, top.openstudio.building_story)
+        zones = (low.openstudio.thermal_zone, top.openstudio.thermal_zone)
+
+        # Shift+D on the two spaces only (not their window), then up two floors
+        self._select_only(low, top)
+        bpy.ops.object.duplicate()
+        c_low, c_top = sorted(bpy.context.selected_objects, key=lambda o: o.matrix_world.translation.z)
+        duplicates.scan(scene)
+        for o in (c_low, c_top):
+            o.location.z += 6.0
+        bpy.context.view_layer.update()
+        duplicates.scan(scene)
+        for c, o in ((c_low, low), (c_top, top)):
+            self.assertEqual(c.openstudio.os_handle, "")
+            self.assertNotEqual(c.openstudio.os_name, o.openstudio.os_name)
+            self.assertTrue(all(not r.handle for r in c.openstudio.surfaces))
+            self.assertNotIn(c.openstudio.thermal_zone, zones)
+            self.assertNotIn(c.openstudio.building_story, stories)
+        self.assertNotEqual(c_low.openstudio.building_story, c_top.openstudio.building_story)
+        # the window came along, parented to the copy
+        wins = [o for o in c_low.children if o.openstudio.role == "SUB_SURFACE"]
+        self.assertEqual(len(wins), 1)
+        self.assertAlmostEqual(wins[0].matrix_world.translation.z - next(
+            o for o in low.children if o.openstudio.role == "SUB_SURFACE").matrix_world.translation.z, 6.0, places=4)
+        # the copies are matched to each other, the originals still to each other
+        ceiling = max(range(6), key=lambda i: sum(p[2] for p in sm.world_faces(c_low)[i]))
+        self.assertEqual(matching.partner(scene, c_low, ceiling)[0], c_top)
+        self.assertEqual(matching.partner(scene, low, ceiling)[0], top)
+        # only the new contact (original roof / copied floor) is reported, to be matched
+        issues = matching.check(scene)
+        self.assertTrue(issues)
+        self.assertTrue(all("Match Surfaces" in i[1] and i[0] in (top.name, c_low.name) for i in issues), issues)
+        # deselecting settles the stories; moving afterwards no longer changes them
+        self._select_only(low)
+        duplicates.scan(scene)
+        story = c_low.openstudio.building_story
+        c_low.location.z += 1.0
+        bpy.context.view_layer.update()
+        duplicates.scan(scene)
+        self.assertEqual(c_low.openstudio.building_story, story)
+        c_low.location.z -= 1.0
+        bpy.context.view_layer.update()
+
+        out = os.path.join(self.tmp, "copied.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        self.assertEqual(len(model.getSpaces()), 4)
+        self.assertEqual(len(model.getSubSurfaces()), 2)
+        self.assertEqual(len(model.getThermalZones()), 4)
+        self.assertEqual(len(model.getBuildingStorys()), 4)
+        matched = [s for s in model.getSurfaces() if s.adjacentSurface().is_initialized()]
+        self.assertEqual(len(matched), 4)  # two floor/ceiling pairs
+        # Shift+D in place (no move) keeps the story
+        self._select_only(low)
+        bpy.ops.object.duplicate()
+        c = bpy.context.active_object
+        duplicates.scan(scene)
+        self.assertEqual(c.openstudio.building_story, low.openstudio.building_story)
 
 
 

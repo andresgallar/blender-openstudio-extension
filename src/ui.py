@@ -140,7 +140,15 @@ def _draw_active_face(layout, context, obj):
             except Exception:
                 partner = ""
             col.label(text=f"Matched to: {partner}" if partner else "Not matched to any surface", icon="LINKED" if partner else "ERROR")
-        col.label(text=f"Construction: {rec.construction if rec and rec.construction else '(inherited)'}")
+        if rec and rec.construction:
+            col.label(text=f"Construction: {rec.construction}")
+            col.label(text="Set on this surface", icon="BLANK1")
+        else:
+            from .core import constructions
+
+            first, second = constructions.describe(context.scene, obj, constructions.key_for_surface(st, bc))
+            col.label(text=first)
+            col.label(text=second, icon="BLANK1")
         col.label(text=f"Area: {geom.polygon_area(pts):.2f} m²")
     col = box.column(align=True)
     col.operator_menu_enum("openstudio.set_face_type", "surface_type", text="Set Surface Type")
@@ -187,6 +195,16 @@ class OS_PT_InspectorPanel(bpy.types.Panel):
         elif p.role == "SUB_SURFACE":
             layout.prop(p, "sub_surface_type")
             layout.prop_search(p, "construction_name", sp, "constructions")
+            if not p.construction_name:
+                from .core import constructions, materials
+
+                first, second = constructions.describe(
+                    context.scene, materials.space_of(obj, context.scene),
+                    constructions.key_for_sub_surface(p.sub_surface_type, "Outdoors"),
+                )
+                box = layout.box().column(align=True)
+                box.label(text=first.replace("Construction: ", "Inherits: "))
+                box.label(text=second)
             layout.label(text=f"Space: {p.space_name or '(found on export)'}")
         elif p.role in {"SHADING_SURFACE", "SHADING_GROUP"}:
             layout.prop(p, "shading_type")

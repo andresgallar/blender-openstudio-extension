@@ -158,7 +158,7 @@ def _space_key(space, scene, mode: str) -> str:
 def space_face_keys(obj, scene, mode: str) -> List[str]:
     from . import space_mesh as sm
 
-    n = len(obj.data.polygons)
+    n = sm.face_count(obj)
     if mode in NAME_MODES:
         return [_space_key(obj, scene, mode)] * n
     if mode == "CONSTRUCTION":
@@ -188,8 +188,29 @@ def _set_face_colors(mesh: bpy.types.Mesh, face_colors) -> None:
     mesh.update()
 
 
+def _set_face_colors_edit(obj, face_colors) -> None:
+    """Same as _set_face_colors for a mesh in Edit Mode (through bmesh)."""
+    import bmesh
+
+    mesh = obj.data
+    bm = bmesh.from_edit_mesh(mesh)
+    layer = bm.loops.layers.float_color.get(COLOR_ATTR)
+    if layer is None:
+        layer = bm.loops.layers.float_color.new(COLOR_ATTR)
+    for face, rgba in zip(bm.faces, face_colors):
+        for loop in face.loops:
+            loop[layer] = rgba
+    bmesh.update_edit_mesh(mesh, loop_triangles=False, destructive=False)
+    attr = mesh.color_attributes.get(COLOR_ATTR)
+    if attr is not None:
+        mesh.color_attributes.active_color = attr
+
+
 def _colorable(obj) -> bool:
-    return obj.type == "MESH" and obj.openstudio.role not in ("NONE", "SURFACE") and obj.mode != "EDIT"
+    if obj.type != "MESH" or obj.openstudio.role in ("NONE", "SURFACE"):
+        return False
+    # In Edit Mode only spaces are painted (through bmesh); others are single faces
+    return obj.mode != "EDIT" or obj.openstudio.role == "SPACE"
 
 
 def paint_object(obj, scene, mode: str, counts: Dict[str, int] = None) -> None:
@@ -197,6 +218,7 @@ def paint_object(obj, scene, mode: str, counts: Dict[str, int] = None) -> None:
         keys = space_face_keys(obj, scene, mode)
     else:
         keys = [object_key(obj, scene, mode)] * len(obj.data.polygons)
+    edit = obj.mode == "EDIT"
     cache: Dict[str, tuple] = {}
     colors = []
     for k in keys:
@@ -205,7 +227,10 @@ def paint_object(obj, scene, mode: str, counts: Dict[str, int] = None) -> None:
         colors.append(cache[k])
         if counts is not None:
             counts[k] = counts.get(k, 0) + 1
-    _set_face_colors(obj.data, colors)
+    if edit:
+        _set_face_colors_edit(obj, colors)
+    else:
+        _set_face_colors(obj.data, colors)
 
 
 def _set_viewport(context, mode: str) -> None:
@@ -238,7 +263,7 @@ def _update_legend(scene, mode: str, counts: Dict[str, int]) -> None:
 def apply_render_mode(context, mode: str) -> int:
     """Colour all OpenStudio objects by ``mode`` and rebuild the legend.
 
-    Objects in Edit Mode are skipped (recoloured when they leave Edit Mode).
+    Spaces in Edit Mode are painted too (and again when they leave Edit Mode).
     Returns the number of objects painted.
     """
     scene = context.scene

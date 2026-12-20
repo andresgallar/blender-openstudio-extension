@@ -83,6 +83,17 @@ def construction_sets(lib_id: str, climate_zone: str) -> List[dict]:
     return [i for i in idx["construction_sets"] if i["climate_zone"] == climate_zone] if idx else []
 
 
+def construction_set_contents(name: str) -> Optional[Dict[str, str]]:
+    """{key: construction} of a library construction set (see core/constructions.py)."""
+    hit = find(name)
+    if hit is None or hit[1] != "construction_sets":
+        return None
+    for item in indexes()[hit[0]]["construction_sets"]:
+        if item["name"] == name:
+            return item.get("constructions")
+    return None
+
+
 def rgb(name: str) -> Optional[Tuple[float, float, float]]:
     """Rendering colour (0-1) of a library space type.
 

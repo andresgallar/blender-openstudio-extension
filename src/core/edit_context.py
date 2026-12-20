@@ -78,6 +78,10 @@ def sync(context=None) -> None:
         restore(scene)
         if mode == "EDIT_MESH":
             apply(context)
+    if mode == "EDIT_MESH":
+        from . import surface_filter
+
+        surface_filter.refresh(scene, [scene.objects.get(n) for n in editing])
 
 
 @persistent
