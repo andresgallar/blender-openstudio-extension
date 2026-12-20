@@ -18,7 +18,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Classroom",
@@ -28,7 +29,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Conference",
@@ -38,7 +40,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Corridor",
@@ -48,7 +51,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Elevator Shaft",
@@ -68,7 +72,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Laboratory",
@@ -78,7 +83,8 @@
         204,
         120,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Lecture Hall",
@@ -88,7 +94,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Lounge",
@@ -98,7 +105,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Media Center",
@@ -108,7 +116,8 @@
         230,
         196,
         121
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Office",
@@ -118,7 +127,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Restroom",
@@ -128,7 +138,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Stairs",
@@ -138,7 +149,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Storage",
@@ -148,7 +160,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - College - Utility",
@@ -158,7 +171,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat College"
     },
     {
       "name": "90.1-2019 - Courthouse - Break Room",
@@ -168,7 +182,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Cell",
@@ -178,7 +193,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Conference",
@@ -188,7 +204,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Corridor",
@@ -198,7 +215,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Courtroom",
@@ -208,7 +226,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Courtroom Waiting",
@@ -218,7 +237,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Elevator Lobby",
@@ -228,7 +248,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Elevator Shaft",
@@ -248,7 +269,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Judges Chamber",
@@ -258,7 +280,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Jury Assembly",
@@ -268,7 +291,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Jury Deliberation",
@@ -278,7 +302,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Library",
@@ -288,7 +313,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Office",
@@ -298,7 +324,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Parking",
@@ -308,7 +335,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Plenum",
@@ -324,7 +352,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Security Screening",
@@ -334,7 +363,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Service Shaft",
@@ -354,7 +384,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Storage",
@@ -364,7 +395,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - Courthouse - Utility",
@@ -374,7 +406,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Courthouse"
     },
     {
       "name": "90.1-2019 - FullServiceRestaurant - Attic",
@@ -394,7 +427,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RestaurantSitDown NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - FullServiceRestaurant - Kitchen",
@@ -404,7 +438,8 @@
         78,
         222,
         133
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RestaurantSitDown KITCHEN NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - HighriseApartment - Apartment",
@@ -414,7 +449,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentHighRise APT"
     },
     {
       "name": "90.1-2019 - HighriseApartment - Apartment_topfloor_NS",
@@ -424,7 +460,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentHighRise APT"
     },
     {
       "name": "90.1-2019 - HighriseApartment - Apartment_topfloor_WE",
@@ -434,7 +471,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentHighRise APT"
     },
     {
       "name": "90.1-2019 - HighriseApartment - Corridor",
@@ -464,7 +502,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentHighRise APT"
     },
     {
       "name": "90.1-2019 - Hospital - Basement",
@@ -474,7 +513,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - Corridor",
@@ -484,7 +524,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - Dining",
@@ -494,7 +535,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - ER_Exam",
@@ -504,7 +546,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - ER_NurseStn",
@@ -514,7 +557,8 @@
         31,
         162,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - ER_Trauma",
@@ -524,7 +568,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - ER_Triage",
@@ -534,7 +579,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - HospitalOfficeFlr1",
@@ -544,7 +590,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - HospitalOfficeFlr5",
@@ -554,7 +601,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - ICU_NurseStn",
@@ -564,7 +612,8 @@
         31,
         162,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - ICU_Open",
@@ -574,7 +623,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - ICU_PatRm",
@@ -584,7 +634,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - Kitchen",
@@ -594,7 +645,8 @@
         78,
         222,
         133
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - Lab",
@@ -604,7 +656,8 @@
         204,
         120,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - Lobby",
@@ -614,7 +667,8 @@
         31,
         162,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - NurseStn",
@@ -624,7 +678,8 @@
         31,
         162,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - OR",
@@ -634,7 +689,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - Office",
@@ -644,7 +700,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - PatCorridor",
@@ -654,7 +711,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - PatRoom",
@@ -664,7 +722,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - PhysTherapy",
@@ -674,7 +733,8 @@
         154,
         230,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Hospital - Radiology",
@@ -684,31 +744,36 @@
         136,
         78,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Hospital"
     },
     {
       "name": "90.1-2019 - Laboratory - Equipment corridor",
       "building_type": "Laboratory",
       "space_type": "Equipment corridor",
-      "rgb": null
+      "rgb": null,
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Lab"
     },
     {
       "name": "90.1-2019 - Laboratory - Lab with fume hood",
       "building_type": "Laboratory",
       "space_type": "Lab with fume hood",
-      "rgb": null
+      "rgb": null,
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Lab"
     },
     {
       "name": "90.1-2019 - Laboratory - Office",
       "building_type": "Laboratory",
       "space_type": "Office",
-      "rgb": null
+      "rgb": null,
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium PACU VAV bot"
     },
     {
       "name": "90.1-2019 - Laboratory - Open lab",
       "building_type": "Laboratory",
       "space_type": "Open lab",
-      "rgb": null
+      "rgb": null,
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Lab"
     },
     {
       "name": "90.1-2019 - LargeDataCenterHighITE - StandaloneDataCenter",
@@ -718,7 +783,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat DataCenter"
     },
     {
       "name": "90.1-2019 - LargeDataCenterLowITE - StandaloneDataCenter",
@@ -728,7 +794,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat DataCenter"
     },
     {
       "name": "90.1-2019 - LargeHotel - Banquet",
@@ -738,7 +805,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Basement",
@@ -748,7 +816,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Cafe",
@@ -758,7 +827,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Corridor",
@@ -768,7 +838,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Corridor2",
@@ -778,7 +849,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom",
@@ -788,7 +860,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom2",
@@ -798,7 +871,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom3",
@@ -808,7 +882,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom4",
@@ -818,7 +893,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom5",
@@ -828,7 +904,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom6",
@@ -838,7 +915,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom7",
@@ -848,13 +926,15 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - GuestRoom8",
       "building_type": "LargeHotel",
       "space_type": "GuestRoom8",
-      "rgb": null
+      "rgb": null,
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge VAC OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - LargeHotel - Kitchen",
@@ -864,7 +944,8 @@
         78,
         222,
         133
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Laundry",
@@ -874,7 +955,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Lobby",
@@ -884,7 +966,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Mechanical",
@@ -894,7 +977,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Retail",
@@ -904,7 +988,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Retail2",
@@ -914,7 +999,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - LargeHotel - Storage",
@@ -924,7 +1010,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelLarge"
     },
     {
       "name": "90.1-2019 - MidriseApartment - Apartment",
@@ -934,7 +1021,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise APT"
     },
     {
       "name": "90.1-2019 - MidriseApartment - Apartment_topfloor_NS",
@@ -944,7 +1032,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise APT"
     },
     {
       "name": "90.1-2019 - MidriseApartment - Apartment_topfloor_WE",
@@ -954,7 +1043,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise APT"
     },
     {
       "name": "90.1-2019 - MidriseApartment - Corridor",
@@ -964,7 +1054,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise APT"
     },
     {
       "name": "90.1-2019 - MidriseApartment - Corridor_topfloor",
@@ -974,7 +1065,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise APT"
     },
     {
       "name": "90.1-2019 - MidriseApartment - Office",
@@ -984,7 +1076,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise OFF NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Attic",
@@ -1004,7 +1097,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Classroom",
@@ -1014,7 +1108,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - ClosedOffice",
@@ -1024,7 +1119,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Conference",
@@ -1034,7 +1130,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Corridor",
@@ -1044,7 +1141,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Dining",
@@ -1054,7 +1152,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Elec/MechRoom",
@@ -1064,7 +1163,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Elevator Lobby",
@@ -1074,7 +1174,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Elevator Machine Room",
@@ -1084,7 +1185,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat TallBuilding Elevator Machine Room"
     },
     {
       "name": "90.1-2019 - Office - Elevator Shaft",
@@ -1104,7 +1206,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Lobby",
@@ -1114,7 +1217,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Main Electrical",
@@ -1124,7 +1228,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Main Mechanical",
@@ -1134,7 +1239,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Breakroom",
@@ -1144,7 +1250,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Classroom",
@@ -1154,7 +1261,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - ClosedOffice",
@@ -1164,7 +1272,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Conference",
@@ -1174,7 +1283,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Corridor",
@@ -1184,7 +1294,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Dining",
@@ -1194,7 +1305,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Elec/MechRoom",
@@ -1204,7 +1316,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Lobby",
@@ -1214,7 +1327,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - OpenOffice",
@@ -1224,7 +1338,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Restroom",
@@ -1234,7 +1349,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Stair",
@@ -1244,7 +1360,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - MediumOffice - Storage",
@@ -1254,7 +1371,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - OfficeLarge Data Center",
@@ -1264,7 +1382,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge DC"
     },
     {
       "name": "90.1-2019 - Office - OfficeLarge Main Data Center",
@@ -1274,7 +1393,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge DC"
     },
     {
       "name": "90.1-2019 - Office - OpenOffice",
@@ -1284,7 +1404,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - PrintRoom",
@@ -1294,7 +1415,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Restroom",
@@ -1304,7 +1426,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Breakroom",
@@ -1314,7 +1437,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Classroom",
@@ -1324,7 +1448,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - ClosedOffice",
@@ -1334,7 +1459,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Conference",
@@ -1344,7 +1470,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Corridor",
@@ -1354,7 +1481,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Dining",
@@ -1364,7 +1492,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Elec/MechRoom",
@@ -1374,7 +1503,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Lobby",
@@ -1384,7 +1514,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - OpenOffice",
@@ -1394,7 +1525,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Restroom",
@@ -1404,7 +1536,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Stair",
@@ -1414,7 +1547,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - SmallOffice - Storage",
@@ -1424,7 +1558,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Stair",
@@ -1434,7 +1569,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Storage",
@@ -1444,7 +1580,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - Vending",
@@ -1454,7 +1591,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - WholeBuilding - Lg Office",
@@ -1464,7 +1602,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - WholeBuilding - Lg Office-basement",
@@ -1474,7 +1613,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - WholeBuilding - Lg Office-others",
@@ -1484,7 +1624,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - WholeBuilding - Md Office",
@@ -1494,7 +1635,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Office - WholeBuilding - Sm Office",
@@ -1504,7 +1646,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Anesthesia",
@@ -1514,7 +1657,8 @@
         204,
         120,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - BioHazard",
@@ -1524,7 +1668,8 @@
         204,
         120,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Cafe",
@@ -1534,7 +1679,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - CleanWork",
@@ -1544,7 +1690,8 @@
         204,
         120,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Conference",
@@ -1554,7 +1701,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - DressingRoom",
@@ -1564,7 +1712,8 @@
         136,
         78,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Elec/MechRoom",
@@ -1574,7 +1723,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - ElevatorPumpRoom",
@@ -1584,7 +1734,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Exam",
@@ -1594,7 +1745,8 @@
         136,
         78,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Hall",
@@ -1604,7 +1756,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Hall_infil",
@@ -1614,7 +1767,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - IT_Room",
@@ -1624,7 +1778,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Janitor",
@@ -1634,7 +1789,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM 1"
     },
     {
       "name": "90.1-2019 - Outpatient - Lobby",
@@ -1644,7 +1800,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - LockerRoom",
@@ -1654,7 +1811,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Lounge",
@@ -1664,7 +1822,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - MRI",
@@ -1674,7 +1833,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - MRI_Control",
@@ -1684,7 +1844,8 @@
         136,
         78,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - MedGas",
@@ -1694,7 +1855,8 @@
         204,
         120,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - NurseStation",
@@ -1704,7 +1866,8 @@
         31,
         162,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - OR",
@@ -1714,7 +1877,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare OR"
     },
     {
       "name": "90.1-2019 - Outpatient - Office",
@@ -1724,7 +1888,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - OutpatientFloor2Work",
@@ -1734,7 +1899,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - PACU",
@@ -1744,7 +1910,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - PhysicalTherapy",
@@ -1754,7 +1921,8 @@
         154,
         230,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - PreOp",
@@ -1764,7 +1932,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - ProcedureRoom",
@@ -1774,7 +1943,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Reception",
@@ -1784,7 +1954,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Soil Work",
@@ -1794,7 +1965,8 @@
         204,
         120,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Stair",
@@ -1804,7 +1976,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Toilet",
@@ -1814,7 +1987,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Outpatient - Undeveloped",
@@ -1824,7 +1998,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM 1"
     },
     {
       "name": "90.1-2019 - Outpatient - Xray",
@@ -1834,7 +2009,8 @@
         169,
         31,
         159
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Cafeteria",
@@ -1844,7 +2020,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Classroom",
@@ -1854,7 +2031,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - ComputerRoom",
@@ -1864,7 +2042,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Corridor",
@@ -1874,7 +2053,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Gym",
@@ -1884,7 +2064,8 @@
         154,
         230,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Kitchen",
@@ -1894,7 +2075,8 @@
         78,
         222,
         133
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Library",
@@ -1904,7 +2086,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Lobby",
@@ -1914,7 +2097,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Mechanical",
@@ -1924,7 +2108,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Office",
@@ -1934,7 +2119,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - PrimarySchool - Restroom",
@@ -1944,7 +2130,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - QuickServiceRestaurant - Attic",
@@ -1964,7 +2151,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RestaurantFastFood NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - QuickServiceRestaurant - Kitchen",
@@ -1974,7 +2162,8 @@
         78,
         222,
         133
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RestaurantFastFood KITCHEN NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Retail - Back_Space",
@@ -1984,7 +2173,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStandalone NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Retail - Core_Retail",
@@ -1994,7 +2184,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStandalone YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - Retail - Entry",
@@ -2004,7 +2195,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStandalone FrontEntry STD2013"
     },
     {
       "name": "90.1-2019 - Retail - Front_Retail",
@@ -2014,7 +2206,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStandalone NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Retail - Point_of_Sale",
@@ -2024,7 +2217,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStandalone NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - Retail - Retail",
@@ -2034,7 +2228,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStandalone YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Auditorium",
@@ -2044,7 +2239,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary PSZ AC"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Cafeteria",
@@ -2054,7 +2250,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary PSZ AC"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Classroom",
@@ -2064,7 +2261,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - SecondarySchool - ComputerRoom",
@@ -2074,7 +2272,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Corridor",
@@ -2084,7 +2283,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Gym",
@@ -2094,7 +2294,8 @@
         154,
         230,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary PSZ AC"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Kitchen",
@@ -2104,7 +2305,8 @@
         78,
         222,
         133
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary PSZ AC"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Library",
@@ -2114,7 +2316,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Lobby",
@@ -2124,7 +2327,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Mechanical",
@@ -2134,7 +2338,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary Setback"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Office",
@@ -2144,7 +2349,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary YES OPTIMUM"
     },
     {
       "name": "90.1-2019 - SecondarySchool - Restroom",
@@ -2154,7 +2360,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary Setback"
     },
     {
       "name": "90.1-2019 - SmallDataCenterHighITE - ComputerRoom",
@@ -2164,7 +2371,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat DataCenter"
     },
     {
       "name": "90.1-2019 - SmallDataCenterLowITE - ComputerRoom",
@@ -2174,7 +2382,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat DataCenter"
     },
     {
       "name": "90.1-2019 - SmallHotel - Corridor",
@@ -2184,7 +2393,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Corridor4",
@@ -2194,7 +2404,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Elec/MechRoom",
@@ -2234,7 +2445,8 @@
         154,
         230,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - GuestLounge",
@@ -2244,7 +2456,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - GuestRoom",
@@ -2254,7 +2467,8 @@
         31,
         162,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - GuestRoom123Occ",
@@ -2264,7 +2478,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - GuestRoom123Vac",
@@ -2274,7 +2489,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall VacGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - GuestRoom4Occ",
@@ -2284,7 +2500,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall Adva OccGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - GuestRoom4Vac",
@@ -2294,7 +2511,8 @@
         78,
         167,
         222
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall VacGuestRoom HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Laundry",
@@ -2304,7 +2522,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Mechanical",
@@ -2314,7 +2533,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall SemiHeated HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Meeting",
@@ -2324,7 +2544,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Office",
@@ -2334,7 +2555,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - PublicRestroom",
@@ -2344,7 +2566,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - StaffLounge",
@@ -2354,7 +2577,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Stair",
@@ -2364,7 +2588,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall SemiHeated HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Stair4",
@@ -2374,7 +2599,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall SemiHeated HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Storage",
@@ -2384,7 +2610,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall SemiHeated HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Storage4Front",
@@ -2394,7 +2621,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall SemiHeated HtgSP"
     },
     {
       "name": "90.1-2019 - SmallHotel - Storage4Rear",
@@ -2404,7 +2632,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat HotelSmall SemiHeated HtgSP"
     },
     {
       "name": "90.1-2019 - StripMall - Strip mall - type 0A",
@@ -2414,7 +2643,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type1 NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - StripMall - Strip mall - type 0B",
@@ -2424,7 +2654,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type1 NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - StripMall - Strip mall - type 1",
@@ -2434,7 +2665,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type1 NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - StripMall - Strip mall - type 2",
@@ -2444,7 +2676,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type2 NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - StripMall - Strip mall - type 3",
@@ -2454,7 +2687,8 @@
         171,
         222,
         78
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type3 NO OPTIMUM"
     },
     {
       "name": "90.1-2019 - SuperMarket - Bakery",
@@ -2464,7 +2698,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Corridor",
@@ -2474,7 +2709,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Deli",
@@ -2484,7 +2720,8 @@
         31,
         169,
         34
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Dining",
@@ -2494,7 +2731,8 @@
         230,
         157,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - DryStorage",
@@ -2504,7 +2742,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Elec/MechRoom",
@@ -2514,7 +2753,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Meeting",
@@ -2524,7 +2764,8 @@
         230,
         196,
         120
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Office",
@@ -2534,7 +2775,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Produce",
@@ -2544,7 +2786,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Restroom",
@@ -2554,7 +2797,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Sales",
@@ -2564,7 +2808,8 @@
         169,
         169,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket"
     },
     {
       "name": "90.1-2019 - SuperMarket - Vestibule",
@@ -2574,7 +2819,8 @@
         169,
         31,
         31
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat SuperMarket Vestibule"
     },
     {
       "name": "90.1-2019 - Warehouse - Bulk",
@@ -2584,7 +2830,8 @@
         41,
         31,
         169
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Warehouse Bulk Storage Heating Setpoint Schedule"
     },
     {
       "name": "90.1-2019 - Warehouse - Fine",
@@ -2594,7 +2841,8 @@
         120,
         149,
         230
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Warehouse Fine Storage Heating Setpoint Schedule"
     },
     {
       "name": "90.1-2019 - Warehouse - Office",
@@ -2604,7 +2852,8 @@
         120,
         230,
         199
-      ]
+      ],
+      "thermostat": "ASHRAE 90.1-2019 - Thermostat Warehouse"
     }
   ],
   "construction_sets": [
@@ -6200,5 +6449,351 @@
       }
     }
   ],
-  "title": "ASHRAE 90.1-2019"
+  "title": "ASHRAE 90.1-2019",
+  "thermostats": [
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat ApartmentHighRise APT",
+      "heating_schedule": "ApartmentHighRise HTGSETP_APT_SCH",
+      "cooling_schedule": "ApartmentHighRise CLGSETP_APT_SCH",
+      "heating_c": 21.7,
+      "cooling_c": 24.4,
+      "space_types": 4
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise APT",
+      "heating_schedule": "ApartmentMidRise HTGSETP_APT_SCH",
+      "cooling_schedule": "ApartmentMidRise CLGSETP_APT_SCH",
+      "heating_c": 21.7,
+      "cooling_c": 24.4,
+      "space_types": 5
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat ApartmentMidRise OFF NO OPTIMUM",
+      "heating_schedule": "ApartmentMidRise HTGSETP_OFF_SCH_NO_OPTIMUM",
+      "cooling_schedule": "ApartmentMidRise CLGSETP_OFF_SCH_NO_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat College",
+      "heating_schedule": "College HTGSETP_SCH",
+      "cooling_schedule": "College CLGSETP_SCH",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 14
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat Courthouse",
+      "heating_schedule": "Courthouse HTGSETP",
+      "cooling_schedule": "Courthouse CLGSETP",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 19
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat DataCenter",
+      "heating_schedule": "DataCenter HTGSETP_SCH",
+      "cooling_schedule": "DataCenter CLGSETP_SCH",
+      "heating_c": 15.0,
+      "cooling_c": 35.0,
+      "space_types": 4
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat Hospital",
+      "heating_schedule": "Hospital HTGSETP_SCH",
+      "cooling_schedule": "Hospital CLGSETP_SCH",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 22
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat HotelLarge",
+      "heating_schedule": "HotelLarge HTGSETP_SCH",
+      "cooling_schedule": "HotelLarge CLGSETP_SCH",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 12
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat HotelLarge Adva OccGuestRoom HtgSP",
+      "heating_schedule": "HotelLarge Adva_OccGuestRoom_HtgSP_Sch",
+      "cooling_schedule": "HotelLarge Adva_OccGuestRoom_ClgSP_Sch",
+      "heating_c": 21.1,
+      "cooling_c": 21.1,
+      "space_types": 7
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat HotelLarge VAC OccGuestRoom HtgSP",
+      "heating_schedule": "HotelLarge VAC_OccGuestRoom_HtgSP_Sch",
+      "cooling_schedule": "HotelLarge VAC_OccGuestRoom_ClgSP_Sch",
+      "heating_c": 18.9,
+      "cooling_c": 23.3,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat HotelSmall Adva OccGuestRoom HtgSP",
+      "heating_schedule": "HotelSmall Adva_OccGuestRoom_HtgSP_Sch",
+      "cooling_schedule": "HotelSmall Adva_OccGuestRoom_ClgSP_Sch",
+      "heating_c": 21.1,
+      "cooling_c": 21.1,
+      "space_types": 3
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat HotelSmall CommonArea HtgSP",
+      "heating_schedule": "HotelSmall CommonArea_HtgSP_Sch",
+      "cooling_schedule": "HotelSmall CommonArea_ClgSP_Sch",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 9
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat HotelSmall SemiHeated HtgSP",
+      "heating_schedule": "HotelSmall SemiHeated_HtgSP_Sch",
+      "cooling_schedule": "SmallHotel UnitHeater ClgSP Sch",
+      "heating_c": 7.2,
+      "cooling_c": 40.0,
+      "space_types": 6
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat HotelSmall VacGuestRoom HtgSP",
+      "heating_schedule": "HotelSmall VacGuestRoom_HtgSP_Sch",
+      "cooling_schedule": "HotelSmall VacGuestRoom_ClgSP_Sch",
+      "heating_c": 18.9,
+      "cooling_c": 23.3,
+      "space_types": 2
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat Lab",
+      "heating_schedule": "Lab_HTGSETP_SCH",
+      "cooling_schedule": "Lab_CLGSETP_SCH",
+      "heating_c": 22.2,
+      "cooling_c": 22.2,
+      "space_types": 3
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OfficeLarge DC",
+      "heating_schedule": "OfficeLarge HTGSETP_DC_SCH",
+      "cooling_schedule": "OfficeLarge CLGSETP_DC_SCH",
+      "heating_c": 18.0,
+      "cooling_c": 27.0,
+      "space_types": 2
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OfficeLarge YES OPTIMUM",
+      "heating_schedule": "OfficeLarge HTGSETP_SCH_YES_OPTIMUM",
+      "cooling_schedule": "OfficeLarge CLGSETP_SCH_NO_SETBACK",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 21
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OfficeMedium PACU VAV bot",
+      "heating_schedule": "OfficeMedium HTGSETP_SCH_PACU_VAV_bot",
+      "cooling_schedule": "OfficeMedium CLGSETP_SCH_NO_SETBACK",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OfficeMedium YES OPTIMUM",
+      "heating_schedule": "OfficeMedium HTGSETP_SCH_YES_OPTIMUM",
+      "cooling_schedule": "OfficeMedium CLGSETP_SCH_YES_OPTIMUM",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 13
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OfficeSmall NO OPTIMUM",
+      "heating_schedule": "OfficeSmall HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "OfficeSmall CLGSETP_SCH_NO_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 13
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare OR",
+      "heating_schedule": "OutPatientHealthCare OR_HTGSETP_SCH",
+      "cooling_schedule": "OutPatientHealthCare OR_CLGSETP_SCH",
+      "heating_c": 18.3,
+      "cooling_c": 18.3,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM",
+      "heating_schedule": "OutPatientHealthCare HTGSETP_SCH_YES_OPTIMUM",
+      "cooling_schedule": "OutPatientHealthCare CLGSETP_SCH_YES_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 22.2,
+      "space_types": 30
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat OutPatientHealthCare YES OPTIMUM 1",
+      "heating_schedule": "OutPatientHealthCare HTGSETP_SCH_YES_OPTIMUM",
+      "cooling_schedule": "OutPatientHealthCare CLGSETP_SCH_NO_SETBACK",
+      "heating_c": 21.1,
+      "cooling_c": 22.2,
+      "space_types": 2
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RestaurantFastFood KITCHEN NO OPTIMUM",
+      "heating_schedule": "RestaurantFastFood HTGSETP_KITCHEN_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RestaurantFastFood CLGSETP_KITCHEN_SCH_NO_OPTIMUM",
+      "heating_c": 18.9,
+      "cooling_c": 26.1,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RestaurantFastFood NO OPTIMUM",
+      "heating_schedule": "RestaurantFastFood HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RestaurantFastFood CLGSETP_SCH_NO_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RestaurantSitDown KITCHEN NO OPTIMUM",
+      "heating_schedule": "RestaurantSitDown HTGSETP_KITCHEN_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RestaurantSitDown CLGSETP_KITCHEN_SCH_NO_OPTIMUM",
+      "heating_c": 19.0,
+      "cooling_c": 26.0,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RestaurantSitDown NO OPTIMUM",
+      "heating_schedule": "RestaurantSitDown HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RestaurantSitDown CLGSETP_SCH_NO_OPTIMUM",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RetailStandalone FrontEntry STD2013",
+      "heating_schedule": "RetailStandalone HTGSETP_SCH_FrontEntry_STD2013",
+      "cooling_schedule": "RetailStandalone FRONT_ENTRY_COOLING",
+      "heating_c": 16.0,
+      "cooling_c": 100.0,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RetailStandalone NO OPTIMUM",
+      "heating_schedule": "RetailStandalone HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RetailStandalone CLGSETP_SCH_NO_SETBACK",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 3
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RetailStandalone YES OPTIMUM",
+      "heating_schedule": "RetailStandalone HTGSETP_SCH_YES_OPTIMUM",
+      "cooling_schedule": "RetailStandalone CLGSETP_SCH_YES_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 2
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type1 NO OPTIMUM",
+      "heating_schedule": "RetailStripmall Type1_HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RetailStripmall Type1_CLGSETP_SCH_NO_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 3
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type2 NO OPTIMUM",
+      "heating_schedule": "RetailStripmall Type2_HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RetailStripmall Type2_CLGSETP_SCH_NO_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat RetailStripmall Type3 NO OPTIMUM",
+      "heating_schedule": "RetailStripmall Type3_HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "RetailStripmall Type3_CLGSETP_SCH_NO_OPTIMUM",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat SchoolPrimary NO OPTIMUM",
+      "heating_schedule": "SchoolPrimary HTGSETP_SCH_NO_OPTIMUM",
+      "cooling_schedule": "SchoolPrimary CLGSETP_SCH_NO_OPTIMUM",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 11
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary PSZ AC",
+      "heating_schedule": "SchoolSecondary HTGSETP_SCH_PSZ_AC",
+      "cooling_schedule": "SchoolSecondary CLGSETP_SCH_NO_SETBACK",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 4
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary Setback",
+      "heating_schedule": "SchoolSecondary HTGSETP_SCH_Setback",
+      "cooling_schedule": "SchoolSecondary CLGSETP_SCH_Setback",
+      "heating_c": 15.6,
+      "cooling_c": 29.4,
+      "space_types": 2
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat SchoolSecondary YES OPTIMUM",
+      "heating_schedule": "SchoolSecondary HTGSETP_SCH_YES_OPTIMUM",
+      "cooling_schedule": "SchoolSecondary CLGSETP_SCH_NO_SETBACK",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 6
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat SuperMarket",
+      "heating_schedule": "SuperMarket HtgSetp",
+      "cooling_schedule": "SuperMarket ClgSetp",
+      "heating_c": 21.0,
+      "cooling_c": 24.0,
+      "space_types": 11
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat SuperMarket Vestibule",
+      "heating_schedule": "SuperMarket Vestibule HtgSetp",
+      "cooling_schedule": "SuperMarket Vestibule ClgSetp",
+      "heating_c": 7.2,
+      "cooling_c": 100.0,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat TallBuilding Elevator Machine Room",
+      "heating_schedule": "TallBuilding Elevator Machine Room HTGSETP_SCH",
+      "cooling_schedule": "TallBuilding Elevator Machine Room CLGSETP_SCH",
+      "heating_c": 15.6,
+      "cooling_c": 26.7,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat Warehouse",
+      "heating_schedule": "Warehouse HtgSetp",
+      "cooling_schedule": "Warehouse ClgSetp",
+      "heating_c": 21.1,
+      "cooling_c": 23.9,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat Warehouse Bulk Storage Heating Setpoint Schedule",
+      "heating_schedule": "Warehouse Bulk Storage Heating Setpoint Schedule",
+      "cooling_schedule": "Warehouse ClgSetp BulkStorage",
+      "heating_c": 10.0,
+      "cooling_c": 50.0,
+      "space_types": 1
+    },
+    {
+      "name": "ASHRAE 90.1-2019 - Thermostat Warehouse Fine Storage Heating Setpoint Schedule",
+      "heating_schedule": "Warehouse Fine Storage Heating Setpoint Schedule",
+      "cooling_schedule": "Warehouse Fine Storage Cooling Setpoint Schedule",
+      "heating_c": 15.6,
+      "cooling_c": 26.7,
+      "space_types": 1
+    }
+  ]
 }

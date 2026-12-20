@@ -7,9 +7,12 @@ A Blender Extension that couples Blender 3D geometry authoring with the OpenStud
 `N` in the 3D viewport, **OpenStudio** tab. Panels follow the modelling order:
 **OpenStudio Model** (import, export, Open in OpenStudio), **1 Building &
 Site**, **2 Create Spaces**, **3 Space Types & Zones**, **4 Windows & Shading**, **5 Match &
-Check** (matching, validation, Find Surface by Name, Surface Search), then the
-**Inspector**, **Render By & Show** and **Model Summary**. Disabled buttons say why in
-their tooltip. Long messages wrap to the sidebar width.
+Check** (matching, validation, Find Surface by Name, Surface Search), **6 Thermostats**, then the
+**Inspector**, **Render By & Show** and **Model Summary**. Steps 1-6 start closed, and
+opening one closes the others, so only the step you work on is expanded (Preferences:
+*Keep Several Workflow Steps Open* to change this). The *Show / Hide* and *View Options*
+parts of Render By & Show are closed too; a closed Show / Hide says what is hidden.
+Disabled buttons say why in their tooltip. Long messages wrap to the sidebar width.
 
 ## Requirements
 
@@ -143,7 +146,12 @@ construction), and apply it to the **selected spaces** or as the **building defa
 *1 Building & Site*. Space types carry people, lighting, equipment, outdoor air, schedules
 and the standard's rendering colour (90.1; NECB has none). Nothing is copied into the
 model until export: then only the items used are cloned in, with their schedules,
-constructions and materials, shared rather than duplicated.
+constructions and materials, shared rather than duplicated. NECB 2020 space types also
+carry infiltration; ASHRAE 90.1-2019 ones don't (openstudio-standards sets it per space).
+
+**6 Thermostats** (v1.0): *Apply Standard Thermostats* gives each thermal zone the heating
+and cooling setpoint schedules of its standard space type: 11 NECB 2020 thermostats and 43
+ASHRAE 90.1-2019 ones, added to the libraries by `tools/add_thermostats_to_library.rb`.
 
 Sources: 90.1-2019 from the `develop` branch (openstudio-standards 0.8.7, commit 2094994);
 NECB 2020 from openstudio-standards 0.8.5 bundled with OpenStudio 3.11.0, whose NECB 2020

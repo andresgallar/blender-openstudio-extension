@@ -553,7 +553,7 @@ class OS_OT_ValidateGeometry(bpy.types.Operator):
 
 
 class OS_OT_MatchSurfaces(bpy.types.Operator):
-    """Match interior adjacent surfaces between OpenStudio Spaces"""
+    """Pair walls, floors and ceilings that two spaces share and that are exactly the same size and shape. Fast, changes no geometry. Run it after copying floors or moving spaces"""
 
     bl_idname = "openstudio.match_surfaces"
     bl_label = "Match Surfaces"
@@ -561,13 +561,30 @@ class OS_OT_MatchSurfaces(bpy.types.Operator):
 
     def execute(self, context):
         res = operations.match_surfaces_in_scene(context)
-        context.scene.openstudio.last_status = f"Matched {res['matched_pairs']} interior surface pair(s)"
-        self.report({"INFO"}, f"Matched {res['matched_pairs']} interior surface pair(s).")
+        msg = f"Matched {res['matched_pairs']} interior surface pair(s)"
+        if res.get("dropped"):
+            msg += f"; {res['dropped']} face(s) that no longer lined up are now unmatched"
+        from .core import matching
+
+        twins = matching.same_place_spaces(context.scene)
+        partial = matching.partial_overlaps(context.scene)
+        level = {"INFO"}
+        if twins:
+            msg += f". {len(twins)} space(s) sit exactly on another one: delete the extra copies"
+            level = {"WARNING"}
+        if partial:
+            msg += (f". {partial} face pair(s) only partly overlap (e.g. one big ceiling under two rooms): "
+                    "run Intersect & Match (SDK) to split them")
+            level = {"WARNING"}
+        elif not twins:
+            msg += ". No partial overlaps: Intersect & Match is not needed"
+        context.scene.openstudio.last_status = msg
+        self.report(level, msg + ".")
         return {"FINISHED"}
 
 
 class OS_OT_IntersectAndMatchSDK(bpy.types.Operator):
-    """Use OpenStudio SDK intersectSurfaces + matchSurfaces via a temporary OSM"""
+    """Split faces that only partly overlap (a long corridor wall beside two rooms, one ceiling under two rooms) so that each piece has a partner, then match them, with the OpenStudio SDK. Slower, and it adds faces; Match Surfaces tells you when it is needed"""
 
     bl_idname = "openstudio.intersect_match_sdk"
     bl_label = "Intersect & Match (SDK)"
@@ -638,6 +655,67 @@ def _face_refs(context, selected) -> set:
             sids = fd.values[sm.ATTR_SID]
         refs.update(f"{name}#{sids[i]}" for i in indices if i < len(sids))
     return refs
+
+
+class OS_OT_ApplyStandardThermostats(bpy.types.Operator):
+    """Give each thermal zone the heating and cooling setpoint schedules its standard space type prescribes (NECB 2020 or ASHRAE 90.1-2019). Run it when the zones and space types are final. Works on the zones of the selected spaces, or on all zones if none is selected"""
+
+    bl_idname = "openstudio.apply_standard_thermostats"
+    bl_label = "Apply Standard Thermostats"
+    bl_options = {"REGISTER", "UNDO"}
+
+    replace: BoolProperty(
+        name="Replace Existing Thermostats",
+        description="Also set zones that already have a thermostat (for example from an imported model)",
+        default=True,
+    )
+
+    @classmethod
+    def poll(cls, context):
+        if not any(sm.is_space_mesh(o) and o.openstudio.thermal_zone for o in context.scene.objects):
+            cls.poll_message_set("No space has a thermal zone yet (step 3)")
+            return False
+        return True
+
+    def execute(self, context):
+        from .core import thermostats
+
+        scene = context.scene
+        selected = _selected_spaces(context)
+        zones = sorted({o.openstudio.thermal_zone for o in selected if o.openstudio.thermal_zone}) if selected else None
+        res = thermostats.apply_standard(scene, zones, replace=self.replace)
+        parts = [f"Set the standard thermostat on {res['set']} zone(s)"]
+        if res["used"]:
+            parts.append(", ".join(f"{n} × {name.split(' - ', 1)[-1]}" for name, n in sorted(res["used"].items())))
+        if res["kept"]:
+            parts.append(f"{res['kept']} zone(s) kept their thermostat")
+        level = {"INFO"}
+        if res["missing"]:
+            level = {"WARNING"}
+            parts.append(
+                f"{len(res['missing'])} zone(s) have no standard space type (step 3), e.g. {res['missing'][0]}"
+            )
+        msg = "; ".join(parts) + "."
+        scene.openstudio.last_status = msg
+        self.report(level, msg)
+        return {"FINISHED"} if res["set"] or res["kept"] else {"CANCELLED"}
+
+
+class OS_OT_ClearBuildingDefault(bpy.types.Operator):
+    """Remove this building default (spaces without their own then have none)"""
+
+    bl_idname = "openstudio.clear_building_default"
+    bl_label = "Clear Building Default"
+    bl_options = {"REGISTER", "UNDO", "INTERNAL"}
+
+    prop: StringProperty(options={"HIDDEN"})
+
+    def execute(self, context):
+        if self.prop not in {"building_space_type", "building_construction_set"}:
+            return {"CANCELLED"}
+        setattr(context.scene.openstudio, self.prop, "")
+        materials.apply_render_mode(context, context.scene.openstudio.render_mode)
+        return {"FINISHED"}
 
 
 def _selected_spaces(context):
@@ -1319,7 +1397,10 @@ class _StandardsOp:
         return ok
 
     def invoke(self, context, event):
-        self.apply_to = "SELECTED" if _selected_spaces(context) else "BUILDING"
+        if self.for_building:
+            self.apply_to = "BUILDING"
+        else:
+            self.apply_to = "SELECTED" if _selected_spaces(context) else "BUILDING"
         return context.window_manager.invoke_props_dialog(self, width=460)
 
     def _apply(self, context, kind, attr, building_attr, name):
@@ -1345,6 +1426,7 @@ class OS_OT_AssignStandardSpaceType(_StandardsOp, bpy.types.Operator):
     building_type: EnumProperty(name="Building Type", items=_bt_enum, update=_bt_changed)
     space_type: EnumProperty(name="Space Type", items=_st_enum)
     apply_to: EnumProperty(name="Apply To", items=_APPLY_TO)
+    for_building: BoolProperty(default=False, options={"HIDDEN", "SKIP_SAVE"})
 
     def draw(self, context):
         layout = self.layout
@@ -1929,6 +2011,8 @@ _CLASSES = (
     OS_OT_DrawWindow,
     OS_OT_SetSpaceAttributes,
     OS_OT_ZonePerSpace,
+    OS_OT_ApplyStandardThermostats,
+    OS_OT_ClearBuildingDefault,
     OS_OT_AssignStandardSpaceType,
     OS_OT_AssignStandardConstructionSet,
     OS_OT_NewRegistryItem,

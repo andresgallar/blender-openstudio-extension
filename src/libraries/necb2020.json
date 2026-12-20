@@ -12,7 +12,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Convention centre (whole building)",
@@ -22,7 +23,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Courthouse (whole building)",
@@ -32,7 +34,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Dining - bar lounge/leisure (whole building)",
@@ -42,7 +45,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dining - cafeteria/fast food (whole building)",
@@ -52,7 +56,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dining - family (whole building)",
@@ -62,7 +67,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dormitory (whole building)",
@@ -72,7 +78,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Exercise centre (whole building)",
@@ -82,7 +89,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Fire station (whole building)",
@@ -92,7 +100,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Gymnasium (whole building)",
@@ -102,7 +111,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Health care clinic (whole building)",
@@ -112,7 +122,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Hospital (whole building)",
@@ -122,7 +133,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Hotel/Motel (whole building)",
@@ -132,7 +144,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Library (whole building)",
@@ -142,7 +155,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Long-term care - dwelling units (whole building)",
@@ -152,7 +166,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Long-term care - other (whole building)",
@@ -162,7 +177,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Manufacturing facility (whole building)",
@@ -172,7 +188,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Motion picture theatre (whole building)",
@@ -182,7 +199,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Multi-unit residential building (whole building)",
@@ -192,7 +210,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Museum (whole building)",
@@ -202,7 +221,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Office (whole building)",
@@ -212,7 +232,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Penitentiary (whole building)",
@@ -222,7 +243,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Performing arts theatre (whole building)",
@@ -232,7 +254,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Police station (whole building)",
@@ -242,7 +265,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Post office (whole building)",
@@ -252,7 +276,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Religious building (whole building)",
@@ -262,7 +287,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Retail area (whole building)",
@@ -272,7 +298,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - School/university (whole building)",
@@ -282,7 +309,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Sports arena (whole building)",
@@ -292,7 +320,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Storage garage (whole building)",
@@ -302,7 +331,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Town hall (whole building)",
@@ -312,7 +342,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Transportation facility (whole building)",
@@ -322,7 +353,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Warehouse (whole building)",
@@ -332,7 +364,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Workshop (whole building)",
@@ -342,7 +375,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-A",
@@ -352,7 +386,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-B",
@@ -362,7 +397,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-C",
@@ -372,7 +408,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-D",
@@ -382,7 +419,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-E",
@@ -392,7 +430,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-F",
@@ -402,7 +441,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-G",
@@ -412,7 +452,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-H",
@@ -422,7 +463,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-I",
@@ -432,7 +474,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-J",
@@ -442,7 +485,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Atrium (height < 6m)-sch-K",
@@ -452,7 +496,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-A",
@@ -462,7 +507,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-B",
@@ -472,7 +518,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-C",
@@ -482,7 +529,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-D",
@@ -492,7 +540,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-E",
@@ -502,7 +551,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-F",
@@ -512,7 +562,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-G",
@@ -522,7 +573,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-H",
@@ -532,7 +584,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-I",
@@ -542,7 +595,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-J",
@@ -552,7 +606,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Atrium (6 =< height <= 12m)-sch-K",
@@ -562,7 +617,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-A",
@@ -572,7 +628,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-B",
@@ -582,7 +639,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-C",
@@ -592,7 +650,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-D",
@@ -602,7 +661,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-E",
@@ -612,7 +672,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-F",
@@ -622,7 +683,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-G",
@@ -632,7 +694,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-H",
@@ -642,7 +705,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-I",
@@ -652,7 +716,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-J",
@@ -662,7 +727,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Atrium (height > 12m)-sch-K",
@@ -672,7 +738,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - auditorium",
@@ -682,7 +749,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - convention centre",
@@ -692,7 +760,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - gymnasium",
@@ -702,7 +771,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - motion picture theatre",
@@ -712,7 +782,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - penitentiary",
@@ -722,7 +793,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - performing arts theatre",
@@ -732,7 +804,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - religious building",
@@ -742,7 +815,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - sports arena",
@@ -752,7 +826,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-A",
@@ -762,7 +837,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-B",
@@ -772,7 +848,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-C",
@@ -782,7 +859,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-D",
@@ -792,7 +870,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-E",
@@ -802,7 +881,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-F",
@@ -812,7 +892,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-G",
@@ -822,7 +903,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-H",
@@ -832,7 +914,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-I",
@@ -842,7 +925,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-J",
@@ -852,7 +936,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Audience seating area permanent - other-sch-K",
@@ -862,7 +947,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Banking activity area and offices",
@@ -872,7 +958,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Classroom/Lecture hall/Training room - Penitentary",
@@ -882,7 +969,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Classroom/Lecture hall/Training room other",
@@ -892,7 +980,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-A",
@@ -902,7 +991,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-B",
@@ -912,7 +1002,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-C",
@@ -922,7 +1013,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-D",
@@ -932,7 +1024,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-E",
@@ -942,7 +1035,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-F",
@@ -952,7 +1046,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-G",
@@ -962,7 +1057,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-H",
@@ -972,7 +1068,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-I",
@@ -982,7 +1079,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-J",
@@ -992,7 +1090,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Computer/Server room-sch-K",
@@ -1002,7 +1101,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Conference/Meeting/Multi-purpose room",
@@ -1012,7 +1112,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Confinement cell",
@@ -1022,7 +1123,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Copy/Print room",
@@ -1032,7 +1134,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-A",
@@ -1042,7 +1145,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-B",
@@ -1052,7 +1156,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-C",
@@ -1062,7 +1167,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-D",
@@ -1072,7 +1178,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-E",
@@ -1082,7 +1189,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-F",
@@ -1092,7 +1200,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-G",
@@ -1102,7 +1211,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-H",
@@ -1112,7 +1222,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-I",
@@ -1122,7 +1233,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-J",
@@ -1132,7 +1244,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - hospital-sch-K",
@@ -1142,7 +1255,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-A",
@@ -1152,7 +1266,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-B",
@@ -1162,7 +1277,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-C",
@@ -1172,7 +1288,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-D",
@@ -1182,7 +1299,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-E",
@@ -1192,7 +1310,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-F",
@@ -1202,7 +1321,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-G",
@@ -1212,7 +1332,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-H",
@@ -1222,7 +1343,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-I",
@@ -1232,7 +1354,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-J",
@@ -1242,7 +1365,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - manufacturing facility-sch-K",
@@ -1252,7 +1376,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-A",
@@ -1262,7 +1387,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-B",
@@ -1272,7 +1398,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-C",
@@ -1282,7 +1409,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-D",
@@ -1292,7 +1420,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-E",
@@ -1302,7 +1431,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-F",
@@ -1312,7 +1442,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-G",
@@ -1322,7 +1453,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-H",
@@ -1332,7 +1464,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-I",
@@ -1342,7 +1475,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-J",
@@ -1352,7 +1486,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-K",
@@ -1362,7 +1497,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-A",
@@ -1372,7 +1508,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-B",
@@ -1382,7 +1519,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-C",
@@ -1392,7 +1530,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-D",
@@ -1402,7 +1541,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-E",
@@ -1412,7 +1552,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-F",
@@ -1422,7 +1563,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-G",
@@ -1432,7 +1574,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-H",
@@ -1442,7 +1585,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-I",
@@ -1452,7 +1596,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-J",
@@ -1462,7 +1607,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Corridor/Transition area other-sch-K",
@@ -1472,7 +1618,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Courtroom",
@@ -1482,7 +1629,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Dining area - bar lounge/leisure dining",
@@ -1492,7 +1640,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dining area - cafeteria/fast food dining",
@@ -1502,7 +1651,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dining area - family dining",
@@ -1512,7 +1662,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dining area - penitentiary",
@@ -1522,7 +1673,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dining area - space designed to ANSI/IES RP-28 (used primarily by residents)",
@@ -1532,7 +1684,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dining area - other",
@@ -1542,7 +1695,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Dressing/Fitting room - performing arts theatre",
@@ -1552,7 +1706,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-A",
@@ -1562,7 +1717,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-B",
@@ -1572,7 +1728,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-C",
@@ -1582,7 +1739,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-D",
@@ -1592,7 +1750,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-E",
@@ -1602,7 +1761,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-F",
@@ -1612,7 +1772,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-G",
@@ -1622,7 +1783,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-H",
@@ -1632,7 +1794,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-I",
@@ -1642,7 +1805,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-J",
@@ -1652,7 +1816,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Electrical/Mechanical room-sch-K",
@@ -1662,7 +1827,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Emergency vehicle garage",
@@ -1672,7 +1838,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Food preparation area",
@@ -1682,7 +1849,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Guest room",
@@ -1692,7 +1860,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Laboratory - classrooms",
@@ -1702,7 +1871,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Laboratory - other",
@@ -1712,7 +1882,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Laundry/Washing area",
@@ -1722,7 +1893,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Loading dock interior",
@@ -1732,7 +1904,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Lobby - elevator",
@@ -1742,7 +1915,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Lobby - hotel",
@@ -1752,7 +1926,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Lobby - motion picture theatre",
@@ -1762,7 +1937,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Lobby - performing arts theatre",
@@ -1772,7 +1948,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Lobby - space designed to ANSI/IES RP-28 (used primarily by residents)",
@@ -1782,7 +1959,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Lobby - other",
@@ -1792,7 +1970,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Locker room-sch-A",
@@ -1802,7 +1981,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Locker room-sch-B",
@@ -1812,7 +1992,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Locker room-sch-C",
@@ -1822,7 +2003,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Locker room-sch-D",
@@ -1832,7 +2014,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Locker room-sch-E",
@@ -1842,7 +2025,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Locker room-sch-F",
@@ -1852,7 +2036,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Locker room-sch-G",
@@ -1862,7 +2047,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Locker room-sch-H",
@@ -1872,7 +2058,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Locker room-sch-I",
@@ -1882,7 +2069,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Locker room-sch-J",
@@ -1892,7 +2080,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Locker room-sch-K",
@@ -1902,7 +2091,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Lounge/Break room - health care facility",
@@ -1912,7 +2102,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Lounge/Break room - other",
@@ -1922,7 +2113,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Office enclosed <= 25 m2",
@@ -1932,7 +2124,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Office enclosed > 25 m2",
@@ -1942,7 +2135,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Office open plan",
@@ -1952,7 +2146,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Pharmacy area",
@@ -1962,7 +2157,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Sales area",
@@ -1972,7 +2168,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-A",
@@ -1982,7 +2179,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-B",
@@ -1992,7 +2190,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-C",
@@ -2002,7 +2201,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-D",
@@ -2012,7 +2212,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-E",
@@ -2022,7 +2223,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-F",
@@ -2032,7 +2234,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-G",
@@ -2042,7 +2245,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-H",
@@ -2052,7 +2256,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-I",
@@ -2062,7 +2267,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-J",
@@ -2072,7 +2278,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Seating area general-sch-K",
@@ -2082,7 +2289,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-A",
@@ -2092,7 +2300,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-B",
@@ -2102,7 +2311,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-C",
@@ -2112,7 +2322,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-D",
@@ -2122,7 +2333,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-E",
@@ -2132,7 +2344,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-F",
@@ -2142,7 +2355,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-G",
@@ -2152,7 +2366,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-H",
@@ -2162,7 +2377,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-I",
@@ -2172,7 +2388,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-J",
@@ -2182,7 +2399,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Stairway/Stairwell-sch-K",
@@ -2192,7 +2410,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Storage garage interior",
@@ -2202,7 +2421,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-A",
@@ -2212,7 +2432,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-B",
@@ -2222,7 +2443,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-C",
@@ -2232,7 +2454,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-D",
@@ -2242,7 +2465,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-E",
@@ -2252,7 +2476,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-F",
@@ -2262,7 +2487,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-G",
@@ -2272,7 +2498,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-H",
@@ -2282,7 +2509,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-I",
@@ -2292,7 +2520,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-J",
@@ -2302,7 +2531,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Storage room < 5 m2-sch-K",
@@ -2312,7 +2542,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-A",
@@ -2322,7 +2553,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-B",
@@ -2332,7 +2564,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-C",
@@ -2342,7 +2575,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-D",
@@ -2352,7 +2586,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-E",
@@ -2362,7 +2597,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-F",
@@ -2372,7 +2608,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-G",
@@ -2382,7 +2619,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-H",
@@ -2392,7 +2630,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-I",
@@ -2402,7 +2641,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-J",
@@ -2412,7 +2652,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Storage room >= 5 m2-sch-K",
@@ -2422,7 +2663,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Vehicle maintenance area",
@@ -2432,7 +2674,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-A",
@@ -2442,7 +2685,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-B",
@@ -2452,7 +2696,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-C",
@@ -2462,7 +2707,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-D",
@@ -2472,7 +2718,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-E",
@@ -2482,7 +2729,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-F",
@@ -2492,7 +2740,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-G",
@@ -2502,7 +2751,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-H",
@@ -2512,7 +2762,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-I",
@@ -2522,7 +2773,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-J",
@@ -2532,7 +2784,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-K",
@@ -2542,7 +2795,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-A",
@@ -2552,7 +2806,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-B",
@@ -2562,7 +2817,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-C",
@@ -2572,7 +2828,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-D",
@@ -2582,7 +2839,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-D"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-E",
@@ -2592,7 +2850,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-E"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-F",
@@ -2602,7 +2861,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-F"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-G",
@@ -2612,7 +2872,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-H",
@@ -2622,7 +2883,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-I",
@@ -2632,7 +2894,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Washroom - other-sch-J",
@@ -2642,7 +2905,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Washroom other-sch-K",
@@ -2652,7 +2916,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-K"
     },
     {
       "name": "NECB 2020 - Workshop",
@@ -2662,7 +2927,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Convention centre exhibit space",
@@ -2672,7 +2938,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Dormitory living quarters",
@@ -2682,7 +2949,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Dwelling units general",
@@ -2692,7 +2960,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Dwelling units long-term",
@@ -2702,7 +2971,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-J"
     },
     {
       "name": "NECB 2020 - Fire station sleeping quarters",
@@ -2712,7 +2982,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-G"
     },
     {
       "name": "NECB 2020 - Gymnasium/Fitness centre exercise area",
@@ -2722,7 +2993,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Gymnasium/Fitness centre playing area",
@@ -2732,7 +3004,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Health care facility exam/treatment room",
@@ -2742,7 +3015,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Health care facility imaging room",
@@ -2752,7 +3026,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Health care facility medical supply room",
@@ -2762,7 +3037,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Health care facility nursery",
@@ -2772,7 +3048,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Health care facility nurses station",
@@ -2782,7 +3059,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Health care facility operating room",
@@ -2792,7 +3070,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Health care facility patient room",
@@ -2802,7 +3081,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Health care facility physical therapy room",
@@ -2812,7 +3092,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Health care facility recovery room",
@@ -2822,7 +3103,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Library reading area",
@@ -2832,7 +3114,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Library stacks",
@@ -2842,7 +3125,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Manufacturing facility detailed manufacturing area",
@@ -2852,7 +3136,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Manufacturing facility equipment room",
@@ -2862,7 +3147,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Manufacturing facility extra high bay area (> 15 m floor-to-ceiling height)",
@@ -2872,7 +3158,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Manufacturing facility high bay area (7.5 to 15 m floor-to-ceiling height)",
@@ -2882,7 +3169,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Manufacturing facility low bay area (< 7.5 m floor-to-ceiling height)",
@@ -2892,7 +3180,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Museum general exhibition area",
@@ -2902,7 +3191,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Museum restoration room",
@@ -2912,7 +3202,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Post office sorting area",
@@ -2922,7 +3213,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Religious building fellowship hall",
@@ -2932,7 +3224,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Religious building worship/pulpit/choir area",
@@ -2942,7 +3235,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Retail facility dressing/fitting room",
@@ -2952,7 +3246,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Retail facility mall concourse",
@@ -2962,7 +3257,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-C"
     },
     {
       "name": "NECB 2020 - Space designed to ANSI/IES RP-28 chapel (used primarily by residents)",
@@ -2972,7 +3268,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-I"
     },
     {
       "name": "NECB 2020 - Space designed to ANSI/IES RP-28 recreation room (used primarily by residents)",
@@ -2982,7 +3279,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Sports arena playing area class I facility(4)",
@@ -2992,7 +3290,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Sports arena playing area class II facility(4)",
@@ -3002,7 +3301,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Sports arena playing area class III facility(4)",
@@ -3012,7 +3312,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Sports arena playing area class IV facility(4)",
@@ -3022,7 +3323,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-B"
     },
     {
       "name": "NECB 2020 - Transportation facility airport concourse",
@@ -3032,7 +3334,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Transportation facility baggage/carousel area",
@@ -3042,7 +3345,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Transportation facility terminal ticket counter",
@@ -3052,7 +3356,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-H"
     },
     {
       "name": "NECB 2020 - Warehouse storage area medium to bulky palletized items",
@@ -3062,7 +3367,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     },
     {
       "name": "NECB 2020 - Warehouse storage area small hand-carried items(4)",
@@ -3072,7 +3378,8 @@
         255,
         255,
         255
-      ]
+      ],
+      "thermostat": "NECB 2020 - Thermostat NECB-A"
     }
   ],
   "construction_sets": [
@@ -3245,5 +3552,95 @@
       }
     }
   ],
-  "title": "NECB 2020"
+  "title": "NECB 2020",
+  "thermostats": [
+    {
+      "name": "NECB 2020 - Thermostat NECB-A",
+      "heating_schedule": "NECB-A-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-A-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 41
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-B",
+      "heating_schedule": "NECB-B-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-B-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 43
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-C",
+      "heating_schedule": "NECB-C-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-C-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 46
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-D",
+      "heating_schedule": "NECB-D-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-D-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 22
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-E",
+      "heating_schedule": "NECB-E-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-E-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 19
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-F",
+      "heating_schedule": "NECB-F-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-F-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 20
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-G",
+      "heating_schedule": "NECB-G-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-G-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 23
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-H",
+      "heating_schedule": "NECB-H-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-H-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 34
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-I",
+      "heating_schedule": "NECB-I-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-I-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 21
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-J",
+      "heating_schedule": "NECB-J-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-J-Thermostat Setpoint-Cooling",
+      "heating_c": 22.0,
+      "cooling_c": 24.0,
+      "space_types": 19
+    },
+    {
+      "name": "NECB 2020 - Thermostat NECB-K",
+      "heating_schedule": "NECB-K-Thermostat Setpoint-Heating",
+      "cooling_schedule": "NECB-K-Thermostat Setpoint-Cooling",
+      "heating_c": 5.0,
+      "cooling_c": 35.0,
+      "space_types": 19
+    }
+  ]
 }

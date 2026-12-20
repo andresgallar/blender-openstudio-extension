@@ -75,20 +75,76 @@ def _plane_key(n, c, tol):
     return (round(n[0], 2), round(n[1], 2), round(n[2], 2)), int(round(d / step))
 
 
+EDGE_MARGIN = 0.01  # m: a point this close to an outline counts as on it, not inside
+
+
+def _seg_dist(p, a, b) -> float:
+    ax, ay = b[0] - a[0], b[1] - a[1]
+    L = ax * ax + ay * ay
+    t = 0.0 if L <= 0 else max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / L))
+    dx, dy = a[0] + t * ax - p[0], a[1] + t * ay - p[1]
+    return (dx * dx + dy * dy) ** 0.5
+
+
+def _edge_dist(p, poly) -> float:
+    return min(_seg_dist(p, poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly)))
+
+
+def _inside_points(poly2d):
+    """Points well inside a 2D polygon, also an L-, U- or corridor-shaped one.
+
+    The centroids of the polygon's triangles: unlike the polygon's own centroid they lie
+    inside a concave room. Flat triangles (from points in a straight line) put their
+    centroid on the outline, so points near the outline are left out.
+    """
+    from mathutils import Vector
+    from mathutils.geometry import tessellate_polygon
+
+    pts = [Vector((p[0], p[1], 0.0)) for p in poly2d]
+    try:
+        tris = tessellate_polygon([pts])
+    except Exception:
+        tris = []
+    out = []
+    for i, j, k in tris:
+        c = (pts[i] + pts[j] + pts[k]) / 3.0
+        q = (c.x, c.y)
+        if _edge_dist(q, poly2d) > EDGE_MARGIN:
+            out.append(q)
+    return out
+
+
+def _inside(p, poly) -> bool:
+    return geom.is_point_inside_polygon_2d(p, poly) and _edge_dist(p, poly) > EDGE_MARGIN
+
+
 def _overlaps(pa, pb, normal) -> bool:
+    """Do two coplanar faces overlap over an area (not just along an edge)?"""
     origin = pa[0]
     a2 = geom.project_to_plane_2d(pa, origin, normal)
     b2 = geom.project_to_plane_2d(pb, origin, normal)
+    return any(_inside(p, b2) for p in _inside_points(a2)) or any(_inside(p, a2) for p in _inside_points(b2))
 
-    def inside_points(poly):
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
-        # vertices pulled 2 % towards the centre: touching edges do not count
-        return [(cx, cy)] + [(p[0] * 0.98 + cx * 0.02, p[1] * 0.98 + cy * 0.02) for p in poly]
 
-    return any(geom.is_point_inside_polygon_2d(p, b2) for p in inside_points(a2)) or any(
-        geom.is_point_inside_polygon_2d(p, a2) for p in inside_points(b2)
-    )
+def same_place_spaces(scene) -> dict:
+    """{space: the earlier space it coincides with}: spaces with the same vertices."""
+    seen = {}
+    out = {}
+    for obj in sorted((o for o in scene.objects if sm.is_space_mesh(o)), key=lambda o: o.name):
+        mw = obj.matrix_world
+        key = tuple(sorted(tuple(round(c, 2) for c in (mw @ v.co)) for v in obj.data.vertices))
+        if not key:
+            continue
+        if key in seen:
+            out[obj] = seen[key]
+        else:
+            seen[key] = obj
+    return out
+
+
+def partial_overlaps(scene) -> int:
+    """How many face pairs only partly touch (they need Intersect & Match)."""
+    return sum("partly touches" in m for _o, m, _f in check(scene))
 
 
 def check(scene) -> List[Tuple[str, str, int]]:
@@ -119,6 +175,13 @@ def check(scene) -> List[Tuple[str, str, int]]:
                             (obj.name, f"face {fi}: matched to {other.name} face {ofi}, which no longer lines up; run Match Surfaces.", fi)
                         )
 
+    twins = same_place_spaces(scene)
+    for obj, first in twins.items():
+        issues.append(
+            (obj.name, f"is in the same place as {first.name} (a copy that was not moved?). Delete one of them.", 0)
+        )
+    twin_pairs = {frozenset((a.name, b.name)) for a, b in twins.items()}
+
     buckets = defaultdict(list)
     for k, f in enumerate(faces):
         key, d = _plane_key(f[3], f[4], tol)
@@ -136,6 +199,8 @@ def check(scene) -> List[Tuple[str, str, int]]:
                 obj_b, fb, pb, nb, cb, area_b, bc_b = faces[j]
                 if obj_b is obj_a or geom.vec_dot(na, nb) > -0.95:
                     continue
+                if frozenset((obj_a.name, obj_b.name)) in twin_pairs:
+                    continue  # reported once, as spaces in the same place
                 if abs(geom.vec_dot(na, geom.vec_sub(cb, ca))) > max(tol, 1e-3):
                     continue  # parallel planes, not touching
                 if bc_a == "Surface" and bc_b == "Surface":
@@ -149,7 +214,11 @@ def check(scene) -> List[Tuple[str, str, int]]:
                     geom.vec_length(geom.vec_sub(ca, cb)) <= max(tol * 2.0, 0.05)
                     and abs(area_a - area_b) / max(area_a, area_b, 1e-6) <= 0.05
                 )
-                if same:
+                if same and (bc_a == "Surface" or bc_b == "Surface"):
+                    taken = obj_a if bc_a == "Surface" else obj_b
+                    msg = (f"face {fa}: lies on {obj_b.name} face {fb}, but {taken.name}'s face is already "
+                           "matched to another surface. Look for overlapping spaces.")
+                elif same:
                     msg = f"face {fa}: touches {obj_b.name} face {fb} but they are not matched; run Match Surfaces."
                 else:
                     msg = f"face {fa}: partly touches {obj_b.name} face {fb}; run Intersect & Match (SDK) to split and match them."

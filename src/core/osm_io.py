@@ -433,7 +433,9 @@ def _import_osm(context, filepath: str, replace_existing: bool, link_file: bool)
             counts["shading_surfaces"] += 1
 
     fill_registry(scene, model)
-    from . import constructions
+    from . import constructions, thermostats
+
+    thermostats.read(scene, model)
 
     sp.construction_data = json.dumps(constructions.model_data(model))
 
@@ -898,6 +900,9 @@ class _Exporter:
         self.remove_deleted()
         self.export_building_defaults()
         self.export_spaces()
+        from . import thermostats
+
+        self.counts["thermostats"] = thermostats.write(self.model, self.scene, self.warn)
         self.export_surfaces()
         self.export_boundaries()
         self.export_sub_surfaces()

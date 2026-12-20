@@ -90,6 +90,14 @@ class OS_Preferences(bpy.types.AddonPreferences):
         max=0.5,
         precision=4,
     )
+    keep_steps_open: BoolProperty(
+        name="Keep Several Workflow Steps Open",
+        description=(
+            "In the OpenStudio sidebar, let several of the steps 1-6 stay open at once. "
+            "Off: opening one step closes the others, so the sidebar stays short"
+        ),
+        default=False,
+    )
 
     def draw(self, context):
         layout = self.layout
@@ -97,6 +105,8 @@ class OS_Preferences(bpy.types.AddonPreferences):
         layout.prop(self, "extra_site_packages")
         layout.prop(self, "openstudio_app_path")
         layout.prop(self, "default_tolerance")
+        layout.label(text="Sidebar", icon="MENU_PANEL")
+        layout.prop(self, "keep_steps_open")
 
         from .core import sdk
         status_box = layout.box()
@@ -217,6 +227,13 @@ class OS_NameItem(bpy.types.PropertyGroup):
     name: StringProperty(name="Name", default="")
 
 
+class OS_ZoneThermostat(bpy.types.PropertyGroup):
+    """The thermostat of one thermal zone (name = zone name)."""
+
+    name: StringProperty(name="Thermal Zone", default="")
+    thermostat: StringProperty(name="Thermostat", default="")
+
+
 class OS_SurfaceRecord(bpy.types.PropertyGroup):
     """Per-face OpenStudio data of a Space mesh, keyed by the face attribute ``os_sid``."""
 
@@ -236,6 +253,8 @@ class OS_SurfaceRecord(bpy.types.PropertyGroup):
 class OS_SceneProperties(bpy.types.PropertyGroup):
     # Render By legend
     legend: CollectionProperty(type=OS_LegendItem)
+    # {thermal zone: thermostat}, step 6
+    zone_thermostats: CollectionProperty(type=OS_ZoneThermostat)
     color_overrides: CollectionProperty(type=OS_ColorOverride)
 
     # Show / hide filters
@@ -507,11 +526,53 @@ class OS_ObjectProperties(bpy.types.PropertyGroup):
     )
 
 
+STEPS = ("step_building", "step_create", "step_attributes", "step_windows", "step_check", "step_thermostats")
+_ACCORDION = {"busy": False}
+
+
+def _keep_steps_open(context) -> bool:
+    addon = context.preferences.addons.get(__package__) if context else None
+    return bool(addon and getattr(addon.preferences, "keep_steps_open", False))
+
+
+def _accordion(name):
+    """Opening one workflow step closes the others, so the sidebar stays short."""
+
+    def update(self, context):
+        if _ACCORDION["busy"] or _keep_steps_open(context) or not getattr(self, name):
+            return
+        _ACCORDION["busy"] = True
+        try:
+            for other in STEPS:
+                if other != name and getattr(self, other):
+                    setattr(self, other, False)
+        finally:
+            _ACCORDION["busy"] = False
+
+    return update
+
+
+class OS_UIState(bpy.types.PropertyGroup):
+    """Which sidebar sections are open (per session, not saved in the file)."""
+
+    step_building: BoolProperty(name="1  Building & Site", default=False, update=_accordion("step_building"))
+    step_create: BoolProperty(name="2  Create Spaces", default=False, update=_accordion("step_create"))
+    step_attributes: BoolProperty(name="3  Space Types & Zones", default=False, update=_accordion("step_attributes"))
+    step_windows: BoolProperty(name="4  Windows & Shading", default=False, update=_accordion("step_windows"))
+    step_check: BoolProperty(name="5  Match & Check", default=False, update=_accordion("step_check"))
+    step_thermostats: BoolProperty(name="6  Thermostats", default=False, update=_accordion("step_thermostats"))
+    show_visibility: BoolProperty(name="Show / Hide", default=False)
+    show_view: BoolProperty(name="View Options", default=False)
+    legend_index: IntProperty(name="Legend Row", default=-1)
+
+
 _CLASSES = (
+    OS_UIState,
     OS_LegendItem,
     OS_ColorOverride,
     OS_Issue,
     OS_NameItem,
+    OS_ZoneThermostat,
     OS_SurfaceRecord,
     OS_Preferences,
     OS_SceneProperties,
@@ -524,9 +585,12 @@ def register():
         bpy.utils.register_class(cls)
     bpy.types.Scene.openstudio = PointerProperty(type=OS_SceneProperties)
     bpy.types.Object.openstudio = PointerProperty(type=OS_ObjectProperties)
+    bpy.types.WindowManager.openstudio_ui = PointerProperty(type=OS_UIState)
 
 
 def unregister():
+    if hasattr(bpy.types.WindowManager, "openstudio_ui"):
+        del bpy.types.WindowManager.openstudio_ui
     if hasattr(bpy.types.Object, "openstudio"):
         del bpy.types.Object.openstudio
     if hasattr(bpy.types.Scene, "openstudio"):

@@ -56517,3 +56517,2636 @@ OS:DefaultSubSurfaceConstructions,
   {1e6a7a5a-9514-4f55-ac0a-185013c333b2}, !- Tubular Daylight Dome Construction Name
   {51ae4521-18d8-4c12-93ab-d244afc7d5b8}; !- Tubular Daylight Diffuser Construction Name
 
+OS:ThermostatSetpoint:DualSetpoint,
+  {d7d5d5f6-2972-4908-a038-1075bdab1279}, !- Handle
+  NECB 2020 - Thermostat NECB-A,          !- Name
+  {2631e6aa-aae8-45fe-adf1-fa71a7c6de84}, !- Heating Setpoint Temperature Schedule Name
+  {654b05d9-85ec-457a-ba34-c7dc04ab558a}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {2631e6aa-aae8-45fe-adf1-fa71a7c6de84}, !- Handle
+  NECB-A-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {96cffcb4-4652-4072-bf07-4fd82f5a88e3}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {96cffcb4-4652-4072-bf07-4fd82f5a88e3}, !- Handle
+  NECB-A-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  6,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  21,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {5a33784d-c063-447f-ae77-b4d92cebe7ef}, !- Handle
+  Schedule Rule 212,                      !- Name
+  {2631e6aa-aae8-45fe-adf1-fa71a7c6de84}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {f51d49f2-77fc-4088-93b7-0e1f68397b91}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {f51d49f2-77fc-4088-93b7-0e1f68397b91}, !- Handle
+  NECB-A-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  6,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  21,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {3c34bccd-46fa-46d8-8cfe-b4bd5447dfdb}, !- Handle
+  Schedule Rule 213,                      !- Name
+  {2631e6aa-aae8-45fe-adf1-fa71a7c6de84}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {3ee7d2f2-3624-44f1-8fa9-32d24b55d998}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {3ee7d2f2-3624-44f1-8fa9-32d24b55d998}, !- Handle
+  NECB-A-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {5951beeb-6e3d-4735-ad01-9cd680f59293}, !- Handle
+  Schedule Rule 214,                      !- Name
+  {2631e6aa-aae8-45fe-adf1-fa71a7c6de84}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {896c6ffe-4f17-483e-a4c7-a7056edfa5cc}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {896c6ffe-4f17-483e-a4c7-a7056edfa5cc}, !- Handle
+  NECB-A-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18;                                     !- Value Until Time 1
+
+OS:ScheduleTypeLimits,
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Handle
+  Temperature,                            !- Name
+  ,                                       !- Lower Limit Value
+  ,                                       !- Upper Limit Value
+  Continuous,                             !- Numeric Type
+  Temperature;                            !- Unit Type
+
+OS:Schedule:Ruleset,
+  {654b05d9-85ec-457a-ba34-c7dc04ab558a}, !- Handle
+  NECB-A-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {d8ce8baa-0972-46fc-adaa-641ec3bce2e2}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {d8ce8baa-0972-46fc-adaa-641ec3bce2e2}, !- Handle
+  NECB-A-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  6,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  21,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {b48b0817-0e10-479b-9298-1cf4391247b1}, !- Handle
+  Schedule Rule 215,                      !- Name
+  {654b05d9-85ec-457a-ba34-c7dc04ab558a}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {e7c76378-26ec-48cd-9a82-9c6ac32113cb}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {e7c76378-26ec-48cd-9a82-9c6ac32113cb}, !- Handle
+  NECB-A-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  6,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  21,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {bdae0afa-0074-4163-8551-ff897bd1b640}, !- Handle
+  Schedule Rule 216,                      !- Name
+  {654b05d9-85ec-457a-ba34-c7dc04ab558a}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {343dc913-2ec0-462e-be71-ca75c99d68a7}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {343dc913-2ec0-462e-be71-ca75c99d68a7}, !- Handle
+  NECB-A-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {7ab88194-6550-4123-a284-9a29678d2f6c}, !- Handle
+  Schedule Rule 217,                      !- Name
+  {654b05d9-85ec-457a-ba34-c7dc04ab558a}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {df80dd0d-4d6f-4dbf-9452-70ad8b216038}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {df80dd0d-4d6f-4dbf-9452-70ad8b216038}, !- Handle
+  NECB-A-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {91e1d43e-7f76-4371-888a-9d5fcf1bfad0}, !- Handle
+  NECB 2020 - Thermostat NECB-B,          !- Name
+  {119bec2c-8895-4557-8673-fbda052f89c0}, !- Heating Setpoint Temperature Schedule Name
+  {e79e8217-18dd-4392-945e-6a811cfafde0}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {119bec2c-8895-4557-8673-fbda052f89c0}, !- Handle
+  NECB-B-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {2c687511-f9a9-4ea7-acb9-bb5b497008e6}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {2c687511-f9a9-4ea7-acb9-bb5b497008e6}, !- Handle
+  NECB-B-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  2,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  9,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {0ffc44ad-0065-48cb-8575-86d0e595fdd0}, !- Handle
+  Schedule Rule 218,                      !- Name
+  {119bec2c-8895-4557-8673-fbda052f89c0}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {8c8b99d8-7a07-4e7f-9a9b-ba47ad4bd30f}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {8c8b99d8-7a07-4e7f-9a9b-ba47ad4bd30f}, !- Handle
+  NECB-B-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  2,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  9,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {c038beca-f0b2-428d-b6e4-cdbc5b4f66a4}, !- Handle
+  Schedule Rule 219,                      !- Name
+  {119bec2c-8895-4557-8673-fbda052f89c0}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {0d6707b6-df8a-47dd-b924-728dd2c5c99e}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {0d6707b6-df8a-47dd-b924-728dd2c5c99e}, !- Handle
+  NECB-B-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  2,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  9,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {d44e79ca-46b1-4db2-a0c6-4bb5cb37d0f7}, !- Handle
+  Schedule Rule 220,                      !- Name
+  {119bec2c-8895-4557-8673-fbda052f89c0}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {e3c8f58c-6ff5-4c96-bffb-738b37412328}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {e3c8f58c-6ff5-4c96-bffb-738b37412328}, !- Handle
+  NECB-B-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  2,                                      !- Hour 2
+  0,                                      !- Minute 2
+  22,                                     !- Value Until Time 2
+  9,                                      !- Hour 3
+  0,                                      !- Minute 3
+  18,                                     !- Value Until Time 3
+  10,                                     !- Hour 4
+  0,                                      !- Minute 4
+  20,                                     !- Value Until Time 4
+  23,                                     !- Hour 5
+  0,                                      !- Minute 5
+  22,                                     !- Value Until Time 5
+  24,                                     !- Hour 6
+  0,                                      !- Minute 6
+  18;                                     !- Value Until Time 6
+
+OS:Schedule:Ruleset,
+  {e79e8217-18dd-4392-945e-6a811cfafde0}, !- Handle
+  NECB-B-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {1cb108bf-681c-42f1-8390-238e15a2f0d9}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {1cb108bf-681c-42f1-8390-238e15a2f0d9}, !- Handle
+  NECB-B-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  24,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  35,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  24;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {ba942df9-d051-4863-977e-3d2d926ec124}, !- Handle
+  Schedule Rule 221,                      !- Name
+  {e79e8217-18dd-4392-945e-6a811cfafde0}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {2e2b6d78-9376-4996-b5c2-6bbb04414978}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {2e2b6d78-9376-4996-b5c2-6bbb04414978}, !- Handle
+  NECB-B-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  24,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  35,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  24;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {836a82b6-2c39-4917-bc52-eec30d4dd5a9}, !- Handle
+  Schedule Rule 222,                      !- Name
+  {e79e8217-18dd-4392-945e-6a811cfafde0}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {ab4832f9-f01d-4f65-ad07-7d6d23a54b6d}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {ab4832f9-f01d-4f65-ad07-7d6d23a54b6d}, !- Handle
+  NECB-B-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  24,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  35,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  24;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {ef597d65-ecb0-4a2f-b91b-6d2c4290c5da}, !- Handle
+  Schedule Rule 223,                      !- Name
+  {e79e8217-18dd-4392-945e-6a811cfafde0}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {725ddb55-4dbd-499d-baa4-37d8c1833336}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {725ddb55-4dbd-499d-baa4-37d8c1833336}, !- Handle
+  NECB-B-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  9,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  23,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {896e7613-fa47-4109-ae1c-94fae85d7900}, !- Handle
+  NECB 2020 - Thermostat NECB-C,          !- Name
+  {2ea63b0f-d3f7-4414-88be-92c057251bd1}, !- Heating Setpoint Temperature Schedule Name
+  {242f1a99-11d4-42b9-b8be-d89795d8e342}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {2ea63b0f-d3f7-4414-88be-92c057251bd1}, !- Handle
+  NECB-C-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {056b5cf9-72e4-4a58-a380-bc71beeb73d0}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {056b5cf9-72e4-4a58-a380-bc71beeb73d0}, !- Handle
+  NECB-C-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  21,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {39993dfa-1fdd-4656-93b6-273b27fa7fe1}, !- Handle
+  Schedule Rule 224,                      !- Name
+  {2ea63b0f-d3f7-4414-88be-92c057251bd1}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {13329820-1421-46f6-ad9a-2effb31da433}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {13329820-1421-46f6-ad9a-2effb31da433}, !- Handle
+  NECB-C-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  21,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {ac9c7e5c-a0b7-497a-9577-6fa94f79eb02}, !- Handle
+  Schedule Rule 225,                      !- Name
+  {2ea63b0f-d3f7-4414-88be-92c057251bd1}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {50f85932-0e78-4bf4-890c-2ae733ff2f61}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {50f85932-0e78-4bf4-890c-2ae733ff2f61}, !- Handle
+  NECB-C-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  21,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {9fc52f04-f43e-47e4-bba2-ec19e7b0d3d4}, !- Handle
+  Schedule Rule 226,                      !- Name
+  {2ea63b0f-d3f7-4414-88be-92c057251bd1}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {f4f70fef-d49f-4512-8da1-2d5cb7d51d2f}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {f4f70fef-d49f-4512-8da1-2d5cb7d51d2f}, !- Handle
+  NECB-C-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  9,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  10,                                     !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  19,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Ruleset,
+  {242f1a99-11d4-42b9-b8be-d89795d8e342}, !- Handle
+  NECB-C-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {7df3b515-d417-44be-8096-a45f8f1ca86f}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {7df3b515-d417-44be-8096-a45f8f1ca86f}, !- Handle
+  NECB-C-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  21,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {a135819c-61bc-4dc7-b888-b13f05e2b40a}, !- Handle
+  Schedule Rule 227,                      !- Name
+  {242f1a99-11d4-42b9-b8be-d89795d8e342}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {1f31e15b-ac95-4a94-a192-32e22a72831b}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {1f31e15b-ac95-4a94-a192-32e22a72831b}, !- Handle
+  NECB-C-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  21,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {0b32fb1b-88af-4342-9191-a288b5eb1210}, !- Handle
+  Schedule Rule 228,                      !- Name
+  {242f1a99-11d4-42b9-b8be-d89795d8e342}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {8601ef08-0076-4b62-9a8e-128a9050f034}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {8601ef08-0076-4b62-9a8e-128a9050f034}, !- Handle
+  NECB-C-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  21,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {2773535a-a154-4633-9223-f059f3366235}, !- Handle
+  Schedule Rule 229,                      !- Name
+  {242f1a99-11d4-42b9-b8be-d89795d8e342}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {99925d6a-349b-4eac-84b9-5d46747bf53e}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {99925d6a-349b-4eac-84b9-5d46747bf53e}, !- Handle
+  NECB-C-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  19,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {9b207c01-fc7f-4a18-9372-f397595c195e}, !- Handle
+  NECB 2020 - Thermostat NECB-D,          !- Name
+  {02c2b255-a4bf-4017-9b58-65c03c81d586}, !- Heating Setpoint Temperature Schedule Name
+  {04bc159c-98c3-4b83-9c8f-bd72cb88a2ab}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {02c2b255-a4bf-4017-9b58-65c03c81d586}, !- Handle
+  NECB-D-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {88b4e138-c7cb-410d-909c-760afdac113b}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {88b4e138-c7cb-410d-909c-760afdac113b}, !- Handle
+  NECB-D-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  23,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {aae8cfe2-8225-4890-b38e-38f7d7cdca28}, !- Handle
+  Schedule Rule 230,                      !- Name
+  {02c2b255-a4bf-4017-9b58-65c03c81d586}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {58362493-9a64-4e1e-bec4-c26a30690400}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {58362493-9a64-4e1e-bec4-c26a30690400}, !- Handle
+  NECB-D-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  23,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {b4d55da9-153b-4981-b9fe-fc01261ac06f}, !- Handle
+  Schedule Rule 231,                      !- Name
+  {02c2b255-a4bf-4017-9b58-65c03c81d586}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {c63abde2-0cc4-40af-95e1-dba11e04741a}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {c63abde2-0cc4-40af-95e1-dba11e04741a}, !- Handle
+  NECB-D-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {5ee0aa76-c314-4f72-92e1-17fbe809063b}, !- Handle
+  Schedule Rule 232,                      !- Name
+  {02c2b255-a4bf-4017-9b58-65c03c81d586}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {b65f2d0c-6a1e-4ced-90f9-9e91bc039a9a}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {b65f2d0c-6a1e-4ced-90f9-9e91bc039a9a}, !- Handle
+  NECB-D-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18;                                     !- Value Until Time 1
+
+OS:Schedule:Ruleset,
+  {04bc159c-98c3-4b83-9c8f-bd72cb88a2ab}, !- Handle
+  NECB-D-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {e6076b17-b46f-4492-8cc3-1a4b59988a69}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {e6076b17-b46f-4492-8cc3-1a4b59988a69}, !- Handle
+  NECB-D-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  23,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {53186e25-34f9-4d23-87ca-c7ee7edec818}, !- Handle
+  Schedule Rule 233,                      !- Name
+  {04bc159c-98c3-4b83-9c8f-bd72cb88a2ab}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {915dd444-67b9-4467-92a9-e374bd54df7f}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {915dd444-67b9-4467-92a9-e374bd54df7f}, !- Handle
+  NECB-D-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  23,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {13e5e466-c355-4231-9aee-f6b0ce944c9f}, !- Handle
+  Schedule Rule 234,                      !- Name
+  {04bc159c-98c3-4b83-9c8f-bd72cb88a2ab}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {1e06e68a-338b-43ff-8c8c-0ea5c00f68e1}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {1e06e68a-338b-43ff-8c8c-0ea5c00f68e1}, !- Handle
+  NECB-D-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {166525dc-010a-43c5-bf60-cac0bdd2b57a}, !- Handle
+  Schedule Rule 235,                      !- Name
+  {04bc159c-98c3-4b83-9c8f-bd72cb88a2ab}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {1ce00e16-e94d-4be2-8769-594e1e45468d}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {1ce00e16-e94d-4be2-8769-594e1e45468d}, !- Handle
+  NECB-D-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {7a8ac87d-8f0b-4752-9edf-81565ae37a10}, !- Handle
+  NECB 2020 - Thermostat NECB-E,          !- Name
+  {b8f83769-ef79-404e-98d9-c295294eb076}, !- Heating Setpoint Temperature Schedule Name
+  {95479c4d-5c91-43f5-aaf5-7c966dcdf9d0}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {b8f83769-ef79-404e-98d9-c295294eb076}, !- Handle
+  NECB-E-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {0f92be86-32ab-4dc0-95bf-434ca08f2b8f}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {0f92be86-32ab-4dc0-95bf-434ca08f2b8f}, !- Handle
+  NECB-E-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  19,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {2dd4d2bd-f9d6-4aac-83d0-d0c22307de34}, !- Handle
+  Schedule Rule 236,                      !- Name
+  {b8f83769-ef79-404e-98d9-c295294eb076}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {b1cc1dc4-4f7a-4b26-b868-8fe4b78b4767}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {b1cc1dc4-4f7a-4b26-b868-8fe4b78b4767}, !- Handle
+  NECB-E-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  19,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {0feeddee-9442-4e57-9d72-c08f432b5e3d}, !- Handle
+  Schedule Rule 237,                      !- Name
+  {b8f83769-ef79-404e-98d9-c295294eb076}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {690c9d20-d31d-4155-8e27-8a31b1b4803d}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {690c9d20-d31d-4155-8e27-8a31b1b4803d}, !- Handle
+  NECB-E-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  8,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  9,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  17,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {b4ecbabd-80b8-4749-ba5d-90d3eab8b6c4}, !- Handle
+  Schedule Rule 238,                      !- Name
+  {b8f83769-ef79-404e-98d9-c295294eb076}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {0d499237-8d22-4c76-992e-5bf29703ed83}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {0d499237-8d22-4c76-992e-5bf29703ed83}, !- Handle
+  NECB-E-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18;                                     !- Value Until Time 1
+
+OS:Schedule:Ruleset,
+  {95479c4d-5c91-43f5-aaf5-7c966dcdf9d0}, !- Handle
+  NECB-E-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {1f3ca6ba-a26f-4f18-a15f-d74d0487e62d}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {1f3ca6ba-a26f-4f18-a15f-d74d0487e62d}, !- Handle
+  NECB-E-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  19,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {3acc0c16-c547-442a-86ef-115f9187af20}, !- Handle
+  Schedule Rule 239,                      !- Name
+  {95479c4d-5c91-43f5-aaf5-7c966dcdf9d0}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {ccf8f522-5426-48d9-9349-1e24166265cc}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {ccf8f522-5426-48d9-9349-1e24166265cc}, !- Handle
+  NECB-E-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  19,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {16ca7e6d-d953-47e2-b157-1884552adc56}, !- Handle
+  Schedule Rule 240,                      !- Name
+  {95479c4d-5c91-43f5-aaf5-7c966dcdf9d0}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {f68a6953-c53d-4a42-9d17-1d80197df342}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {f68a6953-c53d-4a42-9d17-1d80197df342}, !- Handle
+  NECB-E-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  8,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  17,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {8dd97f7b-21e9-4a87-b5d3-326a3e36bdae}, !- Handle
+  Schedule Rule 241,                      !- Name
+  {95479c4d-5c91-43f5-aaf5-7c966dcdf9d0}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {96cec821-936b-4463-9ac3-5420aefa2d41}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {96cec821-936b-4463-9ac3-5420aefa2d41}, !- Handle
+  NECB-E-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {4300b76d-59c9-40f3-8faa-4c3994c27eae}, !- Handle
+  NECB 2020 - Thermostat NECB-F,          !- Name
+  {9cafdece-fffe-4a97-9be0-208e877e492c}, !- Heating Setpoint Temperature Schedule Name
+  {48fc5802-da38-4965-a416-a2d0e3a1b644}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {9cafdece-fffe-4a97-9be0-208e877e492c}, !- Handle
+  NECB-F-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {79d12a92-1b66-4170-970d-3c985c101dd4}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {79d12a92-1b66-4170-970d-3c985c101dd4}, !- Handle
+  NECB-F-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {b026f2b3-0ffe-4e27-adfe-9fbc965b0cd4}, !- Handle
+  Schedule Rule 242,                      !- Name
+  {9cafdece-fffe-4a97-9be0-208e877e492c}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {7300f27d-1bf3-4706-b7dd-835369120df2}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {7300f27d-1bf3-4706-b7dd-835369120df2}, !- Handle
+  NECB-F-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {4c3de64a-37b1-4bfd-ac3f-277ff55b28d1}, !- Handle
+  Schedule Rule 243,                      !- Name
+  {9cafdece-fffe-4a97-9be0-208e877e492c}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {7cf4cb7c-901b-4d00-a08e-76fe1c0968df}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {7cf4cb7c-901b-4d00-a08e-76fe1c0968df}, !- Handle
+  NECB-F-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {34e7f2e2-3138-4487-88d0-59bc11878552}, !- Handle
+  Schedule Rule 244,                      !- Name
+  {9cafdece-fffe-4a97-9be0-208e877e492c}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {653d31eb-3cbc-4b51-bfa1-b24e291a6119}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {653d31eb-3cbc-4b51-bfa1-b24e291a6119}, !- Handle
+  NECB-F-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Ruleset,
+  {48fc5802-da38-4965-a416-a2d0e3a1b644}, !- Handle
+  NECB-F-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {73e4f1ae-cd0b-4caa-88ab-b650939c051a}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {73e4f1ae-cd0b-4caa-88ab-b650939c051a}, !- Handle
+  NECB-F-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {bc45d269-57f3-49c2-9122-c455d7dae5cb}, !- Handle
+  Schedule Rule 245,                      !- Name
+  {48fc5802-da38-4965-a416-a2d0e3a1b644}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {6b24827c-1491-4e8b-aa6e-c8542e9916c3}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {6b24827c-1491-4e8b-aa6e-c8542e9916c3}, !- Handle
+  NECB-F-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {9f4932ab-b81c-4736-963a-79f1b2758d1f}, !- Handle
+  Schedule Rule 246,                      !- Name
+  {48fc5802-da38-4965-a416-a2d0e3a1b644}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {c030cffe-55cb-49e6-994b-fb48ceca883e}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {c030cffe-55cb-49e6-994b-fb48ceca883e}, !- Handle
+  NECB-F-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {00b4d6a3-59e9-4531-bf17-8a848317b9ab}, !- Handle
+  Schedule Rule 247,                      !- Name
+  {48fc5802-da38-4965-a416-a2d0e3a1b644}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {bc1b668d-5d52-4026-970e-2e7510536584}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {bc1b668d-5d52-4026-970e-2e7510536584}, !- Handle
+  NECB-F-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {cc804693-155a-47b1-a8e3-a8624f6967e6}, !- Handle
+  NECB 2020 - Thermostat NECB-G,          !- Name
+  {33f9ee9d-096f-4dba-bf0e-73618e417fc4}, !- Heating Setpoint Temperature Schedule Name
+  {29c9ad8c-f1b3-4faa-8618-794e98e1a80b}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {33f9ee9d-096f-4dba-bf0e-73618e417fc4}, !- Handle
+  NECB-G-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {7f339d9b-c10c-455f-9b71-b0ef0d84d7da}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {7f339d9b-c10c-455f-9b71-b0ef0d84d7da}, !- Handle
+  NECB-G-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {464fd1ea-218e-4f3a-999b-7153dddd310b}, !- Handle
+  Schedule Rule 248,                      !- Name
+  {33f9ee9d-096f-4dba-bf0e-73618e417fc4}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {b9b1a83a-0d2b-4fff-8bc3-1ab0a5c34e34}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {b9b1a83a-0d2b-4fff-8bc3-1ab0a5c34e34}, !- Handle
+  NECB-G-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {f7ee5319-00ae-44b2-be3a-e4a6fdc28ffe}, !- Handle
+  Schedule Rule 249,                      !- Name
+  {33f9ee9d-096f-4dba-bf0e-73618e417fc4}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {bc816dbb-2c3d-4383-8cc2-02d0878ddc25}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {bc816dbb-2c3d-4383-8cc2-02d0878ddc25}, !- Handle
+  NECB-G-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {b10b83a1-b028-410f-91b9-501440d22415}, !- Handle
+  Schedule Rule 250,                      !- Name
+  {33f9ee9d-096f-4dba-bf0e-73618e417fc4}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {6fbc12ac-439c-4384-9a1e-6c6176623508}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {6fbc12ac-439c-4384-9a1e-6c6176623508}, !- Handle
+  NECB-G-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Ruleset,
+  {29c9ad8c-f1b3-4faa-8618-794e98e1a80b}, !- Handle
+  NECB-G-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {d1e02b79-68a5-4242-a101-873bbaed19e3}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {d1e02b79-68a5-4242-a101-873bbaed19e3}, !- Handle
+  NECB-G-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {6e8151c4-987f-4ed7-89cd-8119b4907d17}, !- Handle
+  Schedule Rule 251,                      !- Name
+  {29c9ad8c-f1b3-4faa-8618-794e98e1a80b}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {9edeb60f-e269-410d-8997-9a67609bdec1}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {9edeb60f-e269-410d-8997-9a67609bdec1}, !- Handle
+  NECB-G-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {233187d5-a950-4189-b4fb-d013fd2586cb}, !- Handle
+  Schedule Rule 252,                      !- Name
+  {29c9ad8c-f1b3-4faa-8618-794e98e1a80b}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {288ac89e-a913-431f-bb1b-606abede3d59}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {288ac89e-a913-431f-bb1b-606abede3d59}, !- Handle
+  NECB-G-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {ef2cd069-c38c-422b-b29e-b7aaecdfffd5}, !- Handle
+  Schedule Rule 253,                      !- Name
+  {29c9ad8c-f1b3-4faa-8618-794e98e1a80b}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {a1e21dde-79c4-4f11-a8f5-0c80e282d632}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {a1e21dde-79c4-4f11-a8f5-0c80e282d632}, !- Handle
+  NECB-G-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {b4c1a5e6-1f60-4d00-a25d-e8b48d6dffc9}, !- Handle
+  NECB 2020 - Thermostat NECB-H,          !- Name
+  {5b165b4e-72d4-4126-844e-7e837897470c}, !- Heating Setpoint Temperature Schedule Name
+  {57fd7d4b-0d07-4936-b429-70397c9b1694}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {5b165b4e-72d4-4126-844e-7e837897470c}, !- Handle
+  NECB-H-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {b6372923-4dc5-4a3d-8df0-7cd5dde201bb}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {b6372923-4dc5-4a3d-8df0-7cd5dde201bb}, !- Handle
+  NECB-H-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {bf18465e-dec8-4c31-9ae5-bf7d0ab090ef}, !- Handle
+  Schedule Rule 254,                      !- Name
+  {5b165b4e-72d4-4126-844e-7e837897470c}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {30707bf8-83ff-4bfd-adbf-ea9c627f2001}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {30707bf8-83ff-4bfd-adbf-ea9c627f2001}, !- Handle
+  NECB-H-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {089c3658-0044-4729-b7e7-011f7036aaa5}, !- Handle
+  Schedule Rule 255,                      !- Name
+  {5b165b4e-72d4-4126-844e-7e837897470c}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {74f2a9bc-92b9-4c57-b447-28ccf74c80f8}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {74f2a9bc-92b9-4c57-b447-28ccf74c80f8}, !- Handle
+  NECB-H-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Rule,
+  {ec79ae7f-1685-4e2b-958f-2b651dc4f8ea}, !- Handle
+  Schedule Rule 256,                      !- Name
+  {5b165b4e-72d4-4126-844e-7e837897470c}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {6e7c4cf7-e947-4c4e-a11e-8ba852038909}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {6e7c4cf7-e947-4c4e-a11e-8ba852038909}, !- Handle
+  NECB-H-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  1,                                      !- Hour 1
+  0,                                      !- Minute 1
+  22,                                     !- Value Until Time 1
+  7,                                      !- Hour 2
+  0,                                      !- Minute 2
+  18,                                     !- Value Until Time 2
+  8,                                      !- Hour 3
+  0,                                      !- Minute 3
+  20,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  22;                                     !- Value Until Time 4
+
+OS:Schedule:Ruleset,
+  {57fd7d4b-0d07-4936-b429-70397c9b1694}, !- Handle
+  NECB-H-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {cb551df6-1ce4-4b8c-8b8a-5fd6179bc04c}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {cb551df6-1ce4-4b8c-8b8a-5fd6179bc04c}, !- Handle
+  NECB-H-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {7d25ab25-46c7-4114-9fe2-ef96f0cc627f}, !- Handle
+  Schedule Rule 257,                      !- Name
+  {57fd7d4b-0d07-4936-b429-70397c9b1694}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {6b635cab-ef37-4bcd-b835-d23a3ded80f8}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {6b635cab-ef37-4bcd-b835-d23a3ded80f8}, !- Handle
+  NECB-H-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {0af5cff3-d851-4be0-b629-d425dc3ca2a4}, !- Handle
+  Schedule Rule 258,                      !- Name
+  {57fd7d4b-0d07-4936-b429-70397c9b1694}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {6e81027b-1f8e-4c74-bf41-64cfe48c6159}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {6e81027b-1f8e-4c74-bf41-64cfe48c6159}, !- Handle
+  NECB-H-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {ebf29c9e-4234-4620-8140-cc68ad56da63}, !- Handle
+  Schedule Rule 259,                      !- Name
+  {57fd7d4b-0d07-4936-b429-70397c9b1694}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {a5706ea3-7f1f-451c-b5fb-533164777937}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {a5706ea3-7f1f-451c-b5fb-533164777937}, !- Handle
+  NECB-H-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {bbcfcb99-a66f-42ba-9b00-1f1a86c7e989}, !- Handle
+  NECB 2020 - Thermostat NECB-I,          !- Name
+  {484f00d1-8ecb-4317-9ce1-09f12de0a17c}, !- Heating Setpoint Temperature Schedule Name
+  {55178ce8-82c7-4761-8765-3195799b5a99}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {484f00d1-8ecb-4317-9ce1-09f12de0a17c}, !- Handle
+  NECB-I-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {b519ee63-cfc9-42bc-b180-78e214a0fab2}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {b519ee63-cfc9-42bc-b180-78e214a0fab2}, !- Handle
+  NECB-I-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  14,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  15,                                     !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {18f44b8d-3f5c-444a-97f8-0a0fc607f06f}, !- Handle
+  Schedule Rule 260,                      !- Name
+  {484f00d1-8ecb-4317-9ce1-09f12de0a17c}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {884f1692-913c-4386-afba-4c34813bbb7c}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {884f1692-913c-4386-afba-4c34813bbb7c}, !- Handle
+  NECB-I-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  14,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  15,                                     !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {54d5f07d-cd45-4c7b-946a-1ba63c1fd5f6}, !- Handle
+  Schedule Rule 261,                      !- Name
+  {484f00d1-8ecb-4317-9ce1-09f12de0a17c}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {8d309093-c702-46e2-84e3-1a1e28ce8711}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {8d309093-c702-46e2-84e3-1a1e28ce8711}, !- Handle
+  NECB-I-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  10,                                     !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  11,                                     !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22;                                     !- Value Until Time 3
+
+OS:Schedule:Rule,
+  {bf67794a-2b32-4538-a996-4398035d7d9f}, !- Handle
+  Schedule Rule 262,                      !- Name
+  {484f00d1-8ecb-4317-9ce1-09f12de0a17c}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {1d9d8be3-bb53-4b77-b818-7ee596cfaf19}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {1d9d8be3-bb53-4b77-b818-7ee596cfaf19}, !- Handle
+  NECB-I-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  18,                                     !- Value Until Time 1
+  8,                                      !- Hour 2
+  0,                                      !- Minute 2
+  20,                                     !- Value Until Time 2
+  14,                                     !- Hour 3
+  0,                                      !- Minute 3
+  22,                                     !- Value Until Time 3
+  24,                                     !- Hour 4
+  0,                                      !- Minute 4
+  18;                                     !- Value Until Time 4
+
+OS:Schedule:Ruleset,
+  {55178ce8-82c7-4761-8765-3195799b5a99}, !- Handle
+  NECB-I-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {e518067d-a32f-4b90-9c7b-c4966fa4411d}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {e518067d-a32f-4b90-9c7b-c4966fa4411d}, !- Handle
+  NECB-I-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  14,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  24,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24;                                     !- Value Until Time 2
+
+OS:Schedule:Rule,
+  {a836a09a-cc69-456b-8a5f-c0e0444508ca}, !- Handle
+  Schedule Rule 263,                      !- Name
+  {55178ce8-82c7-4761-8765-3195799b5a99}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {b0d489ca-e5e3-4c78-8582-7101b93f94bf}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {b0d489ca-e5e3-4c78-8582-7101b93f94bf}, !- Handle
+  NECB-I-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  14,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  24,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24;                                     !- Value Until Time 2
+
+OS:Schedule:Rule,
+  {ff2e1be9-bc04-4550-988a-c15095db600c}, !- Handle
+  Schedule Rule 264,                      !- Name
+  {55178ce8-82c7-4761-8765-3195799b5a99}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {622b5382-b3be-44a7-9278-b8f14dba7838}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {622b5382-b3be-44a7-9278-b8f14dba7838}, !- Handle
+  NECB-I-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  10,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  24,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24;                                     !- Value Until Time 2
+
+OS:Schedule:Rule,
+  {eed46e0c-88bc-4fd4-a6ef-4fee1ebfd4f3}, !- Handle
+  Schedule Rule 265,                      !- Name
+  {55178ce8-82c7-4761-8765-3195799b5a99}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {ffd8440e-2a66-413f-9974-d102c9a4b72c}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {ffd8440e-2a66-413f-9974-d102c9a4b72c}, !- Handle
+  NECB-I-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  7,                                      !- Hour 1
+  0,                                      !- Minute 1
+  35,                                     !- Value Until Time 1
+  14,                                     !- Hour 2
+  0,                                      !- Minute 2
+  24,                                     !- Value Until Time 2
+  24,                                     !- Hour 3
+  0,                                      !- Minute 3
+  35;                                     !- Value Until Time 3
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {5bdb68b2-0fe3-43a9-b983-eca462073dda}, !- Handle
+  NECB 2020 - Thermostat NECB-J,          !- Name
+  {57865b0a-9ce4-498d-848a-07ab390f3c72}, !- Heating Setpoint Temperature Schedule Name
+  {78d87411-f3c2-4856-adb9-5c0fe43c6823}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {57865b0a-9ce4-498d-848a-07ab390f3c72}, !- Handle
+  NECB-J-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {f8c2f86d-1267-4a05-a378-2d1474f96e1d}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {f8c2f86d-1267-4a05-a378-2d1474f96e1d}, !- Handle
+  NECB-J-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  22;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {bf129427-8ce8-46fd-8e7c-af0a22e6f262}, !- Handle
+  Schedule Rule 266,                      !- Name
+  {57865b0a-9ce4-498d-848a-07ab390f3c72}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {b2d8c144-769c-4da5-9b05-7add0a342a76}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {b2d8c144-769c-4da5-9b05-7add0a342a76}, !- Handle
+  NECB-J-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  22;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {91968142-0747-4b05-80cb-295100cf5208}, !- Handle
+  Schedule Rule 267,                      !- Name
+  {57865b0a-9ce4-498d-848a-07ab390f3c72}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {2611e119-4d3f-4fce-8b9c-b6a7ef7c65e8}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {2611e119-4d3f-4fce-8b9c-b6a7ef7c65e8}, !- Handle
+  NECB-J-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  22;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {b1de7bc1-26a8-432c-a4af-c60704933afb}, !- Handle
+  Schedule Rule 268,                      !- Name
+  {57865b0a-9ce4-498d-848a-07ab390f3c72}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {6adb7de4-cda5-4576-94f1-25a0c8d2af93}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {6adb7de4-cda5-4576-94f1-25a0c8d2af93}, !- Handle
+  NECB-J-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  22;                                     !- Value Until Time 1
+
+OS:Schedule:Ruleset,
+  {78d87411-f3c2-4856-adb9-5c0fe43c6823}, !- Handle
+  NECB-J-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {7e984cb5-2ba6-4433-a093-f71fa57ff1d7}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {7e984cb5-2ba6-4433-a093-f71fa57ff1d7}, !- Handle
+  NECB-J-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {36a3d219-2a92-43f7-ae14-d70e183bf2e8}, !- Handle
+  Schedule Rule 269,                      !- Name
+  {78d87411-f3c2-4856-adb9-5c0fe43c6823}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {12fa1837-0882-45e8-a05d-78271a5045f7}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {12fa1837-0882-45e8-a05d-78271a5045f7}, !- Handle
+  NECB-J-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {218919c7-58c5-421f-be26-0c5cbb5e9de8}, !- Handle
+  Schedule Rule 270,                      !- Name
+  {78d87411-f3c2-4856-adb9-5c0fe43c6823}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {3d8df7eb-ef0b-4c51-8920-89722f5e9dd2}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {3d8df7eb-ef0b-4c51-8920-89722f5e9dd2}, !- Handle
+  NECB-J-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {332cb443-1759-43b2-9b06-8b3e0812b7da}, !- Handle
+  Schedule Rule 271,                      !- Name
+  {78d87411-f3c2-4856-adb9-5c0fe43c6823}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {cdaed386-6915-476b-8630-251e7c77ba05}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {cdaed386-6915-476b-8630-251e7c77ba05}, !- Handle
+  NECB-J-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  24;                                     !- Value Until Time 1
+
+OS:ThermostatSetpoint:DualSetpoint,
+  {2f77d94d-99eb-4566-a656-9ae242989891}, !- Handle
+  NECB 2020 - Thermostat NECB-K,          !- Name
+  {2f3af105-b212-448d-9245-19f0f003bd8e}, !- Heating Setpoint Temperature Schedule Name
+  {e0776547-aa4c-4cb3-aa5a-fa490f208bfd}; !- Cooling Setpoint Temperature Schedule Name
+
+OS:Schedule:Ruleset,
+  {2f3af105-b212-448d-9245-19f0f003bd8e}, !- Handle
+  NECB-K-Thermostat Setpoint-Heating,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {55744b93-a663-4add-9eb8-1ece8c417c1f}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {55744b93-a663-4add-9eb8-1ece8c417c1f}, !- Handle
+  NECB-K-Thermostat Setpoint-Heating Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  5;                                      !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {b8d44434-0306-4e77-b0ea-a0f618cb47a5}, !- Handle
+  Schedule Rule 272,                      !- Name
+  {2f3af105-b212-448d-9245-19f0f003bd8e}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {1ac5608f-0d14-4901-87a0-4d78e7335513}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {1ac5608f-0d14-4901-87a0-4d78e7335513}, !- Handle
+  NECB-K-Thermostat Setpoint-Heating Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  5;                                      !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {b2762e80-3f18-4601-8245-ea03b6816c92}, !- Handle
+  Schedule Rule 273,                      !- Name
+  {2f3af105-b212-448d-9245-19f0f003bd8e}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {d4d6bc32-4de9-4ee1-99fb-a10e14f50946}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {d4d6bc32-4de9-4ee1-99fb-a10e14f50946}, !- Handle
+  NECB-K-Thermostat Setpoint-Heating Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  5;                                      !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {5eba6d56-0a18-423a-bfd5-e18b92af92d0}, !- Handle
+  Schedule Rule 274,                      !- Name
+  {2f3af105-b212-448d-9245-19f0f003bd8e}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {b9a9f59e-109f-4654-b73d-e494c1411ac5}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {b9a9f59e-109f-4654-b73d-e494c1411ac5}, !- Handle
+  NECB-K-Thermostat Setpoint-Heating Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  5;                                      !- Value Until Time 1
+
+OS:Schedule:Ruleset,
+  {e0776547-aa4c-4cb3-aa5a-fa490f208bfd}, !- Handle
+  NECB-K-Thermostat Setpoint-Cooling,     !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  {ba4e9307-13b2-4f2b-96ed-866531f77d2d}; !- Default Day Schedule Name
+
+OS:Schedule:Day,
+  {ba4e9307-13b2-4f2b-96ed-866531f77d2d}, !- Handle
+  NECB-K-Thermostat Setpoint-Cooling Default, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {27e72799-a537-4f7a-960d-b5fadbd4c7bc}, !- Handle
+  Schedule Rule 275,                      !- Name
+  {e0776547-aa4c-4cb3-aa5a-fa490f208bfd}, !- Schedule Ruleset Name
+  2,                                      !- Rule Order
+  {87b45354-e851-4c95-8771-e3ae8df261ac}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  Yes,                                    !- Apply Monday
+  Yes,                                    !- Apply Tuesday
+  Yes,                                    !- Apply Wednesday
+  Yes,                                    !- Apply Thursday
+  Yes,                                    !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {87b45354-e851-4c95-8771-e3ae8df261ac}, !- Handle
+  NECB-K-Thermostat Setpoint-Cooling Default|Wkdy Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {f278d5f5-68f4-4c6c-880c-7f3b4c4946a4}, !- Handle
+  Schedule Rule 276,                      !- Name
+  {e0776547-aa4c-4cb3-aa5a-fa490f208bfd}, !- Schedule Ruleset Name
+  1,                                      !- Rule Order
+  {4cf66d72-6196-4951-aae6-6a4851c3cf21}, !- Day Schedule Name
+  ,                                       !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  Yes,                                    !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {4cf66d72-6196-4951-aae6-6a4851c3cf21}, !- Handle
+  NECB-K-Thermostat Setpoint-Cooling Sat Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+
+OS:Schedule:Rule,
+  {865da913-1495-496c-b19b-20653a4a2974}, !- Handle
+  Schedule Rule 277,                      !- Name
+  {e0776547-aa4c-4cb3-aa5a-fa490f208bfd}, !- Schedule Ruleset Name
+  0,                                      !- Rule Order
+  {4c303dc6-b367-4bd0-a2ab-58abc427741f}, !- Day Schedule Name
+  Yes,                                    !- Apply Sunday
+  ,                                       !- Apply Monday
+  ,                                       !- Apply Tuesday
+  ,                                       !- Apply Wednesday
+  ,                                       !- Apply Thursday
+  ,                                       !- Apply Friday
+  ,                                       !- Apply Saturday
+  DateRange,                              !- Date Specification Type
+  1,                                      !- Start Month
+  1,                                      !- Start Day
+  12,                                     !- End Month
+  31;                                     !- End Day
+
+OS:Schedule:Day,
+  {4c303dc6-b367-4bd0-a2ab-58abc427741f}, !- Handle
+  NECB-K-Thermostat Setpoint-Cooling Sun|Hol Day, !- Name
+  {e88b4d2a-8f8a-43e3-b2a3-29ec52b99383}, !- Schedule Type Limits Name
+  No,                                     !- Interpolate to Timestep
+  24,                                     !- Hour 1
+  0,                                      !- Minute 1
+  35;                                     !- Value Until Time 1
+

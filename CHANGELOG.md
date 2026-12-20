@@ -6,6 +6,32 @@
   Spaces, 3 Space Types & Zones, 4 Windows & Shading and 5 Match & Check, then the
   Inspector, Render By & Show and Model Summary. Building settings and the site are in one
   panel. Matching, validation and finding surfaces are together.
+- **Standard thermostats (step 6):** *Apply Standard Thermostats* gives each thermal zone
+  the NECB 2020 or ASHRAE 90.1-2019 heating and cooling setpoint schedules of its space
+  type (the type with the most floor area in a shared zone). Step 6 and the Inspector
+  show the thermostat and its setpoints; export writes them to the zones, and import
+  reads them back.
+- **Building defaults in step 1:** *Choose Standard Space Type…* and *Choose Standard
+  Construction Set…* open the NECB / ASHRAE pickers directly, instead of an empty list
+  in a new model. The list of the model's own items still shows once it has any.
+- **A shorter sidebar:** steps 1-6 start closed and only one is open at a time (a
+  preference keeps several open). *Show / Hide* and *View Options* in Render By & Show
+  are closed by default, and a closed Show / Hide says what is hidden. A long legend
+  scrolls instead of filling the sidebar.
+- **Fix:** Validate Geometry no longer reports "partly touches" for an L- or U-shaped
+  room next to another room, or on the floor above. Faces that really overlap in part
+  are still reported.
+- **Fix:** Validate Geometry no longer reports "partly touches" between a corridor (an
+  outline with many points in a line, as drawn from a DXF plan) and the room beside it
+  on the floor above or below.
+- **Match Surfaces or Intersect & Match:** both buttons say in their tooltip when to use
+  them, and step 5 has a short note. Match Surfaces now ends with "No partial overlaps:
+  Intersect & Match is not needed", or says how many faces need it.
+- **Spaces in the same place:** a copy left where the original is (a cancelled Shift+D)
+  is reported once by Validate Geometry and Match Surfaces, instead of as faces that
+  "touch but are not matched".
+- **Fix:** Match Surfaces now unmatches faces that no longer line up after a space was
+  moved, then matches them again where they fit.
 - **Clearer interface:**
   - Disabled buttons say why in their tooltip.
   - Tool results show in Blender's status bar and fade, instead of staying at the top of
@@ -25,7 +51,8 @@
 - **Fix:** after the first Add Windows by WWR, walls were drawn with gaps and grey strips
   until a second run.
 - **Inspector:**
-  - It shows just the construction a surface uses, without where it is inherited from.
+  - It shows just the construction a surface or window uses, without where it is
+    inherited from. A window's *Change* picker sets a construction of its own.
   - Clicking a wall in Edit Mode lists its windows and doors. Click one to select it.
 - **Windows drawn in wall openings:** the viewport draws each wall with an opening where
   its windows are, and Blender draws the windows in them, lit like the wall. This

@@ -39,6 +39,8 @@ def indexes() -> Dict[str, dict]:
                     _by_name[item["name"]] = (idx["id"], "space_types")
                 for item in idx["construction_sets"]:
                     _by_name[item["name"]] = (idx["id"], "construction_sets")
+                for item in idx.get("thermostats", []):
+                    _by_name[item["name"]] = (idx["id"], "thermostats")
     return _indexes
 
 
@@ -120,7 +122,30 @@ def _model(lib_id: str):
     return _models[lib_id]
 
 
-_GETTERS = {"space_types": "getSpaceTypeByName", "construction_sets": "getDefaultConstructionSetByName"}
+_GETTERS = {
+    "space_types": "getSpaceTypeByName",
+    "construction_sets": "getDefaultConstructionSetByName",
+    "thermostats": "getThermostatSetpointDualSetpointByName",
+}
+
+
+def thermostat_for_space_type(name: str) -> str:
+    """The standard thermostat of a library space type, or ""."""
+    hit = find(name) if name else None
+    if hit is None or hit[1] != "space_types":
+        return ""
+    for item in indexes()[hit[0]]["space_types"]:
+        if item["name"] == name:
+            return item.get("thermostat", "")
+    return ""
+
+
+def thermostat_info(name: str) -> Optional[dict]:
+    """A library thermostat's index entry (schedules, occupied setpoints), or None."""
+    hit = find(name)
+    if hit is None or hit[1] != "thermostats":
+        return None
+    return next((t for t in indexes()[hit[0]]["thermostats"] if t["name"] == name), None)
 
 
 def copy_into(model, kind: str, name: str):

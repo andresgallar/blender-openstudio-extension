@@ -75,9 +75,17 @@ you build a model in:
 | **3 Space Types & Zones** | Standard space types and construction sets, zones, stories, multipliers |
 | **4 Windows & Shading** | Add Windows by WWR, Draw Window, tag windows and shading |
 | **5 Match & Check** | Match Surfaces, Intersect & Match, Validate Geometry, find surfaces |
+| **6 Thermostats** | Standard heating and cooling setpoint schedules for every thermal zone |
 | **Inspector** | The selected space, window or face: names, type, boundary, construction |
 | **Render By & Show** | Colours, legend, hiding surfaces, X-Ray |
 | **Model Summary** | Areas, volume, window-to-wall ratios |
+
+Steps 1 to 6 start closed. Click a step to open it; the step that was open closes, so
+the sidebar only shows what you are working on. To keep several steps open at once, turn
+on *Keep Several Workflow Steps Open* in *Edit ▸ Preferences ▸ Add-ons ▸ OpenStudio*.
+In **Render By & Show**, *Show / Hide* and *View Options* are closed too. When something
+is hidden, the closed *Show / Hide* header says what (for example "hidden: roofs"). A
+long legend scrolls.
 
 Results of the tools ("Created 36 spaces…") appear for a few seconds in Blender's
 status bar at the bottom of the window; the **Info** editor (any area's *Editor Type ▸
@@ -260,20 +268,48 @@ change *Shading Type* to *Site* in the **Inspector**.
 **Standard space types and constructions.** *3 Space Types & Zones ▸ Standard Space Type*:
 choose *NECB 2020* or *ASHRAE 90.1-2019*, a building type and a space type, then *Selected
 Spaces* (click them in Object Mode first) or *Building Default*. *Standard Construction
-Set* works the same way with a climate zone; set it once as the building default. Loads,
-schedules and constructions are written into the `.osm` on export.
+Set* works the same way with a climate zone; set it once as the building default
+(or in *1 Building & Site ▸ Choose Standard Space Type… / Construction Set…*). Loads,
+schedules and constructions are written into the `.osm` on export. A standard space type
+includes people, lighting, equipment, ventilation (outdoor air) and their schedules. NECB 2020
+space types also include infiltration. ASHRAE 90.1-2019 ones do not: openstudio-standards sets
+ASHRAE infiltration per space, so add it in OpenStudio if you need it.
+
+**Thermostats (do this last).** When the zones and space types are final, open
+*6 Thermostats* and click **Apply Standard Thermostats**. Each zone gets the heating and
+cooling setpoint schedules of its spaces' standard space type (NECB 2020: schedules
+A to K; ASHRAE 90.1-2019: one per prototype building). If a zone's spaces have different
+space types, the one with the most floor area decides. With spaces selected, only their
+zones change. Step 6 lists the thermostats in use with their occupied setpoints, and the
+Inspector shows a space's zone thermostat. Zones whose space type is not a standard one
+are skipped. They are written to the `.osm` on export; thermostats in an imported model
+are kept unless you apply the standard ones over them.
 
 ## 10. Checking the model
 
+**Match Surfaces or Intersect & Match?**
+
+| | Match Surfaces | Intersect & Match (SDK) |
+| --- | --- | --- |
+| Pairs | Faces that are exactly the same size and shape | Also faces that only partly overlap |
+| Example | Floors copied with Shift+D; rooms from one plan | One big ceiling under two rooms; a long corridor wall beside several rooms |
+| Geometry | Unchanged | Splits faces so each piece has a partner |
+| Speed | Instant | A few seconds (it uses the OpenStudio SDK) |
+
+Run **Match Surfaces** first. Its message says whether anything still only partly
+overlaps; only then run **Intersect & Match**. Then **Validate Geometry**. If it says a
+space *is in the same place as* another, a copy was left where the original is (for
+example a `Shift+D` cancelled with right-click): delete one of them.
+
 - **Render By & Show:** colour by surface type, boundary, zone, story and more. The
   legend counts faces, and you can change any colour. *Show* hides categories or shows
-  one story only.
-- **Look inside:** **X-Ray** (`Alt+Z`, or the *View* box) makes walls see-through. Select
+  one story only (open *Show / Hide*).
+- **Look inside:** **X-Ray** (`Alt+Z`, or *View Options*) makes walls see-through. Select
   one or more spaces (or a window) and click **Isolate Selected Spaces** to see only
   those; **Show All** brings the rest back. `H` hides the selected objects and `Alt+H`
   shows them again; `Alt+B` and drag a box clips the view to that box (`Alt+B` again
   to undo), handy for looking into one floor.
-- **Hide roofs, ceilings, floors or walls:** *Render By & Show ▸ Surfaces*. Turn off
+- **Hide roofs, ceilings, floors or walls:** *Render By & Show ▸ Show / Hide ▸ Surfaces*. Turn off
   Roofs and Ceilings to look into every floor from above. Display only: export is
   unchanged. It works in Edit Mode too: the hidden faces of the space you are editing
   are hidden the way `H` hides them, so you can't select them by accident. `Alt+H`
@@ -298,12 +334,12 @@ schedules and constructions are written into the `.osm` on export.
   leave Edit Mode with that window selected. Or `Tab` to Object Mode and click the
   window.
 - **Shared walls don't flicker:** a wall between two matched spaces is two surfaces in
-  the same place. Only one of them is drawn (*Render By & Show ▸ View ▸ Draw Shared
+  the same place. Only one of them is drawn (*Render By & Show ▸ View Options ▸ Draw Shared
   Surfaces Once*); the geometry and the export are unchanged. Surfaces that overlap but
   are *not* matched still flicker, a sign that they need *Match Surfaces*.
 - **Windows don't flicker either:** each wall is drawn with an opening where its windows,
   doors and skylights are, and Blender draws them in it, lit like the wall
-  (*Render By & Show ▸ View ▸ Windows Without Flicker*). Display only. While you edit a
+  (*Render By & Show ▸ View Options ▸ Windows Without Flicker*). Display only. While you edit a
   space, its windows are drawn over the wall instead. The openings come from a hidden
   helper object in the collection *OpenStudio Display (automatic)*: leave it alone, it
   is rebuilt by itself and never exported.
@@ -312,7 +348,7 @@ schedules and constructions are written into the `.osm` on export.
   *Intersect & Match (SDK)* fixes them.
 - **Editing a space:** when you `Tab` into a space, the rest of the model turns to
   wireframe so it doesn't get in the way, but you can still snap to it. Change this
-  under *Render By & Show ▸ View ▸ While Editing* (Wireframe, Hide or Show).
+  under *Render By & Show ▸ View Options ▸ While Editing* (Wireframe, Hide or Show).
 - **5 Match & Check ▸ Validate Geometry:** lists non-flat faces, open meshes, tiny faces and
   windows not on a wall. Click an issue to select it.
 - **Surface Search:** e.g. all south-facing exterior walls, or every surface using one

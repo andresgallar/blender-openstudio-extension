@@ -918,6 +918,105 @@ class RoundTripTests(unittest.TestCase):
             shown = sum(p.area for p in space.evaluated_get(dg).data.polygons if abs(p.normal.z) < 0.5)
             self.assertAlmostEqual(shown, walls - glass, places=2, msg=space.name)
 
+    def test_l_shaped_rooms_do_not_partly_touch(self):
+        """An L-shaped room beside another, two floors: no false "partly touches"."""
+        _plane("L", [(0, 0, 0), (10, 0, 0), (10, 1, 0), (1, 1, 0), (1, 10, 0), (0, 10, 0)])
+        _plane("Sq", [(1, 1, 0), (10, 1, 0), (10, 10, 0), (1, 10, 0)])
+        for name in ("L", "Sq"):
+            operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects[name]], 3.0, 2)
+        bpy.ops.openstudio.match_surfaces()
+        issues = matching.check(bpy.context.scene)
+        self.assertEqual([m for _o, m, _f in issues if "touch" in m], [])
+        # moved after matching: flagged, and Match Surfaces clears the stale matches
+        top = max((o for o in _os_objects("SPACE") if o.name.startswith("Sq")), key=lambda o: o.matrix_world.translation.z)
+        top.location.x += 2.0
+        bpy.context.view_layer.update()
+        self.assertTrue([m for _o, m, _f in matching.check(bpy.context.scene) if "no longer lines up" in m])
+        bpy.ops.openstudio.match_surfaces()
+        self.assertEqual([m for _o, m, _f in matching.check(bpy.context.scene) if "no longer lines up" in m], [])
+        top.location.x -= 2.0
+        bpy.context.view_layer.update()
+        bpy.ops.openstudio.match_surfaces()
+        self.assertEqual([m for _o, m, _f in matching.check(bpy.context.scene) if "touch" in m or "lines up" in m], [])
+        # a real partial overlap is still found: a room above, shifted sideways
+        _plane("Up", [(3, 1, 3), (12, 1, 3), (12, 10, 3), (3, 10, 3)])
+        operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Up"]], 3.0, 1, match=False)
+        msgs = [m for _o, m, _f in matching.check(bpy.context.scene) if "partly touches" in m]
+        self.assertTrue(msgs)
+
+    def test_corridor_with_points_in_line_does_not_partly_touch(self):
+        """A corridor outline with many points along one side (as from a DXF plan)."""
+        side = [(4, y, 0) for y in (0, 1, 2, 3, 4, 5, 6, 7, 8)]
+        _plane("Corr", [(3, 0, 0)] + side + [(3, 8, 0)])
+        _plane("Off2", [(4, 3, 0), (6, 3, 0), (6, 4, 0), (4, 4, 0)])
+        for name in ("Corr", "Off2"):
+            operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects[name]], 3.0, 2)
+        bpy.ops.openstudio.match_surfaces()
+        self.assertEqual([m for _o, m, _f in matching.check(bpy.context.scene) if "touch" in m], [])
+
+    def test_space_left_in_place_is_reported_once(self):
+        _plane("R", [(0, 0, 0), (6, 0, 0), (6, 8, 0), (0, 8, 0)])
+        _plane("S", [(6, 0, 0), (10, 0, 0), (10, 8, 0), (6, 8, 0)])
+        for name in ("R", "S"):
+            operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects[name]], 3.0, 1)
+        space = _os_objects("SPACE")[0]
+        bpy.ops.object.select_all(action="DESELECT")
+        space.select_set(True)
+        bpy.context.view_layer.objects.active = space
+        bpy.ops.object.duplicate()  # a Shift+D cancelled: the copy stays in place
+        duplicates.scan(bpy.context.scene)
+        bpy.ops.openstudio.match_surfaces()
+        self.assertIn("delete the extra copies", bpy.context.scene.openstudio.last_status)
+        msgs = [m for _o, m, _f in matching.check(bpy.context.scene)]
+        self.assertEqual(sum("same place" in m for m in msgs), 1, msgs)
+        self.assertFalse([m for m in msgs if "run Match Surfaces" in m], msgs)
+
+    def test_match_surfaces_says_when_intersect_is_needed(self):
+        _plane("Big", [(0, 0, 0), (10, 0, 0), (10, 6, 0), (0, 6, 0)])
+        operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Big"]], 3.0, 1)
+        bpy.ops.openstudio.match_surfaces()
+        self.assertIn("not needed", bpy.context.scene.openstudio.last_status)
+        _plane("A", [(0, 0, 3), (5, 0, 3), (5, 6, 3), (0, 6, 3)])
+        operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["A"]], 3.0, 1)
+        bpy.ops.openstudio.match_surfaces()
+        self.assertIn("Intersect & Match", bpy.context.scene.openstudio.last_status)
+
+    def test_standard_thermostats_per_zone(self):
+        """Each zone gets its space type's thermostat; the larger space type wins in a shared zone."""
+        thermostats = importlib.import_module(PKG + ".core.thermostats")
+        court, garage = "NECB 2020 - Courthouse (whole building)", "NECB 2020 - Automotive facility (whole building)"
+        _plane("A", [(0, 0, 0), (10, 0, 0), (10, 8, 0), (0, 8, 0)])
+        _plane("B", [(10, 0, 0), (13, 0, 0), (13, 8, 0), (10, 8, 0)])
+        _plane("C", [(13, 0, 0), (20, 0, 0), (20, 8, 0), (13, 8, 0)])
+        for name in ("A", "B", "C"):
+            operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects[name]], 3.0, 1)
+        a, b, c = (next(o for o in _os_objects("SPACE") if o.name.startswith(n)) for n in "ABC")
+        a.openstudio.space_type, b.openstudio.space_type, c.openstudio.space_type = court, garage, garage
+        b.openstudio.thermal_zone = a.openstudio.thermal_zone  # zone 1: 80 m² courthouse + 24 m² garage
+        bpy.ops.object.select_all(action="DESELECT")
+        self.assertEqual(bpy.ops.openstudio.apply_standard_thermostats(), {"FINISHED"})
+        scene = bpy.context.scene
+        self.assertEqual(thermostats.get(scene, a.openstudio.thermal_zone), "NECB 2020 - Thermostat NECB-A")
+        self.assertEqual(thermostats.get(scene, c.openstudio.thermal_zone), "NECB 2020 - Thermostat NECB-E")
+        self.assertIn("2 zone(s)", scene.openstudio.last_status)
+
+        out = os.path.join(self.tmp, "tstat.osm")
+        osm_io.export_osm(bpy.context, out, base_path="")
+        model = osm_io.load_model(out)
+        heat = {}
+        for tz in model.getThermalZones():
+            ts = tz.thermostatSetpointDualSetpoint()
+            self.assertTrue(ts.is_initialized(), tz.nameString())
+            heat[tz.nameString()] = ts.get().heatingSetpointTemperatureSchedule().get().nameString()
+        self.assertEqual(heat[a.openstudio.thermal_zone], "NECB-A-Thermostat Setpoint-Heating")
+        self.assertEqual(heat[c.openstudio.thermal_zone], "NECB-E-Thermostat Setpoint-Heating")
+
+        # re-import keeps them; exporting again adds no copies
+        osm_io.import_osm(bpy.context, out)
+        self.assertEqual(thermostats.status(bpy.context.scene), (2, 2))
+        osm_io.export_osm(bpy.context, out)
+        self.assertEqual(len(osm_io.load_model(out).getThermostatSetpointDualSetpoints()), 2)
+
     def test_wwr_on_selected_walls_only(self):
         import bmesh
 

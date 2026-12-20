@@ -401,6 +401,7 @@ def match_surfaces_in_scene(context, spaces=None) -> Dict[str, int]:
         bpy.ops.object.mode_set(mode="OBJECT")
     context.view_layer.update()
     objs = [o for o in (spaces or scene.objects) if sm.is_space_mesh(o)]
+    dropped = _drop_stale_matches(scene, objs, tol)
     candidates = []
     recs_by_obj = {}
     for obj in objs:
@@ -449,7 +450,54 @@ def match_surfaces_in_scene(context, spaces=None) -> Dict[str, int]:
                     fd.values[sm.ATTR_BC][fi] = surface_bc
 
     materials.apply_render_mode(context, scene.openstudio.render_mode)
-    return {"matched_pairs": len(pairs)}
+    rematched = {(o.name, fi) for o, fi in (x for pair in pairs for x in pair)}
+    return {"matched_pairs": len(pairs), "dropped": len(dropped - rematched)}
+
+
+def _drop_stale_matches(scene, objs, tol: float) -> int:
+    """Unmatch faces whose matched surface no longer lies on them (a space was moved).
+
+    Both faces go back to an automatic boundary; the pairing that follows matches them
+    again if they still coincide with something. Returns the {(space name, face)} unmatched.
+    """
+    from . import matching
+
+    surface_bc = sm.bc_index("Surface")
+    stale = {}
+    for obj in objs:
+        faces = sm.world_faces(obj)
+        for fi, rec in enumerate(sm.ensure_face_records(obj)):
+            if not rec.adjacent:
+                continue
+            hit = matching.partner(scene, obj, fi)
+            ok = False
+            if hit is not None:
+                other, ofi = hit
+                opts = sm.world_faces(other)[ofi]
+                pts = faces[fi]
+                ok = (
+                    len(opts) >= 3 and len(pts) >= 3
+                    and geom.vec_length(geom.vec_sub(geom.polygon_centroid(opts), geom.polygon_centroid(pts)))
+                    <= max(tol * 2.0, 0.05)
+                )
+            if not ok:
+                stale.setdefault(obj.name, set()).add(fi)
+                if hit is not None:
+                    stale.setdefault(hit[0].name, set()).add(hit[1])
+    out = set()
+    for name, idxs in stale.items():
+        obj = scene.objects.get(name)
+        if obj is None:
+            continue
+        recs = sm.ensure_face_records(obj)
+        with sm.FaceData(obj) as fd:
+            for fi in idxs:
+                if fi < len(recs):
+                    recs[fi].adjacent = ""
+                    if fd.values[sm.ATTR_BC][fi] == surface_bc:
+                        fd.values[sm.ATTR_BC][fi] = 0  # Auto
+                    out.add((name, fi))
+    return out
 
 
 def _sdk_round_trip(context, temp_osm_path: str, edit) -> Tuple[Dict[str, int], object]:
