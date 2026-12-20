@@ -5,7 +5,7 @@ A Blender Extension that couples Blender 3D geometry authoring with the OpenStud
 ## The sidebar (v1.0)
 
 `N` in the 3D viewport, **OpenStudio** tab. Panels follow the modelling order:
-**OpenStudio Model** (import, export, Open in OpenStudio, last message), **1 Building &
+**OpenStudio Model** (import, export, Open in OpenStudio), **1 Building &
 Site**, **2 Create Spaces**, **3 Space Types & Zones**, **4 Windows & Shading**, **5 Match &
 Check** (matching, validation, Find Surface by Name, Surface Search), then the
 **Inspector**, **Render By & Show** and **Model Summary**. Disabled buttons say why in
@@ -167,7 +167,8 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
   library index (`tools/index_construction_sets.py`); those of an imported model's sets
   are read on import.
 - **Surface names**: in Edit Mode the Inspector shows the clicked face's OpenStudio name
-  (editable; given on export), and for a matched face the partner's name and space on
+  (editable; every surface is named "Surface N" as soon as it exists, unique across the
+  model, and export keeps the name), and for a matched face the partner's name and space on
   their own lines. **Find Surface by Name** (5 Match & Check) lists every surface,
   window, door, shading and partition name and selects the one you pick.
 - **Draw Shared Surfaces Once** (*View* box, on by default): of each matched pair (two
@@ -202,9 +203,12 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
   live when you change a zone, story, space type, construction or sub-surface type, and
   when you leave Edit Mode. *Show* toggles spaces, windows & doors, shading and interior
   partitions, or shows **only one story**.
-- **Windows** are redrawn over their walls with a small depth bias so they don't flicker
-  at any distance (*Draw Windows on Top* under Render By & Show; display only, the
-  geometry and export are unchanged). *Add Windows by
+- **Windows** don't flicker: in the viewport each wall is drawn with an opening where its
+  sub-surfaces are (a hidden helper mesh in *OpenStudio Display (automatic)*, joined in by
+  the spaces' display modifier), and Blender draws the windows in them with the wall's
+  lighting. A space in Edit Mode, or a wall whose openings overlap, falls back to an
+  overlay that draws the windows over the wall (*Windows Without Flicker* under Render By
+  & Show; display only, the geometry and export are unchanged). *Add Windows by
   WWR* applies to the whole building, one story, the selected spaces, or the walls
   selected in Edit Mode.
 - **Validation**: results appear in a list; click one to select its object and face.

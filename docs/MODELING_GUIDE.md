@@ -69,7 +69,7 @@ you build a model in:
 
 | Panel | What it is for |
 | --- | --- |
-| **OpenStudio Model** | Import, Export, Open in OpenStudio; the last message |
+| **OpenStudio Model** | Import, Export, Open in OpenStudio |
 | **1 Building & Site** | Name, north, location and weather file, default space type and construction set, ground level |
 | **2 Create Spaces** | Room Faces from Plan, Create Spaces from Diagram, New Space from Mesh |
 | **3 Space Types & Zones** | Standard space types and construction sets, zones, stories, multipliers |
@@ -79,7 +79,9 @@ you build a model in:
 | **Render By & Show** | Colours, legend, hiding surfaces, X-Ray |
 | **Model Summary** | Areas, volume, window-to-wall ratios |
 
-`Ctrl`+click a panel header to open it and close all the others. A greyed-out button
+Results of the tools ("Created 36 spaces…") appear for a few seconds in Blender's
+status bar at the bottom of the window; the **Info** editor (any area's *Editor Type ▸
+Info*) keeps them all. `Ctrl`+click a panel header to open it and close all the others. A greyed-out button
 tells you why in its tooltip (hover over it), e.g. *Select spaces in Object Mode first*.
 
 ## 4. Fastest route: floor plan → building
@@ -235,6 +237,15 @@ change *Shading Type* to *Site* in the **Inspector**.
   and move them by the difference: for a 3.2 m floor copied up 3.5 m, `G Z -0.3 Enter`.
   To measure any distance, use the **Measure** tool (ruler icon in the toolbar): drag
   between two points, holding `Ctrl` to snap to corners.
+- **Checking thermal zones:** *Create Spaces from Diagram* already gives every space its
+  own zone (*Thermal Zone: <space>*), so *New Thermal Zone per Space* is only needed for
+  spaces made another way; it says so when there is nothing to do. **3 Space Types &
+  Zones** shows *Thermal zones: N for M spaces*, or how many spaces have none (those are
+  not simulated). **Show Zones in Colour** (or *Render By ▸ Thermal Zone*) gives each
+  zone a colour, and the legend lists every zone with its number of spaces. Click a
+  space: the Inspector shows its *Zone*. **Validate Geometry** lists spaces without a
+  zone. To put several spaces in one zone, select them, **Set Attributes**, and type or
+  pick the same zone.
 - **Zones, stories, space types, construction sets, multipliers:** select spaces, then
   **Set Attributes for Selected Spaces**. The dialog opens with the active space's
   values. Change a field and its box ticks itself; only ticked fields are applied to
@@ -277,13 +288,25 @@ schedules and constructions are written into the `.osm` on export.
   Mode.
 - **Matched surfaces:** `Tab` into a space and click a wall, floor or ceiling. The
   Inspector shows its **Name** (you can rename it there), and under *Matched to:* the name
-  of the surface on the other side and its space, or *Not matched*. Surfaces get their
-  OpenStudio names (*Surface 217*) on export. **5 Match & Check ▸ Find Surface by Name**
+  of the surface on the other side and its space, or *Not matched*. Every surface has
+  its OpenStudio name (*Surface 217*) from the moment it exists, also on a Shift+D copy,
+  and export keeps it. **5 Match & Check ▸ Find Surface by Name**
   lists every name: pick one and it is selected and framed in the view.
+- **Selecting a window:** windows, doors and skylights are separate objects, so while
+  you are in Edit Mode on a space, clicks only reach that space's faces. Click the wall
+  instead: the Inspector lists the windows on it under *On this surface*; click one to
+  leave Edit Mode with that window selected. Or `Tab` to Object Mode and click the
+  window.
 - **Shared walls don't flicker:** a wall between two matched spaces is two surfaces in
   the same place. Only one of them is drawn (*Render By & Show ▸ View ▸ Draw Shared
   Surfaces Once*); the geometry and the export are unchanged. Surfaces that overlap but
   are *not* matched still flicker, a sign that they need *Match Surfaces*.
+- **Windows don't flicker either:** each wall is drawn with an opening where its windows,
+  doors and skylights are, and Blender draws them in it, lit like the wall
+  (*Render By & Show ▸ View ▸ Windows Without Flicker*). Display only. While you edit a
+  space, its windows are drawn over the wall instead. The openings come from a hidden
+  helper object in the collection *OpenStudio Display (automatic)*: leave it alone, it
+  is rebuilt by itself and never exported.
   **Select Matched Surface** selects that partner as well. **Validate Geometry** lists
   interior surfaces that are not matched, and says whether *Match Surfaces* or
   *Intersect & Match (SDK)* fixes them.

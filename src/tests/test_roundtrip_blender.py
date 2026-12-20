@@ -799,33 +799,124 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(len(model.getShadingSurfaces()), 6)
         self.assertEqual(len(model.getSpaces()), 1)
 
-    def test_windows_drawn_on_top_of_walls(self):
+    def test_windows_drawn_in_wall_openings(self):
+        wo = importlib.import_module(PKG + ".core.wall_openings")
         self._box()
         bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.4)
+        space = _os_objects("SPACE")[0]
         wins = _os_objects("SUB_SURFACE")
         self.assertEqual(len(wins), 4)
         scene = bpy.context.scene
-        pos, col = window_overlay_mod.window_triangles(scene)
-        self.assertEqual(len(pos), 4 * 2 * 3)  # four quads, two triangles each
-        self.assertEqual(len(col), len(pos))
-        # drawn exactly where the windows are: on the box's walls, no offset
-        for x, y, _z in pos:
-            on_wall = min(abs(x), abs(x - 10), abs(y), abs(y - 6))
-            self.assertLess(on_wall, 1e-5)
-        win_color = tuple(wins[0].data.color_attributes["os_color"].data[0].color)
-        normal = (wins[0].matrix_world.to_3x3() @ wins[0].data.polygons[0].normal).normalized()
-        expected = window_overlay_mod.shade(win_color, normal)
-        self.assertTrue(any(all(abs(a - b) < 1e-5 for a, b in zip(c, expected)) for c in col))
-        # facades facing different ways get different shades, as walls do
-        self.assertGreater(len({tuple(round(v, 3) for v in c) for c in col}), 1)
+        self.assertEqual(wo.rebuild(scene), 4)
+        self.assertEqual(sorted(wo.CUT), sorted(w.name for w in wins))
+        # Blender draws them: the overlay has nothing left to draw
+        self.assertEqual(window_overlay_mod.window_triangles(scene)[0], [])
+        # the displayed walls have openings exactly the size of the windows
+        dg = bpy.context.evaluated_depsgraph_get()
+        shown = sum(p.area for p in space.evaluated_get(dg).data.polygons)
+        full = sum(p.area for p in space.data.polygons)
+        glass = sum(sum(p.area for p in w.data.polygons) * w.matrix_world.to_scale()[0] ** 2 for w in wins)
+        self.assertAlmostEqual(shown, full - glass, places=2)
+        self.assertEqual(len(space.data.polygons), 6)  # the mesh itself is untouched
+        # coloured like the wall they replace
+        ev = space.evaluated_get(dg).data
+        wall_color = materials_mod.color_for(scene, "SURFACE_TYPE", "Wall")
+        colors = {tuple(round(c, 3) for c in d.color) for d in ev.color_attributes["os_color"].data}
+        self.assertIn(tuple(round(c, 3) for c in wall_color), colors)
+        # a hidden window leaves no hole
         wins[0].hide_set(True)
-        self.assertEqual(len(window_overlay_mod.window_triangles(scene)[0]), 3 * 2 * 3)
+        self.assertEqual(wo.rebuild(scene), 3)
+        wins[0].hide_set(False)
+        # editing the space: its windows go back to the overlay, drawn over the wall
+        bpy.context.view_layer.objects.active = space
+        bpy.ops.object.mode_set(mode="EDIT")
+        self.assertEqual(wo.rebuild(scene), 0)
+        pos, col = window_overlay_mod.window_triangles(scene)
+        self.assertEqual(len(pos), 4 * 2 * 3)
+        for x, y, _z in pos:
+            self.assertLess(min(abs(x), abs(x - 10), abs(y), abs(y - 6)), 1e-5)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        self.assertEqual(wo.rebuild(scene), 4)
+        # switched off: no openings at all
+        scene.openstudio.draw_windows_on_top = False
+        self.assertEqual(len(wo.CUT), 0)
+        self.assertNotIn(wo.ATTR_CUT, space.data.attributes)
+        scene.openstudio.draw_windows_on_top = True
+        self.assertEqual(len(wo.CUT), 4)
         # v0.4.1 scenes: the old Displace offset is removed on the next repaint
         wins[1].modifiers.new(materials_mod.OFFSET_MODIFIER, "DISPLACE")
         materials_mod.apply_render_mode(bpy.context, scene.openstudio.render_mode)
         self.assertNotIn(materials_mod.OFFSET_MODIFIER, wins[1].modifiers)
-        scene.openstudio.draw_windows_on_top = False
-        scene.openstudio.draw_windows_on_top = True
+        # export is unchanged
+        out = os.path.join(self.tmp, "open.osm")
+        osm_io.export_osm(bpy.context, out)
+        model = osm_io.load_model(out)
+        self.assertEqual((len(model.getSurfaces()), len(model.getSubSurfaces())), (6, 4))
+
+    def test_inspector_lists_and_selects_windows_on_a_face(self):
+        ui_mod = importlib.import_module(PKG + ".ui")
+        self._box()
+        bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.4)
+        space = _os_objects("SPACE")[0]
+        scene = bpy.context.scene
+        faces = sm.world_faces(space)
+        found = [ui_mod._sub_surfaces_on(scene, space, f) for f in faces]
+        self.assertEqual(sorted(len(f) for f in found), [0, 0, 1, 1, 1, 1])  # one per wall
+        win = next(f for f in found if f)[0]
+        self._select_only(space)
+        bpy.context.view_layer.objects.active = space
+        bpy.ops.object.mode_set(mode="EDIT")
+        self.assertEqual(bpy.ops.openstudio.select_object("EXEC_DEFAULT", name=win.name), {"FINISHED"})
+        self.assertEqual(space.mode, "OBJECT")
+        self.assertEqual(bpy.context.active_object, win)
+        self.assertEqual(list(bpy.context.selected_objects), [win])
+
+    def test_thermal_zones_are_clear(self):
+        spaces = self._box(floors=2)
+        scene = bpy.context.scene
+        zones = [o.openstudio.thermal_zone for o in spaces]
+        self.assertTrue(all(zones))  # Create Spaces from Diagram makes one per space
+        self.assertEqual(len(set(zones)), 2)
+        self.assertEqual(bpy.ops.openstudio.zone_per_space(), {"FINISHED"})
+        self.assertIn("already have a thermal zone", scene.openstudio.last_status)
+        self.assertEqual([o.openstudio.thermal_zone for o in spaces], zones)
+        # a space without a zone is reported by Validate Geometry
+        spaces[0].openstudio.thermal_zone = ""
+        bpy.ops.openstudio.validate_geometry()
+        zone_issues = [i for i in scene.openstudio.issues if "thermal zone" in i.name]
+        self.assertEqual([(i.object_name, i.severity) for i in zone_issues], [(spaces[0].name, "WARNING")])
+        self._select_only(*spaces)
+        bpy.ops.openstudio.zone_per_space()
+        self.assertIn("Created 1 thermal zone(s)", scene.openstudio.last_status)
+        self.assertTrue(spaces[0].openstudio.thermal_zone)
+        # Render By Thermal Zone from the panel button
+        bpy.ops.openstudio.apply_render_mode(mode="THERMAL_ZONE")
+        self.assertEqual(scene.openstudio.render_mode, "THERMAL_ZONE")
+        self.assertEqual(len(scene.openstudio.legend), 2)
+
+    def test_first_wwr_shows_openings_at_once(self):
+        """One OK in Add Windows by WWR is enough: walls are drawn with their openings."""
+        wo = importlib.import_module(PKG + ".core.wall_openings")
+        sf = importlib.import_module(PKG + ".core.surface_filter")
+        for o in [o for o in bpy.data.objects if o.name == wo.HELPER]:
+            bpy.data.objects.remove(o)  # a model that never had openings
+        ng = bpy.data.node_groups.get(sf.NODE_GROUP)
+        if ng is not None:
+            bpy.data.node_groups.remove(ng)
+        wo._STATE["sig"] = None
+        self._box(floors=2)
+        self._select_only(*_os_objects("SPACE"))
+        bpy.context.view_layer.objects.active = _os_objects("SPACE")[0]
+        bpy.ops.openstudio.add_windows_wwr("EXEC_DEFAULT", wwr=0.4)
+        bpy.context.view_layer.update()  # what the viewport does next; no second click
+        dg = bpy.context.evaluated_depsgraph_get()
+        self.assertTrue(wo.CUT)
+        for space in _os_objects("SPACE"):
+            walls = sum(p.area for p in space.data.polygons if abs(p.normal.z) < 0.5)
+            glass = sum(sum(p.area for p in w.data.polygons) * w.matrix_world.to_scale()[0] ** 2
+                        for w in _os_objects("SUB_SURFACE") if materials_mod.space_of(w, bpy.context.scene) is space)
+            shown = sum(p.area for p in space.evaluated_get(dg).data.polygons if abs(p.normal.z) < 0.5)
+            self.assertAlmostEqual(shown, walls - glass, places=2, msg=space.name)
 
     def test_wwr_on_selected_walls_only(self):
         import bmesh
@@ -1478,10 +1569,16 @@ class RoundTripTests(unittest.TestCase):
         low, top = sorted(self._box(floors=2), key=lambda o: o.matrix_world.translation.z)
         scene = bpy.context.scene
         ceiling = max(range(6), key=lambda i: sum(p[2] for p in sm.world_faces(low)[i]))
-        self.assertTrue(matching.partner_labels(scene, low, ceiling)[0].startswith("face "))
-        osm_io.export_osm(bpy.context, os.path.join(self.tmp, "named.osm"))  # names the surfaces
+        # every surface has its name from the start, unique across the model
+        names_now = [r.name for o in (low, top) for r in o.openstudio.surfaces]
+        self.assertTrue(all(n.startswith("Surface ") for n in names_now))
+        self.assertEqual(len(set(names_now)), 12)
         name, space = matching.partner_labels(scene, low, ceiling)
-        self.assertTrue(name.startswith("Surface "))
+        self.assertIn(name, names_now)
+        # export keeps them
+        osm_io.export_osm(bpy.context, os.path.join(self.tmp, "named.osm"))
+        self.assertEqual([r.name for o in (low, top) for r in o.openstudio.surfaces], names_now)
+        self.assertEqual(matching.partner_labels(scene, low, ceiling)[0], name)
         self.assertEqual(space, top.openstudio.os_name or top.name)
         ops_mod = importlib.import_module(PKG + ".operators")
         names = [n for n, _d in ops_mod._surface_name_search(None, bpy.context, "")]
@@ -1498,6 +1595,16 @@ class RoundTripTests(unittest.TestCase):
         self.assertLess(sel[0].normal.z, -0.9)  # the floor of the space above
         bpy.ops.object.mode_set(mode="OBJECT")
         self.assertEqual(bpy.ops.openstudio.find_surface("EXEC_DEFAULT", name="No Such Surface"), {"CANCELLED"})
+        # a copy (Shift+D) gets new names of its own straight away
+        self._select_only(top)
+        bpy.ops.object.duplicate()
+        copy = bpy.context.active_object
+        importlib.import_module(PKG + ".core.duplicates").scan(bpy.context.scene)
+        copy_names = [r.name for r in copy.openstudio.surfaces]
+        self.assertEqual(len(copy_names), 6)
+        self.assertTrue(all(copy_names))
+        all_names = [r.name for o in _os_objects("SPACE") for r in o.openstudio.surfaces]
+        self.assertEqual(len(all_names), len(set(all_names)))
 
 
 

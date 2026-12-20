@@ -169,8 +169,9 @@ def _issue_index_update(self, context):
 
 
 def _window_overlay_update(self, context):
-    from .core import overlay, window_overlay
+    from .core import overlay, wall_openings, window_overlay
 
+    wall_openings.rebuild(context.scene)
     window_overlay.mark_dirty()
     overlay.sync(context.scene)  # redraws the viewports
 
@@ -310,10 +311,10 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     )
     north_arrow_size: FloatProperty(name="Arrow Length", default=5.0, min=0.1, unit="LENGTH", update=_north_arrow_update)
     draw_windows_on_top: BoolProperty(
-        name="Draw Windows on Top",
+        name="Windows Without Flicker",
         description=(
-            "Redraw windows, doors and skylights over their walls so they don't flicker. "
-            "Display only: geometry and export are unchanged"
+            "Draw each wall with an opening where its windows, doors and skylights are, "
+            "so they don't flicker. Display only: geometry and export are unchanged"
         ),
         default=True,
         update=_window_overlay_update,

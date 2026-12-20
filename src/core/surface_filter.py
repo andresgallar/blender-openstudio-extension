@@ -26,6 +26,7 @@ ATTR = "os_hidden"
 EDIT_MARK = "os_filter_hidden"  # int face layer: 1 = hidden by the filter in Edit Mode
 MODIFIER = "OS Hide Surfaces"
 NODE_GROUP = "OS Hide Surfaces"
+NODE_VERSION = 2  # 1: hiding only (v0.6-1.0); 2: also window openings
 
 # scene property -> surface kind
 FLAGS = {
@@ -53,37 +54,184 @@ def hidden_kinds(scene) -> set:
 
 
 def _node_group() -> bpy.types.NodeTree:
+    """Viewport display of a space: hidden faces removed, walls with window openings.
+
+    Inputs: Space (this space's number in the openings helper mesh) and Colour (the
+    space has Render By colours to copy onto the openings).
+    """
+    from . import wall_openings as wo
+
     ng = bpy.data.node_groups.get(NODE_GROUP)
-    if ng is not None and ng.bl_idname == "GeometryNodeTree":
+    if ng is not None and ng.bl_idname == "GeometryNodeTree" and ng.get("os_version") == NODE_VERSION:
+        helper = wo.helper_object(create=False)
+        info = ng.nodes.get("Openings")
+        if info is not None and helper is not None and info.inputs["Object"].default_value is not helper:
+            info.inputs["Object"].default_value = helper
         return ng
-    ng = bpy.data.node_groups.new(NODE_GROUP, "GeometryNodeTree")
+    if ng is None:
+        ng = bpy.data.node_groups.new(NODE_GROUP, "GeometryNodeTree")
+    ng.nodes.clear()
+    ng.interface.clear()
+    ng["os_version"] = NODE_VERSION
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Space", in_out="INPUT", socket_type="NodeSocketInt")
+    ng.interface.new_socket("Colour", in_out="INPUT", socket_type="NodeSocketBool")
     ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    gin = ng.nodes.new("NodeGroupInput")
-    gout = ng.nodes.new("NodeGroupOutput")
-    attr = ng.nodes.new("GeometryNodeInputNamedAttribute")
-    attr.data_type = "BOOLEAN"
-    attr.inputs["Name"].default_value = ATTR
-    delete = ng.nodes.new("GeometryNodeDeleteGeometry")
-    delete.domain = "FACE"
-    gin.location, attr.location, delete.location, gout.location = (-400, 0), (-400, -150), (-150, 0), (100, 0)
-    ng.links.new(gin.outputs[0], delete.inputs["Geometry"])
-    ng.links.new(attr.outputs["Attribute"], delete.inputs["Selection"])
-    ng.links.new(delete.outputs["Geometry"], gout.inputs[0])
+    N, L = ng.nodes.new, ng.links.new
+
+    def attr(name, kind, x, y):
+        n = N("GeometryNodeInputNamedAttribute")
+        n.data_type = kind
+        n.inputs["Name"].default_value = name
+        n.location = (x, y)
+        return n
+
+    def sample(kind, geo, value, index, x, y):
+        n = N("GeometryNodeSampleIndex")
+        n.data_type = kind
+        n.domain = "FACE"
+        n.location = (x, y)
+        L(geo, n.inputs["Geometry"])
+        L(value, n.inputs["Value"])
+        L(index, n.inputs["Index"])
+        return n.outputs["Value"]
+
+    def delete(geo, sel, x, y):
+        n = N("GeometryNodeDeleteGeometry")
+        n.domain = "FACE"
+        n.location = (x, y)
+        L(geo, n.inputs["Geometry"])
+        L(sel, n.inputs["Selection"])
+        return n.outputs["Geometry"]
+
+    def store(geo, kind, domain, name, value, x, y):
+        n = N("GeometryNodeStoreNamedAttribute")
+        n.data_type = kind
+        n.domain = domain
+        n.inputs["Name"].default_value = name
+        n.location = (x, y)
+        L(geo, n.inputs["Geometry"])
+        L(value, n.inputs["Value"])
+        return n.outputs["Geometry"]
+
+    gin = N("NodeGroupInput")
+    gin.location = (-900, 0)
+    gout = N("NodeGroupOutput")
+    gout.location = (900, 0)
+    own = gin.outputs["Geometry"]
+
+    # the space's own faces, without the hidden ones and the walls drawn with openings
+    hidden = attr(ATTR, "BOOLEAN", -900, -200).outputs["Attribute"]
+    cut = attr(wo.ATTR_CUT, "BOOLEAN", -900, -320).outputs["Attribute"]
+    either = N("FunctionNodeBooleanMath")
+    either.operation = "OR"
+    either.location = (-650, -200)
+    L(hidden, either.inputs[0])
+    L(cut, either.inputs[1])
+    kept = delete(own, either.outputs[0], -400, 0)
+
+    # its walls with openings, from the helper mesh
+    info = N("GeometryNodeObjectInfo")
+    info.name = "Openings"
+    info.transform_space = "RELATIVE"
+    info.location = (-900, -500)
+    helper = wo.helper_object(create=False)
+    if helper is not None:
+        info.inputs["Object"].default_value = helper
+    other = N("FunctionNodeCompare")
+    other.data_type = "INT"
+    other.operation = "NOT_EQUAL"
+    other.location = (-650, -650)
+    L(attr(wo.ATTR_SPACE, "INT", -900, -700).outputs["Attribute"], other.inputs["A"] if "A" in other.inputs else other.inputs[2])
+    L(gin.outputs["Space"], other.inputs["B"] if "B" in other.inputs else other.inputs[3])
+    mine = delete(info.outputs["Geometry"], other.outputs["Result"], -400, -500)
+    host = attr(wo.ATTR_HOST, "INT", -650, -850).outputs["Attribute"]
+    mine = delete(mine, sample("BOOLEAN", own, hidden, host, -400, -800), -150, -500)
+    sid = attr(sm.ATTR_SID, "INT", -650, -1000).outputs["Attribute"]
+    mine = store(mine, "INT", "FACE", sm.ATTR_SID, sample("INT", own, sid, host, -150, -900), 100, -500)
+    color = attr("os_color", "FLOAT_COLOR", -650, -1150).outputs["Attribute"]
+    painted = store(mine, "FLOAT_COLOR", "CORNER", "os_color", sample("FLOAT_COLOR", own, color, host, 100, -1000), 350, -650)
+    switch = N("GeometryNodeSwitch")
+    switch.input_type = "GEOMETRY"
+    switch.location = (550, -500)
+    L(gin.outputs["Colour"], switch.inputs["Switch"])
+    L(mine, switch.inputs["False"])
+    L(painted, switch.inputs["True"])
+
+    join = N("GeometryNodeJoinGeometry")
+    join.location = (700, 0)
+    L(kept, join.inputs[0])
+    L(switch.outputs[0], join.inputs[0])
+    L(join.outputs[0], gout.inputs["Geometry"])
     return ng
 
 
-def _set_modifier(obj, on: bool) -> None:
+def refresh_node_group() -> None:
+    """Make the display node group read the current openings helper object."""
+    if bpy.data.node_groups.get(NODE_GROUP) is not None:
+        _node_group()
+
+
+def _socket_id(ng, name: str):
+    for item in ng.interface.items_tree:
+        if getattr(item, "in_out", None) == "INPUT" and item.name == name:
+            return item.identifier
+    return None
+
+
+def _any_true(mesh, name: str) -> bool:
+    attr = mesh.attributes.get(name)
+    if attr is None or attr.domain != "FACE" or attr.data_type != "BOOLEAN" or not len(attr.data):
+        return False
+    vals = [False] * len(attr.data)
+    attr.data.foreach_get("value", vals)
+    return any(vals)
+
+
+def sync_modifier(obj, space_id: Optional[int] = None, colored: Optional[bool] = None) -> None:
+    """Add the display modifier when the space has hidden faces or openings; else remove it."""
+    from . import wall_openings as wo
+
+    on = _any_true(obj.data, ATTR) or _any_true(obj.data, wo.ATTR_CUT)
     mod = obj.modifiers.get(MODIFIER)
     if not on:
         if mod is not None:
             obj.modifiers.remove(mod)
         return
+    ng = _node_group()
     if mod is None:
         mod = obj.modifiers.new(MODIFIER, "NODES")
-        mod.node_group = _node_group()
         mod.show_in_editmode = False
         mod.show_render = False
+    if mod.node_group is not ng:
+        mod.node_group = ng
+    for name, value in (("Space", space_id), ("Colour", colored)):
+        key = _socket_id(ng, name)
+        if key is not None and value is not None and _get_input(mod, key) != value:
+            _set_input(mod, key, value)
+            obj.update_tag()
+
+
+def _get_input(mod, key):
+    props = getattr(mod, "properties", None)
+    if props is not None and hasattr(props, "inputs"):  # Blender 5
+        sock = getattr(props.inputs, key, None)
+        return None if sock is None else sock.value
+    return mod.get(key)  # Blender 4: ID properties of the modifier
+
+
+def _set_input(mod, key, value) -> None:
+    props = getattr(mod, "properties", None)
+    if props is not None and hasattr(props, "inputs"):
+        sock = getattr(props.inputs, key, None)
+        if sock is not None:
+            sock.value = value
+        return
+    mod[key] = value
+
+
+def _set_modifier(obj, on: bool) -> None:
+    sync_modifier(obj)
 
 
 def _drawn(obj) -> bool:

@@ -80,8 +80,6 @@ class OS_PT_MainPanel(bpy.types.Panel):
         if not any(o.openstudio.role == "SPACE" for o in context.scene.objects):
             _wrap(layout, "New model: set the building up in step 1, then create spaces in step 2. "
                           "Or import an existing .osm.", icon="INFO")
-        elif s_props.last_status and s_props.last_status != "Ready":
-            _wrap(layout, s_props.last_status, icon="INFO")
 
 
 class OS_PT_BuildingPanel(_Sub, bpy.types.Panel):
@@ -136,6 +134,24 @@ class OS_PT_CreatePanel(_Sub, bpy.types.Panel):
                       "Then Match Surfaces (step 5).", icon="DUPLICATE")
 
 
+def _draw_zone_status(layout, context) -> None:
+    """How many spaces have a thermal zone, and a way to see them."""
+    spaces = [o for o in context.scene.objects if sm.is_space_mesh(o)]
+    if not spaces:
+        return
+    zoned = [o for o in spaces if o.openstudio.thermal_zone]
+    zones = len({o.openstudio.thermal_zone for o in zoned})
+    box = layout.box().column(align=True)
+    if len(zoned) == len(spaces):
+        box.label(text=f"Thermal zones: {zones} for {len(spaces)} spaces", icon="CHECKMARK")
+    else:
+        box.label(text=f"{len(spaces) - len(zoned)} of {len(spaces)} spaces have no zone", icon="ERROR")
+        _wrap(box, "They are not simulated. Use New Thermal Zone per Space.")
+    if context.scene.openstudio.render_mode != "THERMAL_ZONE":
+        op = box.operator("openstudio.apply_render_mode", text="Show Zones in Colour", icon="COLOR")
+        op.mode = "THERMAL_ZONE"
+
+
 class OS_PT_AttributesPanel(_Sub, bpy.types.Panel):
     bl_label = "3  Space Types & Zones"
     bl_idname = "OS_PT_attributes_panel"
@@ -145,6 +161,7 @@ class OS_PT_AttributesPanel(_Sub, bpy.types.Panel):
         n = len([o for o in context.selected_objects if o.openstudio.role == "SPACE"])
         layout.label(text=f"{n} space(s) selected" if n else "Select spaces in Object Mode first",
                      icon="RESTRICT_SELECT_OFF" if n else "INFO")
+        _draw_zone_status(layout, context)
         col = layout.column(align=True)
         col.operator("openstudio.assign_standard_space_type", icon="ASSET_MANAGER")
         col.operator("openstudio.assign_standard_construction_set", icon="MOD_BUILD")
@@ -215,6 +232,24 @@ def _draw_space_attributes(layout, p, sp):
     col.prop(p, "part_of_total_floor_area", text="In Floor Area")
 
 
+def _sub_surfaces_on(scene, space, face_pts):
+    """Windows, doors and skylights lying on a face of ``space`` (world points)."""
+    from .core import geometry as geom
+    from .core import materials, osm_io
+
+    tol = max(scene.openstudio.tolerance, 1e-3)
+    out = []
+    for o in scene.objects:
+        if o.type != "MESH" or o.openstudio.role != "SUB_SURFACE":
+            continue
+        if materials.space_of(o, scene) is not space:
+            continue
+        pts = [tuple(v) for v in osm_io.object_world_points(o)]
+        if len(pts) >= 3 and geom.find_parent_face(pts, [face_pts], tol)[0] == 0:
+            out.append(o)
+    return sorted(out, key=lambda o: o.openstudio.os_name or o.name)
+
+
 def _draw_active_face(layout, context, obj):
     import bmesh
 
@@ -237,7 +272,7 @@ def _draw_active_face(layout, context, obj):
         sp = context.scene.openstudio
         bc = sm.effective_bc(face[bc_l] if bc_l else 0, st, pts, sp.ground_level, sp.tolerance)
         if rec is not None:
-            _prop(box, rec, "name", text="Name", placeholder="Named on export")
+            box.prop(rec, "name", text="Name")
         else:
             box.label(text="New face: run Validate or export to name it", icon="INFO")
         col = box.column(align=True)
@@ -257,15 +292,26 @@ def _draw_active_face(layout, context, obj):
             else:
                 col.label(text="Not matched to any surface", icon="ERROR")
         if rec and rec.construction:
-            col.label(text=f"Construction: {rec.construction}")
-            col.label(text="Set on this surface", icon="BLANK1")
+            _wrap(col, f"Construction: {rec.construction}")
         else:
             from .core import constructions
 
             first, second = constructions.describe(context.scene, obj, constructions.key_for_surface(st, bc))
-            col.label(text=first)
-            col.label(text=second, icon="BLANK1")
+            _wrap(col, first)
+            if first == "Construction: none":
+                _wrap(col, second, icon="ERROR")
         col.label(text=f"Area: {geom.polygon_area(pts):.2f} m²")
+        subs = _sub_surfaces_on(context.scene, obj, pts)
+        if subs:
+            sub_col = box.column(align=True)
+            sub_col.label(text=f"On this surface ({len(subs)}):")
+            for sub in subs[:8]:
+                row = sub_col.row(align=True)
+                op = row.operator("openstudio.select_object", text=sub.openstudio.os_name or sub.name,
+                                  icon="RESTRICT_SELECT_OFF")
+                op.name = sub.name
+            if len(subs) > 8:
+                sub_col.label(text=f"... and {len(subs) - 8} more")
     col = box.column(align=True)
     col.operator_menu_enum("openstudio.set_face_type", "surface_type", text="Set Surface Type")
     col.operator_menu_enum("openstudio.set_face_boundary", "boundary", text="Set Boundary Condition")
@@ -319,13 +365,11 @@ class OS_PT_InspectorPanel(_Sub, bpy.types.Panel):
             if not p.construction_name:
                 from .core import constructions, materials
 
-                first, second = constructions.describe(
+                first, _second = constructions.describe(
                     context.scene, materials.space_of(obj, context.scene),
                     constructions.key_for_sub_surface(p.sub_surface_type, "Outdoors"),
                 )
-                box = layout.box().column(align=True)
-                box.label(text=first.replace("Construction: ", "Inherits: "))
-                box.label(text=second)
+                _wrap(layout.box().column(align=True), first.replace("Construction: ", "Inherits: "))
             layout.label(text=f"Space: {p.space_name or '(found on export)'}")
         elif p.role in {"SHADING_SURFACE", "SHADING_GROUP"}:
             layout.prop(p, "shading_type")

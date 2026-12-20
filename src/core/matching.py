@@ -54,7 +54,7 @@ def partner_labels(scene, obj, face_index: int):
         return None
     other, fi = hit
     rec = sm.records_by_sid(other).get(face_sids(other)[fi])
-    label = rec.name if rec and rec.name else f"face {fi} (named on export)"
+    label = rec.name if rec and rec.name else f"face {fi}"
     return label, other.openstudio.os_name or other.name
 
 

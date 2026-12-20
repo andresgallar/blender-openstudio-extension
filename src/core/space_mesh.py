@@ -16,6 +16,8 @@ a new Surface on export instead of fighting over the original's handle.
 
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import re
+
 import bmesh
 import bpy
 from mathutils import Matrix
@@ -168,8 +170,42 @@ def ensure_face_records(obj: bpy.types.Object) -> List[object]:
             if props.surfaces[idx].sid not in seen:
                 props.surfaces.remove(idx)
         final = list(sids)
+    if any(not r.name for r in props.surfaces):
+        name_new_surfaces([obj])
     recs = records_by_sid(obj)
     return [recs[s] for s in final]
+
+
+_SURFACE_NAME = re.compile(r"^Surface (\d+)$")
+
+
+def name_new_surfaces(objs) -> int:
+    """Give every unnamed surface record a unique OpenStudio-style name ("Surface 12").
+
+    Names are unique across all spaces of all scenes, and numbered after the highest
+    "Surface N" in use, the way OpenStudio numbers new surfaces. Returns names given.
+    """
+    unnamed = [r for o in objs for r in o.openstudio.surfaces if not r.name]
+    if not unnamed:
+        return 0
+    used = set()
+    top = 0
+    for o in bpy.data.objects:
+        if o.type != "MESH" or o.openstudio.role != "SPACE":
+            continue
+        for r in o.openstudio.surfaces:
+            if r.name:
+                used.add(r.name)
+                m = _SURFACE_NAME.match(r.name)
+                if m:
+                    top = max(top, int(m.group(1)))
+    for r in unnamed:
+        top += 1
+        while f"Surface {top}" in used:
+            top += 1
+        r.name = f"Surface {top}"
+        used.add(r.name)
+    return len(unnamed)
 
 
 # ---------------------------------------------------------------------------
@@ -287,4 +323,5 @@ def build_space_object(
     for i in range(n):
         rec = p.surfaces.add()
         rec.sid = i + 1
+    name_new_surfaces([obj])
     return obj, kept

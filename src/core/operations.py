@@ -353,6 +353,8 @@ def validate_scene_geometry(context) -> List[Tuple[str, str, int]]:
                 issues.append((obj.name, f"Space is not enclosed ({open_edges} open edge(s)).", -1))
             if geom.signed_volume(faces) < 0:
                 issues.append((obj.name, "Faces point inward (negative volume); use Flip Normals.", -1))
+            if not obj.openstudio.thermal_zone:
+                issues.append((obj.name, "No thermal zone: not simulated. Use New Thermal Zone per Space.", -1))
             for fi, pts in enumerate(faces):
                 for msg in geom.validate_surface_vertices(pts, tolerance=tol):
                     issues.append((obj.name, f"face {fi}: {msg}", fi))

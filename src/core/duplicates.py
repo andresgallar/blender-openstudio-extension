@@ -239,6 +239,7 @@ def fix_copies(scene, copies: Dict[str, str]) -> Dict[str, int]:
         if p.building_story and orig is not None:
             copy[SOURCE_Z] = floor_z(orig)
             copy[SOURCE_STORY] = p.building_story
+        sm.name_new_surfaces([copy])  # new, unique surface names right away
     return out
 
 
@@ -298,6 +299,39 @@ def update_stories(scene) -> int:
 # ---------------------------------------------------------------------------
 
 
+NOTICE_SECONDS = 8.0
+
+
+def notify(message: str) -> None:
+    """Show a message in Blender's status bar for a few seconds, then clear it.
+
+    For handlers, which cannot report like an operator does.
+    """
+    if bpy.app.background:
+        return
+    shown = []
+
+    def show():
+        try:
+            for win in bpy.context.window_manager.windows:
+                win.workspace.status_text_set(message)
+                shown.append(win.workspace)
+        except Exception:
+            pass
+        return None
+
+    def clear():
+        for ws in shown:
+            try:
+                ws.status_text_set(None)
+            except Exception:
+                pass
+        return None
+
+    bpy.app.timers.register(show, first_interval=0.05)
+    bpy.app.timers.register(clear, first_interval=NOTICE_SECONDS)
+
+
 def scan(scene, context=None) -> Dict[str, int]:
     context = context or bpy.context
     out = {"spaces": 0, "objects": 0, "matches_dropped": 0}
@@ -305,10 +339,12 @@ def scan(scene, context=None) -> Dict[str, int]:
     if copies:
         out = fix_copies(scene, copies)
         if out["spaces"]:
-            scene.openstudio.last_status = (
+            msg = (
                 f"Copied {out['spaces']} space(s) as new spaces with new thermal zones. "
                 "Run Match Surfaces to connect them to the spaces they touch."
             )
+            scene.openstudio.last_status = msg
+            notify(msg)
     selected = {o.name for o in getattr(context, "selected_objects", None) or ()}
     mode = getattr(context, "mode", "OBJECT")
     settled = [o for o in scene.objects if SOURCE_Z in o and (o.name not in selected or mode != "OBJECT")]

@@ -517,7 +517,11 @@ class OS_OT_ApplyRenderMode(bpy.types.Operator):
     bl_label = "Apply Render Mode"
     bl_options = {"REGISTER", "UNDO"}
 
+    mode: StringProperty(name="Mode", description="Switch Render By to this mode first", options={"HIDDEN", "SKIP_SAVE"})
+
     def execute(self, context):
+        if self.mode:
+            context.scene.openstudio.render_mode = self.mode
         mode = context.scene.openstudio.render_mode
         updated = materials.apply_render_mode(context, mode)
         self.report({"INFO"}, f"Updated materials on {updated} OpenStudio objects ({mode}).")
@@ -1410,7 +1414,7 @@ class OS_OT_AssignStandardConstructionSet(_StandardsOp, bpy.types.Operator):
 
 
 class OS_OT_ZonePerSpace(bpy.types.Operator):
-    """Create one thermal zone for each selected space (all spaces if none selected) that has none"""
+    """Create one thermal zone for each selected space (all spaces if none selected) that has none. Spaces from Create Spaces from Diagram already have one. Untick 'Only Spaces Without a Zone' in the Adjust Last Operation panel to replace existing zones"""
 
     bl_idname = "openstudio.zone_per_space"
     bl_label = "New Thermal Zone per Space"
@@ -1419,9 +1423,21 @@ class OS_OT_ZonePerSpace(bpy.types.Operator):
     only_unassigned: BoolProperty(name="Only Spaces Without a Zone", default=True)
 
     def execute(self, context):
-        spaces = _selected_spaces(context) or [o for o in context.scene.objects if sm.is_space_mesh(o)]
+        selected = _selected_spaces(context)
+        spaces = selected or [o for o in context.scene.objects if sm.is_space_mesh(o)]
+        had = sum(1 for o in spaces if o.openstudio.thermal_zone)
         n = operations.zone_per_space(context, spaces, self.only_unassigned)
-        self.report({"INFO"}, f"Assigned {n} new thermal zone(s).")
+        which = "selected space(s)" if selected else "space(s)"
+        if n == 0 and had:
+            msg = f"All {len(spaces)} {which} already have a thermal zone: nothing to do."
+        elif had and self.only_unassigned:
+            msg = f"Created {n} thermal zone(s) for the {which} without one; {had} already had one."
+        else:
+            msg = f"Created {n} thermal zone(s), one per {which[:-3]}."
+        zones = len({o.openstudio.thermal_zone for o in context.scene.objects
+                     if sm.is_space_mesh(o) and o.openstudio.thermal_zone})
+        context.scene.openstudio.last_status = msg
+        self.report({"INFO"}, msg + f" The model has {zones} zone(s).")
         return {"FINISHED"}
 
 
@@ -1774,6 +1790,32 @@ class OS_OT_ShowAll(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class OS_OT_SelectObject(bpy.types.Operator):
+    """Leave Edit Mode and select this object (e.g. a window on the face you clicked)"""
+
+    bl_idname = "openstudio.select_object"
+    bl_label = "Select Object"
+    bl_options = {"REGISTER", "UNDO"}
+
+    name: StringProperty(name="Object", options={"HIDDEN", "SKIP_SAVE"})
+
+    def execute(self, context):
+        obj = context.scene.objects.get(self.name)
+        if obj is None:
+            self.report({"WARNING"}, f"'{self.name}' is not in this scene.")
+            return {"CANCELLED"}
+        if context.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        if not obj.visible_get():
+            obj.hide_set(False)
+        for o in context.selected_objects:
+            o.select_set(False)
+        obj.select_set(True)
+        context.view_layer.objects.active = obj
+        self.report({"INFO"}, f"Selected '{obj.openstudio.os_name or obj.name}'.")
+        return {"FINISHED"}
+
+
 class OS_OT_SelectMatched(bpy.types.Operator):
     """Also select the surfaces matched to the selected faces, opening their spaces in Edit Mode"""
 
@@ -1900,6 +1942,7 @@ _CLASSES = (
     OS_OT_ResetColors,
     OS_OT_ShowAll,
     OS_OT_IsolateSpaces,
+    OS_OT_SelectObject,
     OS_OT_SelectMatched,
 )
 

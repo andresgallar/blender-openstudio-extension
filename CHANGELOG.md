@@ -8,13 +8,29 @@
   panel. Matching, validation and finding surfaces are together.
 - **Clearer interface:**
   - Disabled buttons say why in their tooltip.
-  - Long messages wrap to the sidebar width.
+  - Tool results show in Blender's status bar and fade, instead of staying at the top of
+    the sidebar. Notes and hints wrap to the sidebar width.
   - Labels are short enough not to be cut off.
   - A new model shows where to start.
   - With several spaces selected, the Inspector offers Set Attributes for all of them.
-- **Surface names:** the Inspector shows and edits the clicked face's OpenStudio name,
-  and shows the matched partner's name and space on their own lines. **Find Surface by
-  Name** lists every name and selects the one you pick.
+- **Surface names:** every surface is named ("Surface 218") as soon as it exists, also
+  on Shift+D copies, instead of on export. The Inspector shows and edits the clicked
+  face's name, and shows the matched partner's name and space on their own lines.
+  **Find Surface by Name** lists every name and selects the one you pick.
+- **Thermal zones made visible:**
+  - Step 3 shows how many zones the model has, and warns about spaces without one.
+  - *Show Zones in Colour* switches Render By to Thermal Zone.
+  - New Thermal Zone per Space explains when every space already has a zone.
+  - Validate Geometry lists spaces without a zone, because those are not simulated.
+- **Fix:** after the first Add Windows by WWR, walls were drawn with gaps and grey strips
+  until a second run.
+- **Inspector:**
+  - It shows just the construction a surface uses, without where it is inherited from.
+  - Clicking a wall in Edit Mode lists its windows and doors. Click one to select it.
+- **Windows drawn in wall openings:** the viewport draws each wall with an opening where
+  its windows are, and Blender draws the windows in them, lit like the wall. This
+  replaces the v0.4 overlay, which looked flat and let far windows show through roof
+  edges. Display only (*Windows Without Flicker*).
 - **No more flicker on shared walls:** only one of each matched pair of surfaces is
   drawn. This is display only and on by default (*Draw Shared Surfaces Once*).
 

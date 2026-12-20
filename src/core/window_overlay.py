@@ -1,5 +1,9 @@
 """Draw windows, doors and skylights over their walls without z-fighting.
 
+Since v1.0 most sub-surfaces are drawn by Blender in an opening of their wall (see
+wall_openings). This overlay only draws the others: those on a space being edited, or on
+a wall that could not be cut.
+
 A sub-surface lies exactly on its wall (export needs that), so the viewport cannot tell
 which of the two is in front and both flicker. Blender has no per-object draw order or
 depth bias, so this module redraws every visible sub-surface after the scene, with a
@@ -17,6 +21,7 @@ import bpy
 from bpy.app.handlers import persistent
 
 from . import materials
+from . import wall_openings
 
 # NDC depth bias: about 16 steps of a 24-bit depth buffer.
 DEPTH_BIAS = 2e-6
@@ -50,6 +55,8 @@ def window_triangles(scene, view3d=None) -> Tuple[List[tuple], List[tuple]]:
     view_layer = bpy.context.view_layer
     for obj in scene.objects:
         if obj.type != "MESH" or obj.openstudio.role != "SUB_SURFACE" or obj.mode == "EDIT":
+            continue
+        if obj.name in wall_openings.CUT:  # drawn by Blender in an opening of its wall
             continue
         if obj.display_type in {"WIRE", "BOUNDS"}:  # ghosted while another space is edited
             continue

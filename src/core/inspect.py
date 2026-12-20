@@ -85,7 +85,8 @@ def record_issues(scene, issues: List[Tuple[str, str, int]]) -> None:
         item.object_name = name
         item.name = msg
         item.face = face
-        item.severity = "WARNING" if ("Non-planar" in msg or "match" in msg.lower()) else "ERROR"
+        lower = msg.lower()
+        item.severity = "WARNING" if ("Non-planar" in msg or "match" in lower or "thermal zone" in lower) else "ERROR"
 
 
 def select_issue(context, index: int) -> bool:
