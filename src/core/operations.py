@@ -381,11 +381,42 @@ def validate_scene_geometry(context) -> List[Tuple[str, str, int]]:
 
 
 def _open_edge_count(obj) -> int:
+    """Edges of the space's shell that don't have exactly one other face on the other side.
+
+    An edge that runs past a corner of the neighbouring faces (a T-junction: e.g. a
+    floor edge along two wall pieces) is split at those corners first, so a closed
+    room whose walls were split by its neighbours counts as closed.
+    """
+    me = obj.data
     counts: Dict[Tuple[int, int], int] = {}
-    for poly in obj.data.polygons:
+    for poly in me.polygons:
         for a, b in poly.edge_keys:
             counts[(a, b)] = counts.get((a, b), 0) + 1
-    return sum(1 for c in counts.values() if c != 2)
+    if all(c == 2 for c in counts.values()):
+        return 0
+    verts = [v.co for v in me.vertices]
+    open_ids = {i for k, c in counts.items() if c != 2 for i in k}
+    split: Dict[Tuple[int, int], int] = {}
+    for (a, b), n in counts.items():
+        pa, pb = verts[a], verts[b]
+        d = pb - pa
+        length2 = d.length_squared
+        stops = [(0.0, a), (1.0, b)]
+        if n != 2 and length2 > 0.0:
+            for i in open_ids:
+                if i == a or i == b:
+                    continue
+                t = (verts[i] - pa).dot(d) / length2
+                if 1e-6 < t < 1.0 - 1e-6 and ((pa + d * t) - verts[i]).length < T_JUNCTION_TOL:
+                    stops.append((t, i))
+        stops.sort()
+        for (_t1, i), (_t2, j) in zip(stops, stops[1:]):
+            key = (i, j) if i < j else (j, i)
+            split[key] = split.get(key, 0) + n  # each piece is shared by the edge's faces
+    return sum(1 for c in split.values() if c != 2)
+
+
+T_JUNCTION_TOL = 1e-3  # m: a corner this close to an edge splits it
 
 
 def match_surfaces_in_scene(context, spaces=None) -> Dict[str, int]:
@@ -463,12 +494,13 @@ def _drop_stale_matches(scene, objs, tol: float) -> int:
 
     surface_bc = sm.bc_index("Surface")
     stale = {}
+    lookup = matching.Lookup(scene)
     for obj in objs:
         faces = sm.world_faces(obj)
         for fi, rec in enumerate(sm.ensure_face_records(obj)):
             if not rec.adjacent:
                 continue
-            hit = matching.partner(scene, obj, fi)
+            hit = lookup.partner(obj, fi)
             ok = False
             if hit is not None:
                 other, ofi = hit

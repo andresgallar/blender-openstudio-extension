@@ -1961,10 +1961,11 @@ class OS_OT_SelectMatched(bpy.types.Operator):
         bpy.ops.object.mode_set(mode="OBJECT")
         targets = {}
         missing = 0
+        lookup = matching.Lookup(scene)
         for name, idxs in picked.items():
             obj = scene.objects[name]
             for fi in idxs:
-                hit = matching.partner(scene, obj, fi)
+                hit = lookup.partner(obj, fi)
                 if hit is None:
                     missing += 1
                 else:

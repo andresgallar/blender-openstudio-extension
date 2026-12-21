@@ -18,6 +18,11 @@
   preference keeps several open). *Show / Hide* and *View Options* in Render By & Show
   are closed by default, and a closed Show / Hide says what is hidden. A long legend
   scrolls instead of filling the sidebar.
+- **Fix:** Validate Geometry no longer says "Space is not enclosed" for a closed room
+  whose walls were split where its neighbours meet (a floor or roof edge running past
+  a wall corner), as in models made by other tools.
+- Validate Geometry and Match Surfaces are about 5 times faster on large imported
+  models (119 spaces: 20 s to 4 s).
 - **Fix:** the weather file chosen in step 1 is now attached to the exported model, so
   it runs in the OpenStudio Application without picking it again. Importing a model
   fills in its weather file when the file is on this computer.

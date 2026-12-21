@@ -1592,6 +1592,34 @@ class RoundTripTests(unittest.TestCase):
         osm_io.export_osm(bpy.context, out)  # again: one weather file, no error
         self.assertEqual(len(osm_io.load_model(out).getObjectsByType(osm.IddObjectType("OS:WeatherFile"))), 1)
 
+    def test_wall_split_by_neighbours_is_still_enclosed(self):
+        """A wall split in two (T-junctions on the floor and roof edges) is closed; a missing face is not."""
+        import bmesh
+
+        space = self._box()[0]
+        bm = bmesh.new()
+        bm.from_mesh(space.data)
+        south = min(bm.faces, key=lambda f: f.normal.y)
+        corners = sorted(south.verts, key=lambda v: (v.co.z, v.co.x))
+        (b0, b1), (t0, t1) = corners[:2], corners[2:]
+        mb = bm.verts.new((b0.co + b1.co) / 2)
+        mt = bm.verts.new((t0.co + t1.co) / 2)
+        bm.faces.remove(south)
+        bm.faces.new((b0, mb, mt, t0))
+        bm.faces.new((mb, b1, t1, mt))
+        bm.to_mesh(space.data)
+        bm.free()
+        self.assertEqual(operations._open_edge_count(space), 0)
+        issues = operations.validate_scene_geometry(bpy.context)
+        self.assertFalse([i for i in issues if "not enclosed" in i[1]], issues)
+        bm = bmesh.new()
+        bm.from_mesh(space.data)
+        bm.faces.ensure_lookup_table()
+        bm.faces.remove(bm.faces[0])
+        bm.to_mesh(space.data)
+        bm.free()
+        self.assertGreater(operations._open_edge_count(space), 0)
+
     def test_stories_by_height(self):
         scene = bpy.context.scene
         spaces = self._box("A", floors=3) + self._box("B", x0=10, floors=3)

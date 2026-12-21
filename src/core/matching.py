@@ -12,36 +12,72 @@ def face_sids(obj) -> List[int]:
         return list(fd.values[sm.ATTR_SID])
 
 
+class Lookup:
+    """Finds matched partners quickly for many faces in one pass.
+
+    Builds the handle index and per-space face ids once. Use a new one after the
+    scene's spaces or matches change.
+    """
+
+    def __init__(self, scene):
+        self.scene = scene
+        self._handles = None
+        self._sids = {}
+        self._recs = {}
+
+    def _space_sids(self, obj):
+        got = self._sids.get(obj.name)
+        if got is None:
+            sids = face_sids(obj)
+            got = self._sids[obj.name] = (sids, {sid: i for i, sid in enumerate(sids)})
+        return got
+
+    def resolve(self, adjacent: str):
+        """(space object, face id) that an ``adjacent`` reference points to, or None."""
+        if not adjacent:
+            return None
+        if "#" in adjacent:
+            name, _, sid = adjacent.rpartition("#")
+            obj = self.scene.objects.get(name)
+            if obj is not None and sm.is_space_mesh(obj) and sid.isdigit():
+                return obj, int(sid)
+        if self._handles is None:
+            self._handles = {}
+            for obj in self.scene.objects:
+                if sm.is_space_mesh(obj):
+                    for rec in obj.openstudio.surfaces:
+                        if rec.handle:
+                            self._handles.setdefault(rec.handle, (obj, rec.sid))
+        return self._handles.get(adjacent)
+
+    def partner(self, obj, face_index: int) -> Optional[Tuple[object, int]]:
+        """(space object, face index) matched with ``face_index`` of ``obj``, or None."""
+        sids, _ = self._space_sids(obj)
+        if not (0 <= face_index < len(sids)):
+            return None
+        recs = self._recs.get(obj.name)
+        if recs is None:
+            recs = self._recs[obj.name] = sm.records_by_sid(obj)
+        rec = recs.get(sids[face_index])
+        hit = self.resolve(rec.adjacent if rec else "")
+        if hit is None:
+            return None
+        other, sid = hit
+        _, where = self._space_sids(other)
+        return (other, where[sid]) if sid in where else None
+
+
 def resolve(scene, adjacent: str):
     """(space object, face id) that an ``adjacent`` reference points to, or None."""
-    if not adjacent:
-        return None
-    if "#" in adjacent:
-        name, _, sid = adjacent.rpartition("#")
-        obj = scene.objects.get(name)
-        if obj is not None and sm.is_space_mesh(obj) and sid.isdigit():
-            return obj, int(sid)
-    for obj in scene.objects:
-        if not sm.is_space_mesh(obj):
-            continue
-        for rec in obj.openstudio.surfaces:
-            if rec.handle and rec.handle == adjacent:
-                return obj, rec.sid
-    return None
+    return Lookup(scene).resolve(adjacent)
 
 
-def partner(scene, obj, face_index: int) -> Optional[Tuple[object, int]]:
-    """(space object, face index) matched with ``face_index`` of ``obj``, or None."""
-    sids = face_sids(obj)
-    if not (0 <= face_index < len(sids)):
-        return None
-    rec = sm.records_by_sid(obj).get(sids[face_index])
-    hit = resolve(scene, rec.adjacent if rec else "")
-    if hit is None:
-        return None
-    other, sid = hit
-    other_sids = face_sids(other)
-    return (other, other_sids.index(sid)) if sid in other_sids else None
+def partner(scene, obj, face_index: int, lookup: Optional[Lookup] = None) -> Optional[Tuple[object, int]]:
+    """(space object, face index) matched with ``face_index`` of ``obj``, or None.
+
+    Pass a ``lookup`` when calling this for many faces.
+    """
+    return (lookup or Lookup(scene)).partner(obj, face_index)
 
 
 def partner_labels(scene, obj, face_index: int):
@@ -152,6 +188,7 @@ def check(scene) -> List[Tuple[str, str, int]]:
     sp = scene.openstudio
     tol = sp.tolerance
     issues = []
+    lookup = Lookup(scene)
     faces = []  # (obj, fi, pts, normal, centroid, area, bc)
     for obj in scene.objects:
         if not sm.is_space_mesh(obj):
@@ -163,7 +200,7 @@ def check(scene) -> List[Tuple[str, str, int]]:
             n = geom.polygon_normal_newell(pts)
             faces.append((obj, fi, pts, n, geom.polygon_centroid(pts), geom.polygon_area(pts), bc))
             if bc == "Surface":
-                hit = partner(scene, obj, fi)
+                hit = lookup.partner(obj, fi)
                 if hit is None:
                     issues.append((obj.name, f"face {fi}: boundary is Surface but it is not matched to any surface.", fi))
                 else:
@@ -204,7 +241,7 @@ def check(scene) -> List[Tuple[str, str, int]]:
                 if abs(geom.vec_dot(na, geom.vec_sub(cb, ca))) > max(tol, 1e-3):
                     continue  # parallel planes, not touching
                 if bc_a == "Surface" and bc_b == "Surface":
-                    hit = partner(scene, obj_a, fa)
+                    hit = lookup.partner(obj_a, fa)
                     if hit is not None and hit[0] is obj_b and hit[1] == fb:
                         continue
                 if (i, j) in reported or not _overlaps(pa, pb, na):
