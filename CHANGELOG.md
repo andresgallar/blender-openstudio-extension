@@ -18,6 +18,19 @@
   preference keeps several open). *Show / Hide* and *View Options* in Render By & Show
   are closed by default, and a closed Show / Hide says what is hidden. A long legend
   scrolls instead of filling the sidebar.
+- **Fix:** the weather file chosen in step 1 is now attached to the exported model, so
+  it runs in the OpenStudio Application without picking it again. Importing a model
+  fills in its weather file when the file is on this computer.
+- Clearer messages: *Apply Standard Thermostats* says to assign NECB or ASHRAE space
+  types first when no zone has one, and step 5 says "No issues at the last check".
+- The GPL-3.0 licence text is included in the repository and in the zip.
+- **Fix:** a floor copied with `Shift+D` and dragged up could end up on two stories
+  (rooms on one, the corridor on the next), so Model Summary showed twice as many
+  stories. Copies at one height now always share a story, and leftover story names are
+  removed. New *Stories by Floor Height* (step 3 and Model Summary) renumbers the
+  stories of an existing model from the lowest floor up.
+- Model Summary lists stories from the lowest floor up (*Story 2* before *Story 10*),
+  and the window-to-wall table shows one facade per row.
 - **Fix:** Validate Geometry no longer reports "partly touches" for an L- or U-shaped
   room next to another room, or on the floor above. Faces that really overlap in part
   are still reported.

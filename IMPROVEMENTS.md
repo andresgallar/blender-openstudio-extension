@@ -5,6 +5,23 @@ Baseline: the 7 standalone geometry tests pass. The OpenStudio SDK is not instal
 
 ---
 
+## v1.0.0 release check (2026-12-20)
+
+- **Package:** the manifest passes `blender --command extension validate`. The zip
+  installs, and enabling and disabling it three times leaves no handlers, properties
+  or panels behind. The code parses as Python 3.11 (Blender 4.2), but it was only run
+  on Blender 5.3.1.
+- **Without the OpenStudio SDK:** geometry, matching, validation and the summary work.
+  Import and export say "OpenStudio SDK not installed. See Extension Preferences."
+- **End to end:** a new 3-storey model (rooms and a corridor, NECB space types and
+  construction set, 40 % WWR, thermostats, weather file) exports, re-imports and
+  re-exports with the same counts and 0 validation issues. It translates to EnergyPlus
+  with no errors or warnings, and **EnergyPlus 25.2 runs it to completion with 0 severe
+  errors**. All 41 warnings are routine ones from the libraries and default outputs.
+- **Fixed in this check:** the weather file chosen in step 1 was not attached to the
+  exported model; the repository and zip had no GPL licence text.
+- **Tests:** 63 headless Blender tests and the standalone geometry tests pass.
+
 ## v0.2.0 status (2026-12-16)
 
 **Fixed:** B1–B9, B12 (Blender 5.x render API only; materials are still replaced), B13, B14, B15 (poll methods; tag-type redo option still open).

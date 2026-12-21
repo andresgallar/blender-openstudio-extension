@@ -1,10 +1,12 @@
 """Inspection tools: visibility filters, validation issue list, Surface Search, model summary."""
 
 import json
+import re
 from typing import Dict, List, Optional, Tuple
 
 import bmesh
 import bpy
+from mathutils import Vector
 
 from . import geometry as geom
 from . import materials
@@ -250,6 +252,7 @@ def compute_summary(scene) -> Dict[str, object]:
         "spaces": 0,
         "zones": set(),
         "stories": {},
+        "story_z": {},
         "floor_area": 0.0,
         "volume": 0.0,
         "roof_area": 0.0,
@@ -288,6 +291,8 @@ def compute_summary(scene) -> Dict[str, object]:
             out["floor_area"] += floor * mult
         story = p.building_story or materials.UNASSIGNED_KEY
         out["stories"][story] = out["stories"].get(story, 0.0) + floor * mult
+        z = min((obj.matrix_world @ Vector(c)).z for c in obj.bound_box)
+        out["story_z"][story] = min(out["story_z"].get(story, z), z)
 
     for obj in scene.objects:
         p = obj.openstudio
@@ -314,6 +319,16 @@ def compute_summary(scene) -> Dict[str, object]:
     out["skylight_ratio"] = out["skylight_area"] / out["roof_area"] if out["roof_area"] > 0 else 0.0
     out["zones"] = len(out["zones"])
     return out
+
+
+def _natural(name: str):
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", name)]
+
+
+def story_order(data) -> List[str]:
+    """Story names of a summary from the lowest floor up ("Story 2" before "Story 10")."""
+    z = data.get("story_z", {})
+    return sorted(data["stories"], key=lambda n: (round(z.get(n, 0.0), 1), _natural(n)))
 
 
 def refresh_summary(scene) -> Dict[str, object]:

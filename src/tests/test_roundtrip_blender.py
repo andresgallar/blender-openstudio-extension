@@ -57,6 +57,8 @@ def _pt_list(points):
 
 
 TOL = 1e-4  # Blender stores mesh vertices as float32
+# a sample weather file from the OpenStudio Application, if installed
+EPW = os.environ.get("OS_TEST_EPW", "C:/openstudioapplication-1.11.1/Resources/ShoeboxModel/ShoeboxExample/files/USA_CO_Golden-NREL.724666_TMY3.epw")
 
 
 def _close(a, b):
@@ -1546,6 +1548,64 @@ class RoundTripTests(unittest.TestCase):
         duplicates.scan(scene)
         self.assertEqual(c.openstudio.building_story, low.openstudio.building_story)
 
+
+    def test_dragged_floor_copy_stays_one_story(self):
+        """A copied floor dragged up stays on one new story, even if its spaces' floors differ a little."""
+        scene = bpy.context.scene
+        room = self._box("Room")[0]
+        _plane("Corr", [(10, 0, 0.04), (14, 0, 0.04), (14, 6, 0.04), (10, 6, 0.04)])
+        corr = operations.create_spaces_from_diagram(bpy.context, [bpy.data.objects["Corr"]], 3.0, 1)["spaces"][0]
+        corr.openstudio.building_story = room.openstudio.building_story
+        duplicates.scan(scene)
+        self._select_only(room, corr)
+        bpy.ops.object.duplicate()
+        copies = list(bpy.context.selected_objects)
+        duplicates.scan(scene)
+        for _ in range(330):  # a mouse drag: the handler runs at every small step
+            for o in copies:
+                o.location.z += 0.01
+            bpy.context.view_layer.update()
+            duplicates.scan(scene)
+        names = {o.openstudio.building_story for o in copies}
+        self.assertEqual(len(names), 1, names)
+        self.assertNotEqual(names.pop(), room.openstudio.building_story)
+        self._select_only(room)
+        duplicates.scan(scene)
+        used = {o.openstudio.building_story for o in scene.objects if sm.is_space_mesh(o)}
+        self.assertEqual(set(i.name for i in scene.openstudio.building_stories), used)
+
+    @unittest.skipUnless(os.path.isfile(EPW), "no sample weather file")
+    def test_weather_file_is_attached_on_export(self):
+        self._box()
+        sp = bpy.context.scene.openstudio
+        sp.epw_filepath = EPW
+        self.assertEqual(bpy.ops.openstudio.site_from_epw(), {"FINISHED"})
+        out = os.path.join(self.tmp, "weather.osm")
+        osm_io.export_osm(bpy.context, out, base_path="")
+        model = osm_io.load_model(out)
+        self.assertTrue(model.weatherFile().is_initialized())
+        self.assertEqual(os.path.basename(str(model.weatherFile().get().path().get())), os.path.basename(EPW))
+        self.assertAlmostEqual(model.getSite().latitude(), sp.latitude, places=2)
+        _reset_scene()
+        osm_io.import_osm(bpy.context, out)
+        self.assertEqual(os.path.normcase(bpy.context.scene.openstudio.epw_filepath), os.path.normcase(os.path.abspath(EPW)))
+        osm_io.export_osm(bpy.context, out)  # again: one weather file, no error
+        self.assertEqual(len(osm_io.load_model(out).getObjectsByType(osm.IddObjectType("OS:WeatherFile"))), 1)
+
+    def test_stories_by_height(self):
+        scene = bpy.context.scene
+        spaces = self._box("A", floors=3) + self._box("B", x0=10, floors=3)
+        for i, o in enumerate(spaces):
+            o.openstudio.building_story = f"Story {7 + i}"  # muddled
+            osm_io.registry_add(scene, "building_stories", o.openstudio.building_story)
+        self._select_only(*spaces)
+        bpy.ops.openstudio.stories_by_height()
+        by_z = sorted(spaces, key=lambda o: (round(duplicates.floor_z(o), 2), o.name))
+        self.assertEqual([o.openstudio.building_story for o in by_z],
+                         ["Story 1", "Story 1", "Story 2", "Story 2", "Story 3", "Story 3"])
+        self.assertEqual(sorted(i.name for i in scene.openstudio.building_stories), ["Story 1", "Story 2", "Story 3"])
+        data = inspect_mod.compute_summary(scene)
+        self.assertEqual(inspect_mod.story_order(data), ["Story 1", "Story 2", "Story 3"])
 
     # -- v0.6.2 ----------------------------------------------------------------
 

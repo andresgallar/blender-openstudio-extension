@@ -226,6 +226,7 @@ def _draw_step_attributes(layout, context):
     col.operator("openstudio.assign_standard_construction_set", icon="MOD_BUILD")
     col.operator("openstudio.set_space_attributes", icon="PRESET")
     col.operator("openstudio.zone_per_space", icon="OUTLINER_COLLECTION")
+    col.operator("openstudio.stories_by_height", icon="SORTSIZE")
     row = col.row(align=True)
     for kind, label in (("thermal_zones", "Zone"), ("building_stories", "Story"), ("space_types", "Space Type")):
         op = row.operator("openstudio.new_registry_item", text=f"New {label}")
@@ -264,7 +265,7 @@ def _draw_step_check(layout, context):
             _wrap(layout.box(), f"{item.object_name}: {item.name}")
         layout.label(text="Click an issue to select its face.", icon="RESTRICT_SELECT_OFF")
     elif sp.last_status.startswith("Validation passed") or sp.last_status.startswith("All OpenStudio surfaces passed"):
-        layout.label(text="No issues.", icon="CHECKMARK")
+        layout.label(text="No issues at the last check.", icon="CHECKMARK")
     layout.label(text="Find", icon="VIEWZOOM")
     col = layout.column(align=True)
     col.operator("openstudio.find_surface", icon="SORTALPHA")
@@ -593,19 +594,20 @@ class OS_PT_SummaryPanel(_Sub, bpy.types.Panel):
 
         box = layout.box()
         box.label(text="Window-to-wall ratio by facade")
-        grid = box.grid_flow(columns=3, align=True)
         for o in ("North", "East", "South", "West"):
-            grid.label(text=o)
-            grid.label(text=area(data["ext_wall"][o]))
-            grid.label(text=f"{data['wwr'][o] * 100:.1f}%")
+            row = box.row()
+            row.label(text=o)
+            row.label(text=area(data["ext_wall"][o]))
+            row.label(text=f"{data['wwr'][o] * 100:.1f}%")
 
         if data["stories"]:
             box = layout.box()
-            box.label(text="Floor area by story")
-            for name, a in sorted(data["stories"].items()):
+            box.label(text="Floor area by story (lowest first)")
+            for name in inspect.story_order(data):
                 row = box.row()
                 row.label(text=name)
-                row.label(text=area(a))
+                row.label(text=area(data["stories"][name]))
+            box.operator("openstudio.stories_by_height", icon="SORTSIZE")
 
 
 def menu_func_import(self, context):

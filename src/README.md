@@ -227,8 +227,8 @@ in openstudio-standards. NECB construction names carry a U-value label one decim
   roof areas, window-to-wall ratio per facade, skylight ratio and floor area per story,
   in the scene's unit system (Metric or Imperial).
 - **1 Building & Site**: latitude, longitude, time zone and elevation round-trip with the
-  `.osm`; *Set Site from Weather File* reads them from the `.epw`. *Show North Arrow*
-  draws true north in the viewport.
+  `.osm`; *Set Site from Weather File* reads them from the `.epw`, and export attaches
+  the weather file to the model. *Show North Arrow* draws true north in the viewport.
 
 ## Round-trip editing (v0.2)
 

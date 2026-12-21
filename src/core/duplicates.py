@@ -259,39 +259,100 @@ def _space_obj_name(scene, space_name: str, copies: Dict[str, str]) -> Optional[
 
 
 def update_stories(scene) -> int:
-    from . import osm_io
-
     pending = [o for o in scene.objects if SOURCE_Z in o and sm.is_space_mesh(o)]
     if not pending:
         return 0
+    before = {o.openstudio.building_story for o in pending}
     levels: Dict[str, List[float]] = {}
     for o in scene.objects:
         if sm.is_space_mesh(o) and SOURCE_Z not in o and o.openstudio.building_story:
             levels.setdefault(o.openstudio.building_story, []).append(floor_z(o))
     used = set(levels)
     taken = used | {i.name for i in scene.openstudio.building_stories}
-    new_names: Dict[tuple, str] = {}
     changed = 0
+    loose = []  # copies at a height where no settled space has a story yet
     for o in pending:
         z = floor_z(o)
-        target = None
-        for story, zs in levels.items():
-            if abs(min(zs) - z) < STORY_TOL:
-                target = story
-                break
+        target = next((story for story, zs in levels.items() if abs(min(zs) - z) < STORY_TOL), None)
         if target is None:
-            if o.openstudio.building_story not in used:
-                continue  # already on a story of its own
-            key = (o[SOURCE_STORY], round(z, 1))
-            if key not in new_names:
-                new_names[key] = _next_name(o[SOURCE_STORY], taken)
-                taken.add(new_names[key])
-            target = new_names[key]
-        if o.openstudio.building_story != target:
-            o.openstudio.building_story = target
-            osm_io.registry_add(scene, "building_stories", target)
-            changed += 1
+            loose.append((z, o))
+            continue
+        changed += _set_story(scene, o, target)
+    # copies at about the same height share one story, also while being dragged
+    loose.sort(key=lambda t: t[0])
+    groups: List[List] = []
+    for z, o in loose:
+        if groups and z - groups[-1][-1][0] < STORY_TOL:
+            groups[-1].append((z, o))
+        else:
+            groups.append([(z, o)])
+    claimed = set()
+    for group in groups:
+        own = [o.openstudio.building_story for _z, o in group
+               if o.openstudio.building_story and o.openstudio.building_story not in used
+               and o.openstudio.building_story not in claimed]
+        if own:
+            target = max(set(own), key=lambda n: (own.count(n), n))
+        else:
+            target = _next_name(group[0][1][SOURCE_STORY], taken | claimed)
+            taken.add(target)
+        claimed.add(target)
+        for _z, o in group:
+            changed += _set_story(scene, o, target)
+    if changed:
+        _drop_unused_stories(scene, before - used)  # names only these copies had
     return changed
+
+
+def _set_story(scene, o, target: str) -> int:
+    from . import osm_io
+
+    if o.openstudio.building_story == target:
+        return 0
+    o.openstudio.building_story = target
+    osm_io.registry_add(scene, "building_stories", target)
+    return 1
+
+
+def _drop_unused_stories(scene, names) -> None:
+    """Remove the story names among ``names`` that no space uses any more."""
+    used = {o.openstudio.building_story for o in scene.objects if sm.is_space_mesh(o)}
+    coll = scene.openstudio.building_stories
+    for i in reversed(range(len(coll))):
+        if coll[i].name in names and coll[i].name not in used:
+            coll.remove(i)
+
+
+def stories_by_height(scene, spaces, prefix: str = "Story") -> Dict[str, int]:
+    """Put ``spaces`` on stories by floor height: "<prefix> 1" for the lowest, and so on.
+
+    Spaces whose floors are within STORY_TOL share a story. Story names that no space
+    uses afterwards are removed from the model's list.
+    """
+    from . import osm_io
+
+    spaces = sorted(spaces, key=floor_z)
+    old = {o.openstudio.building_story for o in spaces if o.openstudio.building_story}
+    groups: List[List] = []
+    for o in spaces:
+        z = floor_z(o)
+        if groups and z - floor_z(groups[-1][0]) < STORY_TOL:
+            groups[-1].append(o)
+        else:
+            groups.append([o])
+    changed = 0
+    for n, group in enumerate(groups, 1):
+        name = f"{prefix} {n}"
+        osm_io.registry_add(scene, "building_stories", name)
+        for o in group:
+            if o.openstudio.building_story != name:
+                o.openstudio.building_story = name
+                changed += 1
+            if SOURCE_Z in o:  # settled now
+                del o[SOURCE_Z]
+                del o[SOURCE_STORY]
+    _drop_unused_stories(scene, old)
+    return {"stories": len(groups), "changed": changed}
 
 
 # ---------------------------------------------------------------------------

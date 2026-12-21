@@ -249,6 +249,19 @@ def load_model(filepath: str):
     return loaded.get()
 
 
+def _weather_path(model, osm_path: str) -> str:
+    """The model's weather file, if it exists on this computer (absolute, or next to the .osm)."""
+    wf = model.weatherFile()
+    if not wf.is_initialized() or not wf.get().path().is_initialized():
+        return ""
+    raw = str(wf.get().path().get())
+    base = os.path.dirname(os.path.abspath(osm_path))
+    for cand in (raw, os.path.join(base, raw), os.path.join(base, os.path.splitext(os.path.basename(osm_path))[0], "files", os.path.basename(raw))):
+        if os.path.isfile(cand):
+            return os.path.abspath(cand)
+    return ""
+
+
 def import_osm(context, filepath: str, replace_existing: bool = True, link_file: bool = True) -> Dict[str, int]:
     """Import an OpenStudio (.osm) file into the current Blender scene.
 
@@ -287,6 +300,9 @@ def _import_osm(context, filepath: str, replace_existing: bool, link_file: bool)
     sp.longitude = float(site.longitude())
     sp.time_zone = float(site.timeZone())
     sp.elevation = float(site.elevation())
+    epw = _weather_path(model, filepath)
+    if epw:
+        sp.epw_filepath = epw
     site_to_building = building_to_site(north_axis).inverted()
 
     root_col = ensure_root_collection(scene)
@@ -878,11 +894,31 @@ class _Exporter:
                 self.set_construction(mo, p.construction_name, obj.name)
                 self.written[obj.name] = mo
 
+    def export_weather_file(self):
+        """Attach the weather file chosen in step 1, as the OpenStudio Application does."""
+        raw = self.scene.openstudio.epw_filepath
+        if not raw:
+            return
+        path = os.path.abspath(bpy.path.abspath(raw))
+        if not os.path.isfile(path):
+            self.warn(f"Weather file not found, not attached: {path}")
+            return
+        wf = self.model.weatherFile()
+        if wf.is_initialized() and wf.get().path().is_initialized() and os.path.normcase(
+                os.path.abspath(str(wf.get().path().get()))) == os.path.normcase(path):
+            return
+        try:
+            epw = self.os.EpwFile(self.os.toPath(path))
+            self.os.model.WeatherFile.setWeatherFile(self.model, epw)
+        except Exception as exc:  # unreadable file: export the rest
+            self.warn(f"Could not attach weather file {os.path.basename(path)}: {exc}")
+
     def run(self) -> Dict[str, int]:
         sp = self.scene.openstudio
         building = self.model.getBuilding()
         building.setName(sp.building_name or "Building 1")
         building.setNorthAxis(float(sp.north_axis))
+        self.export_weather_file()
         site = self.model.getSite()
         site.setName(sp.site_name or "Site 1")
         site.setLatitude(float(sp.latitude))

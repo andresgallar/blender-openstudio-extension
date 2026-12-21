@@ -1,7 +1,6 @@
-"""High-level modeling, validation, surface matching, and CLI simulation operations."""
+"""High-level modeling, validation, and surface matching operations."""
 
 import math
-import os
 from typing import Dict, List, Tuple
 
 import bmesh

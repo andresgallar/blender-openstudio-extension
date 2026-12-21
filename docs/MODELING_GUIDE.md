@@ -234,7 +234,13 @@ change *Shading Type* to *Site* in the **Inspector**.
   - surfaces matched between two copied spaces stay matched to each other;
   - while the copies are still selected, their story follows their height: moved up a
     floor they join the story already there, or a new one (*Story 2* after *Story 1*).
-    Once you click elsewhere, the story stays put.
+    All the copies at one height share one story. Once you click elsewhere, the story
+    stays put.
+
+  To change the story of one space, select it and pick **Story** in the Inspector (or
+  use *Set Space Attributes* in step 3 for several). If the stories got mixed up, step 3
+  ▸ **Stories by Floor Height** puts every space (or the selected ones) on *Story 1*,
+  *Story 2*… from the lowest floor up. *Model Summary* lists the stories lowest first.
 
   Then click **Match Surfaces** to match the new floor to the one below. `Ctrl+Z` undoes
   the whole copy. Copying a single window along a wall (`Shift+D`, then `X 2 Enter`)
@@ -400,7 +406,8 @@ with the `N` panel open), then trace the footprint plane over it (section 4).
 
 - **1 Building & Site:** set *North Axis* (the angle of the building's +Y from true north,
   clockwise), or *Set Site from Weather File* to fill latitude, longitude, time zone and
-  elevation from an `.epw`. *Show North Arrow* draws true north.
+  elevation from an `.epw`. The weather file is also attached to the exported model.
+  *Show North Arrow* draws true north.
 - **Export:** *File ▸ Export ▸ OpenStudio Model (.osm)*, or *Export* in the
   **OpenStudio Model** panel. If the scene came from an imported `.osm`, export updates
   that model in place and keeps everything that isn't geometry: schedules, loads, HVAC.

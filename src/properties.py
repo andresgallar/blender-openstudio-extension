@@ -390,7 +390,7 @@ class OS_SceneProperties(bpy.types.PropertyGroup):
     )
     epw_filepath: StringProperty(
         name="Weather File (.epw)",
-        description="EnergyPlus Weather (.epw) file used by Site from EPW to set the location",
+        description="EnergyPlus Weather (.epw) file: sets the location with Set Site from Weather File, and is attached to the model on export",
         subtype="FILE_PATH",
         default="",
     )

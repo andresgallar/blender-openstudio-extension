@@ -14,3 +14,9 @@ blender --command extension build --source-dir src --output-dir .
 ```
 
 Then in Blender: **Edit → Preferences → Get Extensions → ⌄ → Install from Disk…** and pick `openstudio_blender-<version>.zip`.
+
+## Licence
+
+GPL-3.0-or-later (see [`LICENSE`](LICENSE)). The NECB and ASHRAE libraries in
+`src/libraries/` are generated from openstudio-standards; their licence is in
+[`src/libraries/LICENSE-openstudio-standards.md`](src/libraries/LICENSE-openstudio-standards.md).

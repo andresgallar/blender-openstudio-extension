@@ -696,6 +696,9 @@ class OS_OT_ApplyStandardThermostats(bpy.types.Operator):
                 f"{len(res['missing'])} zone(s) have no standard space type (step 3), e.g. {res['missing'][0]}"
             )
         msg = "; ".join(parts) + "."
+        if not res["set"] and not res["kept"] and res["missing"]:
+            msg = (f"No thermostat set: the {len(res['missing'])} zone(s) have no NECB or ASHRAE space type. "
+                   f"Assign one in step 3 first (e.g. {res['missing'][0]}).")
         scene.openstudio.last_status = msg
         self.report(level, msg)
         return {"FINISHED"} if res["set"] or res["kept"] else {"CANCELLED"}
@@ -1523,6 +1526,37 @@ class OS_OT_ZonePerSpace(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class OS_OT_StoriesByHeight(bpy.types.Operator):
+    """Put the selected spaces (all spaces if none selected) on building stories by the height of their floors: the lowest floor is Story 1, the next Story 2, and so on. Spaces whose floors are within 25 cm share a story. To move a single space to another story, use Story in the Inspector or Set Space Attributes"""
+
+    bl_idname = "openstudio.stories_by_height"
+    bl_label = "Stories by Floor Height"
+    bl_options = {"REGISTER", "UNDO"}
+
+    prefix: StringProperty(name="Story Name Prefix", default="Story")
+
+    def execute(self, context):
+        from .core import duplicates
+
+        scene = context.scene
+        selected = _selected_spaces(context)
+        spaces = selected or [o for o in scene.objects if sm.is_space_mesh(o)]
+        if not spaces:
+            self.report({"WARNING"}, "No spaces in the scene.")
+            return {"CANCELLED"}
+        out = duplicates.stories_by_height(scene, spaces, self.prefix.strip() or "Story")
+        if scene.openstudio.render_mode == "BUILDING_STORY":
+            materials.apply_render_mode(context, "BUILDING_STORY")
+        if scene.openstudio.summary_json:
+            inspect.refresh_summary(scene)
+        which = "selected space(s)" if selected else "space(s)"
+        msg = (f"Put {len(spaces)} {which} on {out['stories']} story(ies) by floor height; "
+               f"{out['changed']} changed story.")
+        scene.openstudio.last_status = msg
+        self.report({"INFO"}, msg)
+        return {"FINISHED"}
+
+
 _REGISTRY_ITEMS = [
     ("thermal_zones", "Thermal Zone", ""),
     ("building_stories", "Building Story", ""),
@@ -2011,6 +2045,7 @@ _CLASSES = (
     OS_OT_DrawWindow,
     OS_OT_SetSpaceAttributes,
     OS_OT_ZonePerSpace,
+    OS_OT_StoriesByHeight,
     OS_OT_ApplyStandardThermostats,
     OS_OT_ClearBuildingDefault,
     OS_OT_AssignStandardSpaceType,
