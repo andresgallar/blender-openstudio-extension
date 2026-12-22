@@ -28,6 +28,8 @@
   fills in its weather file when the file is on this computer.
 - Clearer messages: *Apply Standard Thermostats* says to assign NECB or ASHRAE space
   types first when no zone has one, and step 5 says "No issues at the last check".
+- A *Support Development* link (GitHub Sponsors) in the extension's Preferences and
+  the READMEs.
 - The GPL-3.0 licence text is included in the repository and in the zip.
 - **Fix:** a floor copied with `Shift+D` and dragged up could end up on two stories
   (rooms on one, the corridor on the next), so Model Summary showed twice as many

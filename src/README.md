@@ -14,6 +14,12 @@ opening one closes the others, so only the step you work on is expanded (Prefere
 parts of Render By & Show are closed too; a closed Show / Hide says what is hidden.
 Disabled buttons say why in their tooltip. Long messages wrap to the sidebar width.
 
+## Support the project
+
+The extension is free and open source. To help maintain it, you can
+[sponsor its development on GitHub](https://github.com/sponsors/andresgallar). There is
+also a link in **Edit → Preferences → Add-ons → OpenStudio for Blender**.
+
 ## Requirements
 
 - **Blender**: 5.3.1 (or 5.2 LTS / 4.2+; Python 3.13 on Blender 5.1+)

@@ -15,6 +15,14 @@ blender --command extension build --source-dir src --output-dir .
 
 Then in Blender: **Edit → Preferences → Get Extensions → ⌄ → Install from Disk…** and pick `openstudio_blender-<version>.zip`.
 
+## Support the project
+
+OpenStudio for Blender is free and open source. If it saves you time, please consider
+[sponsoring its development on GitHub](https://github.com/sponsors/andresgallar), once
+or monthly. Donations pay for keeping it working with each new Blender and OpenStudio
+version, fixing bugs and adding features. Sponsors from $25 a month can have their
+name or logo shown here, and $100 sponsors get priority on their bug reports.
+
 ## Licence
 
 GPL-3.0-or-later (see [`LICENSE`](LICENSE)). The NECB and ASHRAE libraries in

@@ -128,6 +128,15 @@ class OS_Preferences(bpy.types.AddonPreferences):
                 text="Install `openstudio==3.11.0` in Blender's Python or set Extra Site-Packages above."
             )
 
+        box = layout.box()
+        box.label(text="OpenStudio for Blender is free and open source.", icon="FUND")
+        box.label(text="Donations help keep it up to date with new Blender and OpenStudio versions.")
+        op = box.operator("wm.url_open", text="Support Development (GitHub Sponsors)", icon="URL")
+        op.url = SPONSOR_URL
+
+
+SPONSOR_URL = "https://github.com/sponsors/andresgallar"
+
 
 def _render_mode_update(self, context):
     from .core import materials
