@@ -30,7 +30,7 @@ class OS_OT_ImportOSM(bpy.types.Operator, ImportHelper):
 
     def execute(self, context):
         if not sdk.is_available():
-            self.report({"ERROR"}, "OpenStudio SDK not installed. See Extension Preferences.")
+            self.report({"ERROR"}, "The OpenStudio SDK could not be loaded. See Extension Preferences.")
             return {"CANCELLED"}
         try:
             counts = osm_io.import_osm(context, self.filepath, replace_existing=self.replace_existing)
@@ -71,7 +71,7 @@ class OS_OT_ExportOSM(bpy.types.Operator, ExportHelper):
 
     def execute(self, context):
         if not sdk.is_available():
-            self.report({"ERROR"}, "OpenStudio SDK not installed. See Extension Preferences.")
+            self.report({"ERROR"}, "The OpenStudio SDK could not be loaded. See Extension Preferences.")
             return {"CANCELLED"}
         try:
             base = None if self.keep_model_data else ""
@@ -114,7 +114,7 @@ class OS_OT_OpenInOpenStudio(bpy.types.Operator, ExportHelper):
         from .core import osapp
 
         if not sdk.is_available():
-            self.report({"ERROR"}, "OpenStudio SDK not installed. See Extension Preferences.")
+            self.report({"ERROR"}, "The OpenStudio SDK could not be loaded. See Extension Preferences.")
             return {"CANCELLED"}
         prefs = sdk._get_addon_prefs()
         app = osapp.find_app(prefs.openstudio_app_path if prefs else "")
@@ -592,7 +592,7 @@ class OS_OT_IntersectAndMatchSDK(bpy.types.Operator):
 
     def execute(self, context):
         if not sdk.is_available():
-            self.report({"ERROR"}, "OpenStudio SDK not installed.")
+            self.report({"ERROR"}, "The OpenStudio SDK could not be loaded. See Extension Preferences.")
             return {"CANCELLED"}
         try:
             with tempfile.TemporaryDirectory(prefix="os_blender_") as tmp:
@@ -727,7 +727,7 @@ def _selected_spaces(context):
 
 def _sdk_check(op) -> bool:
     if not sdk.is_available():
-        op.report({"ERROR"}, "OpenStudio SDK not installed. See Extension Preferences.")
+        op.report({"ERROR"}, "The OpenStudio SDK could not be loaded. See Extension Preferences.")
         return False
     return True
 

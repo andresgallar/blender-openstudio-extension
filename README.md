@@ -1,19 +1,27 @@
 # OpenStudio for Blender
 
-A Blender 4.2+ extension for creating and editing OpenStudio (`.osm`) building energy models in Blender, in the spirit of the OpenStudio SketchUp Plug-in.
+A Blender extension for creating and editing OpenStudio (`.osm`) building energy models in Blender, in the spirit of the OpenStudio SketchUp Plug-in.
 
 - **Extension source:** [`src/`](src/). Installation, usage and test instructions are in [`src/README.md`](src/README.md).
 - **New to Blender?** [`docs/MODELING_GUIDE.md`](docs/MODELING_GUIDE.md): learning resources, then step-by-step recipes for footprints, zoning, sloped roofs, windows, shading and checking the model.
 - **What's new:** [`CHANGELOG.md`](CHANGELOG.md).
 - **Review history and roadmap:** [`IMPROVEMENTS.md`](IMPROVEMENTS.md).
 
+## Install
+
+Windows and Blender 5.1 or newer; the OpenStudio SDK is bundled. Download
+`openstudio_blender-<version>-windows_x64.zip` from the
+[releases](https://github.com/andresgallar/blender-openstudio-extension/releases), then in
+Blender: **Edit → Preferences → Get Extensions → ⌄ → Install from Disk…** and pick the zip.
+
 ## Build the installable zip
 
 ```bash
-blender --command extension build --source-dir src --output-dir .
+python tools/fetch_wheels.py
+blender --command extension build --split-platforms --source-dir src --output-dir .
 ```
 
-Then in Blender: **Edit → Preferences → Get Extensions → ⌄ → Install from Disk…** and pick `openstudio_blender-<version>.zip`.
+`fetch_wheels.py` downloads the OpenStudio SDK wheel from PyPI and checks its SHA-256.
 
 ## Support the project
 

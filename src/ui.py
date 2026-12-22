@@ -66,9 +66,9 @@ class OS_PT_MainPanel(bpy.types.Panel):
             layout.label(text=f"OpenStudio SDK {sdk.get_version()}", icon="CHECKMARK")
         else:
             box = layout.box()
-            box.label(text="OpenStudio SDK not found", icon="ERROR")
-            _wrap(box, "Modelling works without it; export, Intersect & Match and WWR need it. "
-                       "Set its folder in Edit > Preferences > Add-ons > OpenStudio.")
+            box.label(text="OpenStudio SDK could not be loaded", icon="ERROR")
+            _wrap(box, "Modelling works without it; import, export, Intersect & Match and WWR need it. "
+                       "Details in Edit > Preferences > Add-ons > OpenStudio for Blender.")
             box.operator("openstudio.recheck_sdk", icon="FILE_REFRESH")
 
         row = layout.row(align=True)

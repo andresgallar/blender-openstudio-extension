@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.1 (2026-12-21): OpenStudio SDK bundled
+
+- **Nothing else to install:** the OpenStudio SDK 3.11.0 now comes inside the extension
+  (its official wheel from PyPI), so the PowerShell `pip install` step is gone. This is
+  also what extensions.blender.org requires.
+- **Windows, Blender 5.1 or newer.** The package is Windows 64-bit only for now, because
+  the macOS and Linux SDK packages haven't been tested; Blender 5.1+ because the bundled
+  SDK is built for its Python 3.13.
+- The *Extra Python Site-Packages* preference is gone; the extension no longer changes
+  Python's import path.
+- **Fix:** Validate Geometry no longer says "Space is not enclosed" for a closed room
+  whose walls were split where its neighbours meet, and Validate and Match Surfaces are
+  about 5 times faster on large imported models.
+
 ## 1.0.0 (2026-12-20): first release
 
 - **Sidebar in modelling order:** OpenStudio Model, then 1 Building & Site, 2 Create
@@ -18,11 +32,6 @@
   preference keeps several open). *Show / Hide* and *View Options* in Render By & Show
   are closed by default, and a closed Show / Hide says what is hidden. A long legend
   scrolls instead of filling the sidebar.
-- **Fix:** Validate Geometry no longer says "Space is not enclosed" for a closed room
-  whose walls were split where its neighbours meet (a floor or roof edge running past
-  a wall corner), as in models made by other tools.
-- Validate Geometry and Match Surfaces are about 5 times faster on large imported
-  models (119 spaces: 20 s to 4 s).
 - **Fix:** the weather file chosen in step 1 is now attached to the exported model, so
   it runs in the OpenStudio Application without picking it again. Importing a model
   fills in its weather file when the file is on this computer.

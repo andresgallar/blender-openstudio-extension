@@ -8,3 +8,6 @@ __pycache__/
 # Blender backups
 *.blend1
 *.blend2
+
+# The bundled OpenStudio SDK wheel (download with tools/fetch_wheels.py)
+src/wheels/

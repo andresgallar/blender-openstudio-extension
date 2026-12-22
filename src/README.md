@@ -1,6 +1,6 @@
-# OpenStudio for Blender (v1.0.0)
+# OpenStudio for Blender (v1.0.1)
 
-A Blender Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in. Tested on Blender 5.3.1; it declares Blender 4.2 as its minimum.
+A Blender Extension that couples Blender 3D geometry authoring with the OpenStudio 3.11.0 SDK, modeled after the OpenStudio SketchUp Plug-in. The OpenStudio SDK comes bundled, so there is nothing else to install. Windows, Blender 5.1 or newer (tested on Blender 5.3.1).
 
 ## The sidebar (v1.0)
 
@@ -22,51 +22,26 @@ also a link in **Edit → Preferences → Add-ons → OpenStudio for Blender**.
 
 ## Requirements
 
-- **Blender**: 5.3.1 (or 5.2 LTS / 4.2+; Python 3.13 on Blender 5.1+)
-- **OpenStudio Python SDK**: `openstudio==3.11.0`
+- **Windows** (64-bit) and **Blender 5.1 or newer**. The OpenStudio SDK 3.11.0 is bundled
+  with the extension.
 - **Optional**: the [OpenStudio Application](https://openstudiocoalition.org/) (1.11 for OpenStudio 3.11), for **Open in OpenStudio**
+
+macOS and Linux aren't packaged yet: OpenStudio publishes SDK packages for them, but
+they haven't been tested with the extension.
 
 ## Installation
 
-1. **Install the Extension ZIP in Blender**
-   - Open Blender → **Edit → Preferences → Get Extensions**
-   - Click the dropdown arrow (top-right) → **Install from Disk...**
-   - Select `openstudio_blender-1.0.0.zip` and enable **OpenStudio for Blender**.
+- **From Blender:** **Edit → Preferences → Get Extensions**, search for *OpenStudio for
+  Blender* and click **Install** (once it is listed on extensions.blender.org).
+- **From a downloaded zip:** get `openstudio_blender-<version>-windows_x64.zip` from the
+  [GitHub releases](https://github.com/andresgallar/blender-openstudio-extension/releases),
+  then **Edit → Preferences → Get Extensions → ⌄ (top right) → Install from Disk…** and
+  pick the zip.
 
-2. **Install the OpenStudio Python SDK**
-
-   The package must match Blender's Python (3.13 for Blender 5.1+). The `Python` folder
-   that comes with the OpenStudio Application installer does **not** work: it is built
-   for Python 3.12.
-
-   - **Windows (recommended):** install with Blender's own Python into a folder in your
-     user profile. This needs no administrator rights and survives Blender updates.
-     In PowerShell:
-     ```powershell
-     & "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" -m pip install --target "$env:USERPROFILE\openstudio-sdk" openstudio==3.11.0
-     ```
-     The extension finds this folder by itself (v0.4.6+), also after you remove and
-     reinstall it. Only if you installed somewhere else: **Edit → Preferences → Add-ons →
-     OpenStudio for Blender → Extra Python Site-Packages**, enter that folder, and click
-     **Re-check OpenStudio SDK**.
-
-     In PowerShell, a quoted program path needs `&` in front of it. On Windows,
-     Blender's Python is `python.exe` (there is no `python3.13`).
-   - **Linux / macOS, into Blender's bundled Python:**
-     ```bash
-     "<blender-dir>/5.3/python/bin/python3.13" -m pip install openstudio==3.11.0
-     ```
-   - **Linux / macOS, external virtualenv:**
-     ```bash
-     python3.13 -m venv ~/openstudio-venv
-     ~/openstudio-venv/bin/pip install openstudio==3.11.0
-     ```
-     Then in Blender: **Edit → Preferences → Get Extensions → OpenStudio for Blender → Extra Python Site-Packages**, point it to `~/openstudio-venv/lib/python3.13/site-packages` (or `Lib\site-packages` on Windows).
-
-3. **Optional: OpenStudio Application**
-   - **Open in OpenStudio** finds the newest installed OpenStudio Application by itself
-     (e.g. `C:\openstudioapplication-1.11.1\bin\OpenStudioApp.exe`). If yours is somewhere
-     else, set **OpenStudio Application** in Extension Preferences.
+The sidebar shows *OpenStudio SDK 3.11.0* with a check mark when everything is ready.
+**Open in OpenStudio** finds the newest installed OpenStudio Application by itself
+(e.g. `C:\openstudioapplication-1.11.1\bin\OpenStudioApp.exe`); if yours is somewhere
+else, set **OpenStudio Application** in the extension's preferences.
 
 ## Running Tests
 
@@ -76,17 +51,20 @@ Run the standalone geometry unit tests with any Python 3 environment:
 python3 -m unittest tests/test_geometry_standalone.py
 ```
 
-Run the headless Blender round-trip tests (needs the OpenStudio SDK importable by Blender;
-`--python-use-system-env` makes Blender honour `PYTHONPATH`):
+Run the headless Blender round-trip tests. They load the extension from this folder, so
+the OpenStudio SDK must be importable by Blender's Python: install it with
+`<blender>/5.3/python/bin/python.exe -m pip install --target <folder> openstudio==3.11.0`
+and point `PYTHONPATH` at that folder (`--python-use-system-env` makes Blender honour it):
 
 ```bash
 PYTHONPATH=<folder containing openstudio> blender --background --factory-startup --python-use-system-env --python tests/test_roundtrip_blender.py
 ```
 
-Build the installable zip:
+Build the installable zip (first download the bundled SDK wheel, which is not kept in git):
 
 ```bash
-blender --command extension build --source-dir . --output-dir ..
+python ../tools/fetch_wheels.py
+blender --command extension build --split-platforms --source-dir . --output-dir ..
 ```
 
 Smoke-test extension registration inside headless Blender:

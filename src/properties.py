@@ -64,15 +64,6 @@ OBJECT_ROLE_ITEMS = [
 class OS_Preferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
-    extra_site_packages: StringProperty(
-        name="Extra Python Site-Packages",
-        description=(
-            "Optional path to a virtualenv/site-packages folder containing "
-            "the `openstudio` package (e.g. from OpenStudio 3.11.0)"
-        ),
-        subtype="DIR_PATH",
-        default="",
-    )
     openstudio_app_path: StringProperty(
         name="OpenStudio Application",
         description=(
@@ -101,8 +92,7 @@ class OS_Preferences(bpy.types.AddonPreferences):
 
     def draw(self, context):
         layout = self.layout
-        layout.label(text="OpenStudio SDK & Application", icon="PREFERENCES")
-        layout.prop(self, "extra_site_packages")
+        layout.label(text="OpenStudio Application", icon="PREFERENCES")
         layout.prop(self, "openstudio_app_path")
         layout.prop(self, "default_tolerance")
         layout.label(text="Sidebar", icon="MENU_PANEL")
@@ -117,16 +107,11 @@ class OS_Preferences(bpy.types.AddonPreferences):
                 icon="CHECKMARK",
             )
         else:
-            status_box.label(
-                text="OpenStudio SDK not found in Python path",
-                icon="ERROR",
-            )
+            status_box.label(text="The bundled OpenStudio SDK could not be loaded.", icon="ERROR")
             err = sdk.get_last_error()
             if err:
                 status_box.label(text=f"Detail: {err}")
-            status_box.label(
-                text="Install `openstudio==3.11.0` in Blender's Python or set Extra Site-Packages above."
-            )
+            status_box.label(text="Reinstall the extension; it needs Windows and Blender 5.1 or newer.")
 
         box = layout.box()
         box.label(text="OpenStudio for Blender is free and open source.", icon="FUND")
